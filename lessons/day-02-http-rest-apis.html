@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 2: HTTP and REST API design · Software Engineering Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-02-http-rest-apis">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Software Engineering <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 1 · Day 2</p>
+      <h1>HTTP and REST API design</h1>
+      <div class="meta"><span class="badge">20 min read</span><span class="badge">APIs</span><span class="badge">Python</span><span class="badge">C#</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>Most software talks over <strong>HTTP</strong>. A <strong>REST API</strong> exposes <strong>resources</strong> (orders, users, products) at URLs, and you act on them with HTTP <strong>methods</strong>: GET to read, POST to create, PUT/PATCH to update, DELETE to remove. The server replies with a <strong>status code</strong> and usually JSON.</p>
+      <p>Designing clean endpoints and choosing the right status code are among the most common junior interview questions.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: one API call</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="An HTTP request through a REST API">
+<defs><marker id="s2" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="43" r="15" fill="#0f7b6c"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Client sends a request</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">GET /api/orders/42</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">Headers: Authorization, Accept.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#s2)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="143" r="15" fill="#0f7b6c"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Router picks a handler</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Method + path → OrdersController</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">or a FastAPI route function.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#s2)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="243" r="15" fill="#0f7b6c"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Validate and authorise</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Is the token valid? Can this user</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">see order 42? Is the input valid?</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#s2)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="343" r="15" fill="#0f7b6c"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Business logic + data</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Service layer → database query</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">SELECT * FROM orders WHERE id=42</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#s2)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="443" r="15" fill="#0f7b6c"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Build the response</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Status 200 OK + JSON body, or</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">404 / 400 / 401 / 500 with an error.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#s2)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Client uses the result</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">The app shows the order, or</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">handles the error message.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Methods</h2>
+      <table>
+        <tr><th>Method</th><th>Use</th><th>Safe?</th><th>Idempotent?</th></tr>
+        <tr><td>GET</td><td>Read a resource or list</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>POST</td><td>Create, or run an action</td><td>No</td><td>No</td></tr>
+        <tr><td>PUT</td><td>Replace a whole resource</td><td>No</td><td>Yes</td></tr>
+        <tr><td>PATCH</td><td>Change some fields</td><td>No</td><td>Not guaranteed</td></tr>
+        <tr><td>DELETE</td><td>Remove</td><td>No</td><td>Yes</td></tr>
+      </table>
+      <p class="small"><strong>Safe</strong> = doesn't change data. <strong>Idempotent</strong> = sending it twice has the same effect as once. That matters when a network retry sends a request again.</p>
+    </section>
+
+    <section class="card">
+      <h2>Status codes to know by heart</h2>
+      <table>
+        <tr><th>Code</th><th>Meaning</th><th>Typical use</th></tr>
+        <tr><td>200 OK</td><td>Success</td><td>GET, PUT, PATCH with a body</td></tr>
+        <tr><td>201 Created</td><td>New resource made</td><td>POST; include a <code>Location</code> header</td></tr>
+        <tr><td>204 No Content</td><td>Success, nothing to return</td><td>DELETE</td></tr>
+        <tr><td>400 Bad Request</td><td>Invalid input</td><td>Missing or malformed fields</td></tr>
+        <tr><td>401 Unauthorized</td><td>Not logged in / bad token</td><td>No or expired token</td></tr>
+        <tr><td>403 Forbidden</td><td>Logged in, but not allowed</td><td>User reading someone else's order</td></tr>
+        <tr><td>404 Not Found</td><td>No such resource</td><td>Order 9999 doesn't exist</td></tr>
+        <tr><td>409 Conflict</td><td>Clashes with current state</td><td>Email already registered</td></tr>
+        <tr><td>422 Unprocessable Content</td><td>Well-formed but fails validation</td><td>FastAPI uses it for validation errors</td></tr>
+        <tr><td>429 Too Many Requests</td><td>Rate limit hit</td><td>Client should slow down</td></tr>
+        <tr><td>500 Internal Server Error</td><td>Bug on the server</td><td>Unhandled exception: log it, fix it</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Designing endpoints</h2>
+<pre><code>GET    /api/orders?status=paid&amp;page=2   list (filter + paging)
+POST   /api/orders                       create  → 201
+GET    /api/orders/42                    read one
+PATCH  /api/orders/42                    update some fields
+DELETE /api/orders/42                    delete  → 204
+GET    /api/customers/7/orders           orders for one customer</code></pre>
+      <ul>
+        <li>Use <strong>plural nouns</strong>, not verbs: <code>/orders</code>, not <code>/getOrders</code>.</li>
+        <li>Filter, sort and page with <strong>query parameters</strong>.</li>
+        <li><strong>Version</strong> the API (<code>/api/v1/</code>) so you can change it later without breaking apps.</li>
+        <li>Return errors in one consistent shape, for example RFC 9457 "problem details": <code>{"type", "title", "status", "detail"}</code>.</li>
+      </ul>
+      <h3>The same endpoint in FastAPI</h3>
+<pre><code>@app.get("/api/v1/orders/{order_id}")
+def get_order(order_id: int):
+    order = repo.find(order_id)
+    if order is None:
+        raise HTTPException(status_code=404, detail="Order not found")
+    return order          # FastAPI returns 200 + JSON</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Real tasks in a junior role</h2>
+      <h3>"The mobile app gets 200 OK even when login fails"</h3>
+      <p><strong>Cause:</strong> the API returns <code>200</code> with <code>{"success": false}</code>. <strong>Fix:</strong> return <code>401</code> for bad credentials so clients, monitoring and retries behave correctly.</p>
+      <h3>"Users see a CORS error in the browser"</h3>
+      <p><strong>Cause:</strong> the front end is on a different origin and the API doesn't send <code>Access-Control-Allow-Origin</code> for it. <strong>Fix:</strong> allow that specific origin in the API's CORS settings. Don't use <code>*</code> with credentials.</p>
+      <h3>"Orders are created twice when the network is slow"</h3>
+      <p><strong>Cause:</strong> POST isn't idempotent and the client retried. <strong>Fix:</strong> accept an <strong>idempotency key</strong> header and ignore repeats with the same key.</p>
+      <h3>"The list endpoint is slow and times out"</h3>
+      <p><strong>Cause:</strong> it returns every row. <strong>Fix:</strong> add paging (<code>?page=&amp;limit=</code> or cursor-based), and check the database has an index on the filter column.</p>
+    </section>
+
+    <section class="card mistakes">
+      <h2>Common mistakes</h2>
+      <ul>
+        <li>Returning 200 for errors, or 500 for user input mistakes (that's a 400/422).</li>
+        <li>Mixing up 401 (who are you?) and 403 (I know who you are, and the answer is no).</li>
+        <li>Using GET for actions that change data. Crawlers and prefetching can trigger them.</li>
+        <li>Leaking stack traces or SQL errors in the response body.</li>
+        <li>Breaking changes without a new version.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Resource</dt><dd>A thing the API exposes, identified by a URL.</dd>
+        <dt>Endpoint</dt><dd>A method + path combination, such as GET /orders/42.</dd>
+        <dt>Idempotent</dt><dd>Repeating the request gives the same result as doing it once.</dd>
+        <dt>Stateless</dt><dd>Each request carries everything needed (such as the token); the server doesn't remember the last one.</dd>
+        <dt>CORS</dt><dd>Browser rules for calling an API on a different domain.</dd>
+        <dt>OpenAPI</dt><dd>A standard description of an API. FastAPI and ASP.NET Core can generate it and show Swagger UI.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"I design REST APIs around resources with plural nouns, use the HTTP method for the action, and return meaningful status codes: 201 for create, 204 for delete, 400 or 422 for bad input, 401 versus 403 for auth, and 404 when something doesn't exist. I built the API for my MSc dissertation in Python with FastAPI, documented with OpenAPI, and I also used C# and .NET for a banking app project."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <dl class="iq">
+        <dt>PUT or PATCH?</dt>
+        <dd>PUT replaces the whole resource and is idempotent. PATCH changes only the fields you send.</dd>
+        <dt>401 or 403?</dt>
+        <dd>401 means not authenticated (no or invalid token). 403 means authenticated but not allowed.</dd>
+        <dt>How would you stop a client calling your API too often?</dt>
+        <dd>Rate limiting per user or API key, returning 429 with a Retry-After header, often done at the API gateway.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. A POST successfully creates a user. Best status code?</p>
+        <button class="opt">200 OK</button><button class="opt" data-right>201 Created</button><button class="opt">204 No Content</button>
+        <div class="why">201 says something new was created; add a Location header pointing to it.</div>
+      </div>
+      <div class="q">
+        <p>2. A logged-in user asks for another customer's invoice. Which code?</p>
+        <button class="opt">401</button><button class="opt" data-right>403</button><button class="opt">400</button>
+        <div class="why">They're authenticated, but not allowed. (Some APIs return 404 to hide that it exists.)</div>
+      </div>
+      <div class="q">
+        <p>3. Which method is NOT idempotent?</p>
+        <button class="opt">PUT</button><button class="opt">DELETE</button><button class="opt" data-right>POST</button>
+        <div class="why">Sending the same POST twice usually creates two things.</div>
+      </div>
+      <div class="q">
+        <p>4. Which URL is the best REST design?</p>
+        <button class="opt">GET /getAllOrders</button><button class="opt" data-right>GET /orders?status=paid</button><button class="opt">POST /orders/list</button>
+        <div class="why">Use a plural noun for the resource and query parameters to filter.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (45 min)</h2>
+      <ol class="steps">
+        <li>Install FastAPI (<code>pip install "fastapi[standard]"</code>) and create a small "notes" API in memory: list, get, create, update, delete.</li>
+        <li>Run it with <code>fastapi dev main.py</code> and open <code>/docs</code> to try each endpoint in Swagger UI.</li>
+        <li>Make sure you return 201, 204 and 404 at the right moments. Send bad JSON and see the 422.</li>
+        <li>Call it from the terminal with <code>curl -i</code> to see the status line and headers.</li>
+        <li>Push it to GitHub with a short README listing the endpoints. That's a portfolio piece.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Status">MDN – HTTP response status codes</a></li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Methods">MDN – HTTP request methods</a></li>
+        <li><a href="https://www.rfc-editor.org/rfc/rfc9110">RFC 9110 – HTTP Semantics</a></li>
+        <li><a href="https://www.rfc-editor.org/rfc/rfc9457">RFC 9457 – Problem Details for HTTP APIs</a></li>
+        <li><a href="https://fastapi.tiangolo.com/tutorial/">FastAPI – Tutorial</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-01-git-github-flow.html">← Day 1: Git and GitHub</a>
+      <a href="../">All lessons →</a>
+    </nav>
+  </main>
+  <footer>Software Engineering Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

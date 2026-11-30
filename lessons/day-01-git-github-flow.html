@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 1: Git and the GitHub pull-request workflow · Software Engineering Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-01-git-github-flow">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Software Engineering <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 1 · Day 1</p>
+      <h1>Git and the GitHub pull-request workflow</h1>
+      <div class="meta"><span class="badge">15 min read</span><span class="badge">Git</span><span class="badge">GitHub</span><span class="badge">Expected in almost every developer role</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p><strong>Git</strong> tracks every change to code. <strong>GitHub</strong> (or GitLab, Azure DevOps) hosts it so a team can work together. Almost every UK team works the same way: <strong>one branch per ticket</strong>, small commits, a <strong>pull request</strong> (PR), automated checks, a <strong>code review</strong>, then merge to <code>main</code>.</p>
+      <p>Employers assume you know this on day one. Being comfortable with branches, rebasing and fixing a merge conflict sets you apart from other graduates.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: one ticket from start to finish</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="The GitHub pull request workflow">
+<defs><marker id="s1" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="43" r="15" fill="#0f7b6c"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Pick up a ticket</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">JIRA-142: add a search box.</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">Pull the latest main first.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#s1)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="143" r="15" fill="#0f7b6c"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Create a branch</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">git switch -c feature/142-search</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">One branch per ticket.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#s1)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="243" r="15" fill="#0f7b6c"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Small commits</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">git add -p → git commit -m</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">"Add search endpoint". Push often.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#s1)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="343" r="15" fill="#0f7b6c"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Open a pull request</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Explain what and why, link the ticket,</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">add screenshots or test notes.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#s1)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="443" r="15" fill="#0f7b6c"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">CI + code review</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Tests and lint run automatically.</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">A teammate reviews; you fix comments.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#s1)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Merge and deploy</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Squash or merge into main, delete</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">the branch, pipeline ships it.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>The commands you'll use every day</h2>
+<pre><code># start work
+git switch main
+git pull                       # get the latest main
+git switch -c feature/142-search
+
+# save work
+git status                     # what changed?
+git diff                       # see the exact lines
+git add -p                     # stage piece by piece
+git commit -m "Add search endpoint"
+git push -u origin feature/142-search
+
+# keep your branch up to date
+git fetch origin
+git rebase origin/main         # or: git merge origin/main
+
+# oops
+git restore file.py            # throw away unstaged changes
+git commit --amend             # fix the last commit (not yet pushed)
+git revert &lt;sha&gt;               # undo a commit safely on a shared branch
+git log --oneline --graph      # see history</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Merge vs rebase</h2>
+      <table>
+        <tr><th></th><th>Merge</th><th>Rebase</th></tr>
+        <tr><td>What it does</td><td>Joins two histories with a merge commit</td><td>Replays your commits on top of the latest main</td></tr>
+        <tr><td>History</td><td>True but busier</td><td>Clean and straight</td></tr>
+        <tr><td>Safe on shared branches?</td><td>Yes</td><td>Only on your own branch. It rewrites history, so you then need <code>git push --force-with-lease</code></td></tr>
+      </table>
+      <p class="small">Golden rule: never rebase or force-push <code>main</code> or a branch other people are working on.</p>
+    </section>
+
+    <section class="card">
+      <h2>Fixing a merge conflict</h2>
+<pre><code>&lt;&lt;&lt;&lt;&lt;&lt;&lt; HEAD
+const limit = 20;
+=======
+const limit = 50;
+&gt;&gt;&gt;&gt;&gt;&gt;&gt; origin/main</code></pre>
+      <ol class="steps">
+        <li>Decide what the correct code is. Sometimes it's one side, sometimes both combined. Ask the other developer if unsure.</li>
+        <li>Delete the markers (<code>&lt;&lt;&lt;</code>, <code>===</code>, <code>&gt;&gt;&gt;</code>), save, run the tests.</li>
+        <li><code>git add</code> the file, then <code>git rebase --continue</code> (or <code>git commit</code> for a merge).</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Real tasks in a junior role</h2>
+      <h3>"Your PR has conflicts with main"</h3>
+      <p><strong>Cause:</strong> someone changed the same lines after you branched. <strong>Fix:</strong> <code>git fetch</code>, <code>git rebase origin/main</code>, resolve each conflict, run the tests, <code>git push --force-with-lease</code>.</p>
+      <h3>"You committed an API key"</h3>
+      <p><strong>Fix:</strong> treat the key as leaked: <strong>revoke and rotate it first</strong>. Then remove it from the code, put it in an environment variable or secret store, and add the file to <code>.gitignore</code>. Removing it from history (git filter-repo) doesn't help if it was already pushed and seen. Tell your lead.</p>
+      <h3>"The build on main is broken after your merge"</h3>
+      <p><strong>Fix:</strong> don't panic or force-push. Use <code>git revert</code> on the merge commit to get main green again, then fix it properly on a new branch.</p>
+      <h3>"Please keep PRs smaller"</h3>
+      <p><strong>Fix:</strong> split work into steps that each make sense on their own (for example, database change first, then the API, then the UI). Reviewers approve small PRs faster and catch more bugs.</p>
+    </section>
+
+    <section class="card mistakes">
+      <h2>Common mistakes</h2>
+      <ul>
+        <li>Committing straight to <code>main</code>. Use a branch and a PR, even on your own projects: it shows employers you know the workflow.</li>
+        <li>Commit messages like "fix" or "stuff". Write what the change does: "Validate email before saving user".</li>
+        <li>Huge PRs mixing a feature, formatting and a refactor.</li>
+        <li><code>git push --force</code> instead of <code>--force-with-lease</code>, which can wipe a teammate's work.</li>
+        <li>Committing <code>.env</code> files, <code>node_modules</code> or build output. Add a <code>.gitignore</code> on day one.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Repository (repo)</dt><dd>The project and its full history.</dd>
+        <dt>Branch</dt><dd>A separate line of work. <code>main</code> is the one that gets deployed.</dd>
+        <dt>Commit</dt><dd>A saved snapshot with a message and a unique ID (SHA).</dd>
+        <dt>Pull request</dt><dd>A request to merge your branch, with discussion, review and checks.</dd>
+        <dt>Rebase</dt><dd>Moving your commits so they start from a newer point.</dd>
+        <dt>CI</dt><dd>Continuous integration: tests and checks that run automatically on every push or PR.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"I work in feature branches with small, clear commits and open a pull request with a description and test notes. I keep my branch up to date by rebasing on main and resolve conflicts carefully, then run the tests again. For my MSc dissertation, a microservice anti-pattern detector, I used Git and GitHub throughout, with Docker Compose and static-analysis tools such as SonarQube in the workflow."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <dl class="iq">
+        <dt>What's the difference between git fetch and git pull?</dt>
+        <dd><code>fetch</code> downloads new commits but doesn't change your files. <code>pull</code> is fetch plus merge (or rebase) into your current branch.</dd>
+        <dt>How would you undo a commit that's already on main?</dt>
+        <dd><code>git revert</code>, which adds a new commit that undoes it. I wouldn't reset or force-push a shared branch.</dd>
+        <dt>What makes a good pull request?</dt>
+        <dd>Small and focused, a clear title, a description of what and why, a link to the ticket, tests, and screenshots for UI changes.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. You need to undo a bad commit that teammates already pulled. What's safest?</p>
+        <button class="opt">git reset --hard and force-push</button><button class="opt" data-right>git revert</button><button class="opt">Delete the branch</button>
+        <div class="why">Revert adds a new commit and doesn't rewrite shared history.</div>
+      </div>
+      <div class="q">
+        <p>2. After rebasing your own feature branch, which push should you use?</p>
+        <button class="opt">git push --force</button><button class="opt" data-right>git push --force-with-lease</button><button class="opt">A normal git push</button>
+        <div class="why">--force-with-lease refuses to overwrite commits you haven't seen, so you can't wipe a teammate's work by accident.</div>
+      </div>
+      <div class="q">
+        <p>3. You pushed a database password to GitHub. What do you do first?</p>
+        <button class="opt">Delete the file and push again</button><button class="opt" data-right>Change (rotate) the password</button><button class="opt">Make the repo private</button>
+        <div class="why">Once pushed, assume it's been seen. Rotate it first, then clean up the code.</div>
+      </div>
+      <div class="q">
+        <p>4. What does git fetch do?</p>
+        <button class="opt">Downloads and merges changes</button><button class="opt" data-right>Downloads changes without touching your files</button><button class="opt">Uploads your commits</button>
+        <div class="why">fetch updates your view of the remote. pull = fetch + merge/rebase.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (30 min)</h2>
+      <ol class="steps">
+        <li>Create a new GitHub repo with a README and a <code>.gitignore</code>.</li>
+        <li>Make a branch, change a line, push it and open a pull request to yourself. Merge it with "Squash and merge".</li>
+        <li>Make a conflict on purpose: change the same line on two branches, merge one, then rebase the other and fix the conflict.</li>
+        <li>Practise <code>git revert</code> on a commit and look at <code>git log --oneline --graph</code>.</li>
+        <li>Do the free interactive levels at <strong>learngitbranching.js.org</strong> (Main + Remote).</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://git-scm.com/book/en/v2">Pro Git book (official, free)</a></li>
+        <li><a href="https://docs.github.com/en/get-started/using-github/github-flow">GitHub Docs – GitHub flow</a></li>
+        <li><a href="https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/addressing-merge-conflicts/resolving-a-merge-conflict-using-the-command-line">GitHub Docs – Resolving a merge conflict</a></li>
+        <li><a href="https://docs.github.com/en/code-security/secret-scanning/about-secret-scanning">GitHub Docs – Secret scanning</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="../">← All lessons</a>
+      <a href="day-02-http-rest-apis.html">Day 2: HTTP and REST APIs →</a>
+    </nav>
+  </main>
+  <footer>Software Engineering Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

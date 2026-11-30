@@ -1,0 +1,242 @@
+{
+  "title": "Software Engineering Learning",
+  "start": "2026-12-01",
+  "weeks": [
+    {
+      "week": 1,
+      "theme": "Git, clean code and core computer science"
+    },
+    {
+      "week": 2,
+      "theme": "APIs and back-end development"
+    },
+    {
+      "week": 3,
+      "theme": "Databases and SQL"
+    },
+    {
+      "week": 4,
+      "theme": "Testing and code quality"
+    },
+    {
+      "week": 5,
+      "theme": "DevOps and the cloud"
+    },
+    {
+      "week": 6,
+      "theme": "Front end, design and interviews"
+    }
+  ],
+  "lessons": [
+    {
+      "day": 1,
+      "week": 1,
+      "slug": "day-01-git-github-flow",
+      "title": "Git and the GitHub pull-request workflow",
+      "published": true
+    },
+    {
+      "day": 2,
+      "week": 1,
+      "slug": "day-02-http-rest-apis",
+      "title": "HTTP and REST API design",
+      "published": true
+    },
+    {
+      "day": 3,
+      "week": 1,
+      "slug": "day-03-clean-code-solid",
+      "title": "Clean code and SOLID",
+      "published": false
+    },
+    {
+      "day": 4,
+      "week": 1,
+      "slug": "day-04-data-structures",
+      "title": "Data structures you actually use",
+      "published": false
+    },
+    {
+      "day": 5,
+      "week": 1,
+      "slug": "day-05-big-o-algorithms",
+      "title": "Big-O and common interview algorithms",
+      "published": false
+    },
+    {
+      "day": 6,
+      "week": 2,
+      "slug": "day-06-oop-csharp-python",
+      "title": "Object-oriented programming in C# and Python",
+      "published": false
+    },
+    {
+      "day": 7,
+      "week": 2,
+      "slug": "day-07-fastapi",
+      "title": "Building an API with Python and FastAPI",
+      "published": false
+    },
+    {
+      "day": 8,
+      "week": 2,
+      "slug": "day-08-aspnet-core",
+      "title": "Building an API with ASP.NET Core",
+      "published": false
+    },
+    {
+      "day": 9,
+      "week": 2,
+      "slug": "day-09-auth-jwt-oauth",
+      "title": "Authentication: sessions, JWT and OAuth 2.0",
+      "published": false
+    },
+    {
+      "day": 10,
+      "week": 2,
+      "slug": "day-10-errors-logging",
+      "title": "Error handling, logging and monitoring",
+      "published": false
+    },
+    {
+      "day": 11,
+      "week": 3,
+      "slug": "day-11-sql-basics",
+      "title": "SQL basics: SELECT, WHERE, GROUP BY",
+      "published": false
+    },
+    {
+      "day": 12,
+      "week": 3,
+      "slug": "day-12-joins-indexes",
+      "title": "Joins, indexes and query performance",
+      "published": false
+    },
+    {
+      "day": 13,
+      "week": 3,
+      "slug": "day-13-database-design",
+      "title": "Database design and normalisation",
+      "published": false
+    },
+    {
+      "day": 14,
+      "week": 3,
+      "slug": "day-14-orms",
+      "title": "ORMs: Entity Framework Core and SQLAlchemy",
+      "published": false
+    },
+    {
+      "day": 15,
+      "week": 3,
+      "slug": "day-15-nosql-redis",
+      "title": "NoSQL and caching with Redis",
+      "published": false
+    },
+    {
+      "day": 16,
+      "week": 4,
+      "slug": "day-16-unit-testing",
+      "title": "Unit testing with pytest and xUnit",
+      "published": false
+    },
+    {
+      "day": 17,
+      "week": 4,
+      "slug": "day-17-mocks-integration-tests",
+      "title": "Mocks and integration tests",
+      "published": false
+    },
+    {
+      "day": 18,
+      "week": 4,
+      "slug": "day-18-tdd",
+      "title": "Test-driven development",
+      "published": false
+    },
+    {
+      "day": 19,
+      "week": 4,
+      "slug": "day-19-code-review-static-analysis",
+      "title": "Code review and static analysis",
+      "published": false
+    },
+    {
+      "day": 20,
+      "week": 4,
+      "slug": "day-20-debugging",
+      "title": "Debugging like a professional",
+      "published": false
+    },
+    {
+      "day": 21,
+      "week": 5,
+      "slug": "day-21-docker",
+      "title": "Docker and Docker Compose",
+      "published": false
+    },
+    {
+      "day": 22,
+      "week": 5,
+      "slug": "day-22-ci-cd-github-actions",
+      "title": "CI/CD with GitHub Actions",
+      "published": false
+    },
+    {
+      "day": 23,
+      "week": 5,
+      "slug": "day-23-aws-core",
+      "title": "AWS core services for developers",
+      "published": false
+    },
+    {
+      "day": 24,
+      "week": 5,
+      "slug": "day-24-serverless-lambda",
+      "title": "Serverless with AWS Lambda",
+      "published": false
+    },
+    {
+      "day": 25,
+      "week": 5,
+      "slug": "day-25-linux-shell",
+      "title": "Linux and the shell for developers",
+      "published": false
+    },
+    {
+      "day": 26,
+      "week": 6,
+      "slug": "day-26-typescript",
+      "title": "JavaScript and TypeScript essentials",
+      "published": false
+    },
+    {
+      "day": 27,
+      "week": 6,
+      "slug": "day-27-react",
+      "title": "React fundamentals",
+      "published": false
+    },
+    {
+      "day": 28,
+      "week": 6,
+      "slug": "day-28-system-design",
+      "title": "System design basics",
+      "published": false
+    },
+    {
+      "day": 29,
+      "week": 6,
+      "slug": "day-29-agile-scrum",
+      "title": "Agile and Scrum in practice",
+      "published": false
+    },
+    {
+      "day": 30,
+      "week": 6,
+      "slug": "day-30-coding-interviews",
+      "title": "Coding interviews and STAR answers",
+      "published": false
+    }
+  ]
+}
