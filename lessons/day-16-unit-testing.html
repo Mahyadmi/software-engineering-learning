@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 16: Unit testing with pytest and xUnit · Software Engineering Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-16-unit-testing">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Software Engineering <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 4 · Day 16</p>
+      <h1>Unit testing with pytest and xUnit</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">Testing</span><span class="badge">Python</span><span class="badge">C#</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>A <strong>unit test</strong> is a small piece of code that checks one behaviour of one function or class, in milliseconds, with no network or database. Every test follows <strong>Arrange, Act, Assert</strong>: set things up, call the code, check the result.</p>
+      <p>In Python the standard tool is <strong>pytest</strong>; in .NET it is often <strong>xUnit.net</strong>. Both give you plain test functions, shared setup (fixtures), data-driven tests and a command to run everything. Coverage tells you which lines ran, not whether they are correct.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: one unit test</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="The life of one unit test">
+<defs><marker id="s16" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="43" r="15" fill="#0f7b6c"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Pick one behaviour</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">10% off £50 should give £45.</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">One clear reason to fail.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#s16)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="143" r="15" fill="#0f7b6c"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Arrange</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Build the inputs and objects.</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">Fixtures share common setup.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#s16)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="243" r="15" fill="#0f7b6c"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Act</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Call the one method under test:</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">apply_discount(50.0, 10)</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#s16)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="343" r="15" fill="#0f7b6c"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Assert</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">assert result == 45.0</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">Assert.Equal(45m, result);</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#s16)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="443" r="15" fill="#0f7b6c"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Run it</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">pytest -k discount</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">dotnet test</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#s16)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Green, fast, repeatable</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Runs in milliseconds on every</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">commit, locally and in CI.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>What makes a good unit test</h2>
+      <p>A unit is the smallest piece worth testing on its own: usually a function or a class. Good unit tests are often described as <strong>FIRST</strong>:</p>
+      <table>
+        <tr><th>Letter</th><th>Meaning</th><th>In practice</th></tr>
+        <tr><td>F</td><td>Fast</td><td>Milliseconds each, so you run them all the time</td></tr>
+        <tr><td>I</td><td>Isolated</td><td>No shared state; tests pass in any order</td></tr>
+        <tr><td>R</td><td>Repeatable</td><td>Same result every run: no real clock, network or random seed</td></tr>
+        <tr><td>S</td><td>Self-validating</td><td>Pass or fail by itself; nobody reads the output</td></tr>
+        <tr><td>T</td><td>Timely</td><td>Written with the code, not months later</td></tr>
+      </table>
+      <h3>Arrange, Act, Assert</h3>
+      <p>Here is the code we will test, a small pricing module:</p>
+<pre><code># pricing.py
+def apply_discount(price: float, percent: int) -> float:
+    if not 0 &lt;= percent &lt;= 100:
+        raise ValueError("percent must be between 0 and 100")
+    return round(price * (100 - percent) / 100, 2)</code></pre>
+<pre><code># test_pricing.py
+from pricing import apply_discount
+
+def test_apply_discount_10_percent_reduces_price():
+    # Arrange
+    price = 50.0
+    # Act
+    result = apply_discount(price, 10)
+    # Assert
+    assert result == 45.0</code></pre>
+      <p>Keep one behaviour per test. If a test name needs the word "and", it probably wants to be two tests.</p>
+    </section>
+
+    <section class="card">
+      <h2>pytest essentials</h2>
+      <p>Install with <code>pip install pytest</code>. pytest finds files named <code>test_*.py</code> or <code>*_test.py</code> and runs functions whose names start with <code>test</code>. You use the plain <code>assert</code> statement, and pytest shows both sides when it fails:</p>
+<pre><code>>       assert apply_discount(50.0, 10) == 40.0
+E       assert 45.0 == 40.0
+E        +  where 45.0 = apply_discount(50.0, 10)</code></pre>
+      <h3>Parametrize: one test, many cases</h3>
+<pre><code>import pytest
+
+@pytest.mark.parametrize(
+    "price, percent, expected",
+    [
+        (100.0, 0, 100.0),
+        (100.0, 25, 75.0),
+        (19.99, 100, 0.0),
+    ],
+)
+def test_apply_discount_cases(price, percent, expected):
+    assert apply_discount(price, percent) == expected</code></pre>
+      <h3>Expecting an exception</h3>
+<pre><code>def test_apply_discount_rejects_percent_over_100():
+    with pytest.raises(ValueError, match="between 0 and 100"):
+        apply_discount(10.0, 150)</code></pre>
+      <h3>Fixtures: shared setup and teardown</h3>
+      <p>Suppose <code>pricing.py</code> also has a small <code>Basket</code> class with <code>add(name, price, qty=1)</code> and <code>total()</code>. A fixture is a function marked <code>@pytest.fixture</code>. A test asks for it by naming it as a parameter. Put shared fixtures in <code>conftest.py</code> and every test in that folder can use them. Code after <code>yield</code> is teardown.</p>
+<pre><code># conftest.py
+import pytest
+from pricing import Basket
+
+@pytest.fixture
+def basket():
+    b = Basket()            # setup
+    b.add("mug", 8.50, qty=2)
+    yield b                 # the test runs here
+    b.items.clear()         # teardown, runs even if the test fails
+
+# test_basket.py
+def test_basket_total_sums_price_times_qty(basket):
+    basket.add("tea", 3.25)
+    assert basket.total() == 20.25
+
+def test_report_is_written(tmp_path):   # tmp_path is a built-in fixture
+    report = tmp_path / "report.txt"
+    report.write_text("total=20.25")
+    assert report.read_text() == "total=20.25"</code></pre>
+      <p class="small">Compare floats with <code>pytest.approx</code>: <code>assert 0.1 + 0.2 == pytest.approx(0.3)</code>.</p>
+      <h3>Running tests</h3>
+      <table>
+        <tr><th>Command</th><th>What it does</th></tr>
+        <tr><td><code>pytest</code></td><td>Run every test it can find</td></tr>
+        <tr><td><code>pytest -v</code> / <code>-q</code></td><td>More or less output</td></tr>
+        <tr><td><code>pytest -k basket</code></td><td>Only tests whose names match the expression</td></tr>
+        <tr><td><code>pytest -x</code></td><td>Stop at the first failure</td></tr>
+        <tr><td><code>pytest test_pricing.py::test_apply_discount_cases</code></td><td>Run one test</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>xUnit.net essentials (C#)</h2>
+      <p>The current major version is <strong>xUnit.net v3</strong>. Its test projects build as small executables, and you run them with <code>dotnet test</code> (or <code>dotnet run</code>). Older projects and many tutorials still use v2; the attributes and asserts below work the same in both.</p>
+<pre><code>dotnet new install xunit.v3.templates
+dotnet new xunit3 -o Shop.Tests
+dotnet add Shop.Tests reference Shop
+dotnet test</code></pre>
+<pre><code>public static class Pricing
+{
+    public static decimal ApplyDiscount(decimal price, int percent)
+    {
+        if (percent &lt; 0 || percent > 100)
+            throw new ArgumentOutOfRangeException(nameof(percent));
+        return Math.Round(price * (100 - percent) / 100, 2);
+    }
+}</code></pre>
+<pre><code>using Xunit;
+
+public class PricingTests
+{
+    [Fact]
+    public void ApplyDiscount_TenPercent_ReducesPrice()
+    {
+        // Arrange
+        decimal price = 50m;
+        // Act
+        decimal result = Pricing.ApplyDiscount(price, 10);
+        // Assert
+        Assert.Equal(45m, result);
+    }
+
+    [Theory]
+    [InlineData(100, 0, 100)]
+    [InlineData(100, 25, 75)]
+    public void ApplyDiscount_ValidPercent_ReturnsExpected(int price, int percent, int expected)
+    {
+        Assert.Equal((decimal)expected, Pricing.ApplyDiscount(price, percent));
+    }
+
+    [Fact]
+    public void ApplyDiscount_Over100_Throws()
+    {
+        Assert.Throws&lt;ArgumentOutOfRangeException>(() => Pricing.ApplyDiscount(10m, 150));
+    }
+}</code></pre>
+      <table>
+        <tr><th>Idea</th><th>pytest</th><th>xUnit.net</th></tr>
+        <tr><td>A single test</td><td><code>def test_...()</code></td><td><code>[Fact]</code></td></tr>
+        <tr><td>Data-driven test</td><td><code>@pytest.mark.parametrize</code></td><td><code>[Theory]</code> + <code>[InlineData]</code></td></tr>
+        <tr><td>Check a value</td><td><code>assert a == b</code></td><td><code>Assert.Equal(expected, actual)</code></td></tr>
+        <tr><td>Expect an exception</td><td><code>pytest.raises</code></td><td><code>Assert.Throws&lt;T></code></td></tr>
+        <tr><td>Shared setup</td><td>Fixtures</td><td>Constructor (per test), <code>IClassFixture&lt;T></code> (per class)</td></tr>
+        <tr><td>Run</td><td><code>pytest</code></td><td><code>dotnet test</code></td></tr>
+      </table>
+      <p class="small">xUnit creates a new instance of the test class for every test, so the constructor is your per-test setup and <code>IDisposable.Dispose</code> is your teardown. Note the argument order: expected first, then actual.</p>
+    </section>
+
+    <section class="card">
+      <h2>Naming, the test pyramid and coverage</h2>
+      <h3>Naming</h3>
+      <p>A failing test's name should tell you what broke without opening it. Two common styles:</p>
+      <ul>
+        <li>Python: <code>test_apply_discount_over_100_raises_value_error</code></li>
+        <li>C#: <code>ApplyDiscount_Over100_Throws</code> (Method_Scenario_ExpectedResult)</li>
+      </ul>
+      <h3>The test pyramid</h3>
+      <table>
+        <tr><th>Layer</th><th>How many</th><th>Speed</th><th>Checks</th></tr>
+        <tr><td>Unit</td><td>Many (hundreds)</td><td>Milliseconds</td><td>One function or class in isolation</td></tr>
+        <tr><td>Integration</td><td>Some</td><td>Seconds</td><td>Parts working together: API + database</td></tr>
+        <tr><td>End-to-end / UI</td><td>Few</td><td>Slow</td><td>A whole user journey in a browser</td></tr>
+      </table>
+      <h3>Coverage and its limits</h3>
+      <p>Install <code>pip install pytest-cov</code>, then run <code>pytest --cov=pricing --cov-report=term-missing</code>. The report lists the line numbers no test ran. Add <code>--cov-branch</code> to check both sides of each <code>if</code>. In .NET, tools such as coverlet produce similar reports.</p>
+<pre><code>Name         Stmts   Miss  Cover   Missing
+------------------------------------------
+pricing.py      13      0   100%</code></pre>
+      <p>Coverage only says a line <em>ran</em>. This test reaches the same lines but can never fail, because it checks nothing:</p>
+<pre><code>def test_runs_but_checks_nothing():
+    apply_discount(50.0, 10)    # no assert: still counts as covered</code></pre>
+      <p>Use coverage to find untested code, not as a score to chase. 80% coverage with sharp assertions beats 100% with weak ones.</p>
+    </section>
+
+    <section class="card">
+      <h2>Real tasks in a junior role</h2>
+      <h3>"Add tests for the VAT calculation before we change it"</h3>
+      <p><strong>Cause:</strong> the code has no tests, so nobody dares to refactor it. <strong>Fix:</strong> write characterisation tests first: parametrized cases for normal values, zero, rounding and invalid input that pin down what it does today. Then change it with the tests green.</p>
+      <h3>"The tests pass on my laptop but fail in CI"</h3>
+      <p><strong>Cause:</strong> a test depends on something outside the code: the current date, the time zone, a file path or the order other tests ran in. <strong>Fix:</strong> pass the date in as a parameter, use <code>tmp_path</code> for files, and run the failing test on its own (<code>pytest file.py::test_name</code>) to see if it only fails after other tests. Make each test build its own data.</p>
+      <h3>"A total sometimes comes out as 0.30000000000000004"</h3>
+      <p><strong>Cause:</strong> binary floating point can't store 0.1 exactly. <strong>Fix:</strong> use <code>Decimal</code> (Python) or <code>decimal</code> (C#) for money, and <code>pytest.approx</code> when you really do compare floats.</p>
+      <h3>"Our coverage gate failed at 79%"</h3>
+      <p><strong>Cause:</strong> new code was merged without tests. <strong>Fix:</strong> read the <code>Missing</code> column from <code>--cov-report=term-missing</code>, write tests for the real behaviours on those lines (especially error branches), not assert-free tests that just run them.</p>
+    </section>
+
+    <section class="card mistakes">
+      <h2>Common mistakes</h2>
+      <ul>
+        <li>Testing several behaviours in one test, so a failure doesn't say what broke.</li>
+        <li>Tests that share state (a global list, the same database row) and fail depending on order.</li>
+        <li>Swapping expected and actual in <code>Assert.Equal</code>, which makes failure messages misleading.</li>
+        <li>Testing private details instead of behaviour, so every refactor breaks the tests.</li>
+        <li>Calling real APIs, the clock or the network from a unit test.</li>
+        <li>Writing tests with no assertion just to raise coverage.</li>
+        <li>Never seeing a test fail: if you haven't seen it go red, you don't know it can.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Unit test</dt><dd>A fast, isolated test of one behaviour of one function or class.</dd>
+        <dt>Arrange-Act-Assert</dt><dd>The three steps of a test: set up, call, check.</dd>
+        <dt>Fixture</dt><dd>Reusable setup (and teardown) that tests ask for by name in pytest.</dd>
+        <dt>Parametrize / Theory</dt><dd>One test body run once per row of input data.</dd>
+        <dt>Assertion</dt><dd>The check that makes a test pass or fail.</dd>
+        <dt>Test pyramid</dt><dd>Many unit tests, fewer integration tests, very few end-to-end tests.</dd>
+        <dt>Code coverage</dt><dd>The share of lines or branches executed by the tests.</dd>
+        <dt>Regression</dt><dd>Something that used to work and has broken; tests exist to catch these.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"I write unit tests with Arrange, Act, Assert and keep each test to one behaviour, with a name that says what should happen. In Python I've been practising with pytest, using fixtures for setup and parametrize for edge cases, and I've been learning xUnit as the .NET equivalent, since I've built a C# app for my MSc. I use coverage to find untested branches rather than as a target, because a line that ran isn't the same as a line that was checked."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <dl class="iq">
+        <dt>What's the difference between a unit test and an integration test?</dt>
+        <dd>A unit test checks one piece in isolation, fast, with no real database or network. An integration test checks several parts working together, such as an API endpoint with a real database, and is slower.</dd>
+        <dt>Is 100% code coverage a good goal?</dt>
+        <dd>Not on its own. Coverage shows which lines ran, not whether the results were checked. I'd aim for good coverage of business logic and error paths, with meaningful assertions.</dd>
+        <dt>What's the difference between [Fact] and [Theory] in xUnit?</dt>
+        <dd>A <code>[Fact]</code> is a test with no parameters. A <code>[Theory]</code> takes parameters and runs once per data row, for example from <code>[InlineData]</code>.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. Which pytest feature runs one test body with several sets of inputs?</p>
+        <button class="opt" data-right><code>@pytest.mark.parametrize</code></button><button class="opt"><code>pytest.raises</code></button><button class="opt"><code>tmp_path</code></button>
+        <div class="why">Parametrize generates one test per row of data, each reported separately.</div>
+      </div>
+      <div class="q">
+        <p>2. What does <code>pytest -k basket</code> do?</p>
+        <button class="opt">Runs tests in the basket folder only</button><button class="opt">Skips tests about baskets</button><button class="opt" data-right>Runs tests whose names match "basket"</button>
+        <div class="why"><code>-k</code> selects tests by a name expression; the rest are reported as deselected.</div>
+      </div>
+      <div class="q">
+        <p>3. A test suite has 100% line coverage. What does that prove?</p>
+        <button class="opt">The code has no bugs</button><button class="opt" data-right>Every line ran at least once during the tests</button><button class="opt">Every branch was checked with an assertion</button>
+        <div class="why">Coverage measures execution, not correctness. A test without asserts still adds coverage.</div>
+      </div>
+      <div class="q">
+        <p>4. In xUnit, how do you check that code throws <code>ArgumentException</code>?</p>
+        <button class="opt"><code>[ExpectedException]</code></button><button class="opt" data-right><code>Assert.Throws&lt;ArgumentException>(() => ...)</code></button><button class="opt"><code>Assert.Fail()</code></button>
+        <div class="why"><code>Assert.Throws&lt;T></code> runs the lambda and passes only if it throws exactly that exception type.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (40 min)</h2>
+      <ol class="steps">
+        <li>In a new folder and virtual environment, run <code>pip install pytest pytest-cov</code>.</li>
+        <li>Write <code>pricing.py</code> with <code>apply_discount</code> and a small <code>Basket</code> class (add items, total).</li>
+        <li>Write <code>test_pricing.py</code>: one Arrange-Act-Assert test, a parametrized test with at least four cases, and a <code>pytest.raises</code> test. Add a <code>basket</code> fixture in <code>conftest.py</code>.</li>
+        <li>Run <code>pytest -v</code>, then <code>pytest -k basket</code>. Break the code on purpose and read the failure message.</li>
+        <li>Run <code>pytest --cov=pricing --cov-branch --cov-report=term-missing</code> and add tests until no branch is missing.</li>
+        <li>Optional with the .NET SDK: <code>dotnet new install xunit.v3.templates</code>, <code>dotnet new xunit3 -o Pricing.Tests</code>, port two tests to <code>[Fact]</code> and <code>[Theory]</code>, and run <code>dotnet test</code>.</li>
+        <li>Push to GitHub with a README showing how to run the tests.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://docs.pytest.org/en/stable/getting-started.html">pytest – Get started</a></li>
+        <li><a href="https://docs.pytest.org/en/stable/how-to/fixtures.html">pytest – How to use fixtures</a></li>
+        <li><a href="https://docs.pytest.org/en/stable/example/parametrize.html">pytest – Parametrizing tests</a></li>
+        <li><a href="https://pytest-cov.readthedocs.io/en/stable/reporting.html">pytest-cov – Reporting</a></li>
+        <li><a href="https://xunit.net/docs/getting-started/v3/getting-started">xUnit.net – Getting started with v3</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-csharp-with-xunit">Microsoft Learn – Unit testing C# with dotnet test and xUnit</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-15-nosql-redis.html">← Day 15: NoSQL and caching with Redis</a>
+      <a href="day-17-mocks-integration-tests.html">Day 17: Mocks and integration tests →</a>
+    </nav>
+  </main>
+  <footer>Software Engineering Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

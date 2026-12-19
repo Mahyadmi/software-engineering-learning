@@ -138,7 +138,7 @@
       "week": 4,
       "slug": "day-16-unit-testing",
       "title": "Unit testing with pytest and xUnit",
-      "published": false
+      "published": true
     },
     {
       "day": 17,
