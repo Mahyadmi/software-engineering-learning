@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 23: AWS core services for developers · Software Engineering Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-23-aws-core">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Software Engineering <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 5 · Day 23</p>
+      <h1>AWS core services for developers</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">AWS</span><span class="badge">Cloud</span><span class="badge">Python</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p><strong>AWS</strong> rents you computers, storage, databases and queues by the hour or by the request. As a developer you mostly touch a small set: <strong>IAM</strong> (who can do what), <strong>EC2</strong> (virtual servers), <strong>S3</strong> (files), <strong>RDS</strong> and <strong>DynamoDB</strong> (databases), <strong>SQS/SNS</strong> (messages) and <strong>CloudWatch</strong> (logs and alarms).</p>
+      <p>Two habits matter more than any service: give every piece of code the <strong>least privilege</strong> it needs, and set a <strong>budget alert</strong> on day one so a forgotten resource never surprises you.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: a small app on AWS</h2>
+      <svg viewBox="0 0 360 692" role="img" aria-label="How a small app uses the core AWS services">
+<defs><marker id="s23" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="43" r="15" fill="#0f7b6c"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Sign in safely</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">Identity Center or a role gives</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">short-lived credentials, not keys.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#s23)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="143" r="15" fill="#0f7b6c"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Pick a Region and AZs</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">eu-west-2 (London), servers in</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">two or more Availability Zones.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#s23)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="243" r="15" fill="#0f7b6c"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Private network (VPC)</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Public subnet: load balancer.</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">Private subnets: app and database.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#s23)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="343" r="15" fill="#0f7b6c"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Run the code</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">EC2 virtual servers, or Lambda</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">functions, each with an IAM role.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#s23)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="443" r="15" fill="#0f7b6c"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Store the data</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">S3 for files, RDS for SQL,</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">DynamoDB for fast key lookups.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#s23)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="543" r="15" fill="#0f7b6c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Hand off slow work</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">SQS queues jobs for workers;</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">SNS fans events out to many.</text>
+<path d="M180 582 L180 598" stroke="#8a94a6" stroke-width="2" marker-end="url(#s23)"/>
+<rect x="10" y="606" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="643" r="15" fill="#1f8a4c"/><text x="38" y="648" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">7</text>
+<text x="64" y="632" font-size="16" font-weight="700" fill="#1b2333">Watch it and the bill</text>
+<text x="64" y="653" font-size="14" fill="#3a4357">CloudWatch logs, metrics, alarms.</text>
+<text x="64" y="671" font-size="14" fill="#3a4357">Budgets email you before a shock.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Regions, Availability Zones and the core services</h2>
+      <p>A <strong>Region</strong> is a geographic area, such as <code>eu-west-2</code> (London). Each Region has several <strong>Availability Zones</strong> (AZs): separate data centres with their own power and networking, linked by fast connections. You pick a Region for latency and data rules (UK customer data often stays in London). You spread servers across two or more AZs so one data centre failing does not take your app down.</p>
+      <p>Most services are <strong>regional</strong>; IAM is <strong>global</strong>. If your resources seem to have vanished, check the Region selector in the console.</p>
+      <table>
+        <tr><th>Service</th><th>What it is</th><th>A developer uses it to…</th></tr>
+        <tr><td>IAM</td><td>Identities and permissions</td><td>Give an app or person exactly the access it needs</td></tr>
+        <tr><td>EC2</td><td>Virtual machines</td><td>Run a web server, worker or build agent</td></tr>
+        <tr><td>S3</td><td>Object storage</td><td>Store uploads, reports, backups, static sites</td></tr>
+        <tr><td>RDS</td><td>Managed relational database</td><td>Run PostgreSQL, MySQL or SQL Server without patching it</td></tr>
+        <tr><td>DynamoDB</td><td>Managed key-value / NoSQL</td><td>Fast lookups by key at any scale</td></tr>
+        <tr><td>VPC</td><td>Your private network</td><td>Keep databases off the public internet</td></tr>
+        <tr><td>SQS / SNS</td><td>Queue / publish-subscribe</td><td>Decouple slow work; notify many subscribers</td></tr>
+        <tr><td>CloudWatch</td><td>Logs, metrics, alarms</td><td>See errors and get alerted</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>IAM: identities, roles and policies</h2>
+      <ul>
+        <li><strong>Root user</strong>: the email you signed up with. It can do everything, including closing the account. Protect it with MFA, <strong>never create access keys for it</strong>, and use it only for the few tasks that need it.</li>
+        <li><strong>Users and groups</strong>: people. For humans, AWS recommends <strong>IAM Identity Center</strong> (single sign-on) with short-lived credentials, rather than long-term access keys.</li>
+        <li><strong>Roles</strong>: an identity that code or a service <em>assumes</em> to get temporary credentials. An EC2 instance, a Lambda function or a GitHub Actions workflow should use a role, not a stored key.</li>
+        <li><strong>Policies</strong>: JSON documents that allow or deny <strong>actions</strong> on <strong>resources</strong>. An explicit <code>Deny</code> always wins; anything not allowed is denied by default.</li>
+      </ul>
+      <h3>A least-privilege policy for one bucket</h3>
+<pre><code>{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadWriteReportsOnly",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:PutObject"],
+      "Resource": "arn:aws:s3:::my-team-reports-123/*"
+    },
+    {
+      "Sid": "ListThatBucket",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::my-team-reports-123"
+    }
+  ]
+}</code></pre>
+      <p class="small">Note the two ARNs: object actions use <code>bucket/*</code>, while <code>ListBucket</code> applies to the bucket itself. Mixing them up is the classic cause of <code>AccessDenied</code>. <code>"Version": "2012-10-17"</code> is the policy language version, not a date you change.</p>
+    </section>
+
+    <section class="card">
+      <h2>EC2: virtual servers</h2>
+      <p>You launch an <strong>instance</strong> from an <strong>AMI</strong> (a disk image such as Amazon Linux or Ubuntu), choose an <strong>instance type</strong> (CPU and memory size, for example <code>t3.micro</code>), attach an <strong>EBS</strong> volume (its disk), a <strong>security group</strong> (firewall) and an <strong>IAM role</strong> (its permissions). You connect with SSH or Session Manager.</p>
+      <ul>
+        <li><strong>Stop</strong> keeps the disk (you still pay for EBS storage). <strong>Terminate</strong> deletes the instance.</li>
+        <li>You patch the operating system. That is your job on EC2, not AWS's.</li>
+        <li>For real apps, run at least two instances in different AZs behind a <strong>load balancer</strong>, often in an <strong>Auto Scaling group</strong>.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>S3: buckets, objects and presigned URLs</h2>
+      <p>A <strong>bucket</strong> is a container with a globally unique name. An <strong>object</strong> is a file plus metadata, stored under a <strong>key</strong> such as <code>2026/12/report.csv</code>. There are no real folders; the slashes are just part of the key (a "prefix").</p>
+      <ul>
+        <li><strong>Block Public Access</strong> is on by default for new buckets. Leave it on. Most data leaks in the news are public buckets.</li>
+        <li>To let a user download or upload one file without making anything public, create a <strong>presigned URL</strong>. It carries a signature and an expiry time. From the CLI or SDK it can last up to 7 days, but it stops working earlier if the credentials that signed it expire (for example a role session).</li>
+        <li>Turn on <strong>versioning</strong> for important buckets so an overwrite or delete can be undone.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Databases: RDS or DynamoDB?</h2>
+      <table>
+        <tr><th></th><th>RDS</th><th>DynamoDB</th></tr>
+        <tr><td>Model</td><td>Tables, SQL, joins</td><td>Items looked up by a partition key (and optional sort key)</td></tr>
+        <tr><td>Engines</td><td>PostgreSQL, MySQL, MariaDB, SQL Server, Oracle</td><td>AWS's own</td></tr>
+        <tr><td>Scaling</td><td>Bigger instance, read replicas</td><td>Scales automatically; on-demand billing</td></tr>
+        <tr><td>Good for</td><td>Orders, invoices, reporting, anything relational</td><td>Sessions, carts, high-volume lookups by key</td></tr>
+        <tr><td>You still own</td><td>Schema, indexes, queries, users</td><td>Key design and access patterns</td></tr>
+      </table>
+      <p>RDS handles patching, backups and <strong>Multi-AZ</strong> failover, but it is still a server you pay for by the hour. Put it in a <strong>private subnet</strong> and keep the password in Secrets Manager, not in code.</p>
+    </section>
+
+    <section class="card">
+      <h2>VPC, subnets and security groups (junior level)</h2>
+      <ul>
+        <li>A <strong>VPC</strong> is your private network in a Region, with an IP range such as <code>10.0.0.0/16</code>.</li>
+        <li>A <strong>public subnet</strong> has a route to an internet gateway (load balancers live here). A <strong>private subnet</strong> does not (app servers and databases live here). Private resources reach the internet through a <strong>NAT gateway</strong>, which costs money every hour.</li>
+        <li>A <strong>security group</strong> is a stateful firewall on a resource. It only has <em>allow</em> rules. Replies to allowed traffic are allowed automatically.</li>
+      </ul>
+<pre><code>Load balancer SG : allow 443 from 0.0.0.0/0
+App server SG    : allow 8000 from the load balancer SG
+Database SG      : allow 5432 from the app server SG   (never 0.0.0.0/0)</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>SQS and SNS: messages between services</h2>
+      <table>
+        <tr><th></th><th>SQS (queue)</th><th>SNS (topic)</th></tr>
+        <tr><td>Pattern</td><td>Work queue: one consumer handles each message</td><td>Publish/subscribe: every subscriber gets a copy</td></tr>
+        <tr><td>Delivery</td><td>Consumers poll and delete when done</td><td>Pushed to email, SMS, HTTP, SQS, Lambda</td></tr>
+        <tr><td>Example</td><td>"Generate this PDF report" jobs</td><td>"Order placed" goes to billing, email and analytics</td></tr>
+      </table>
+      <p>With SQS, a message you received becomes invisible for the <strong>visibility timeout</strong>. If your code crashes before deleting it, it reappears and is retried. After several failures it can move to a <strong>dead-letter queue</strong> (DLQ) for investigation. Because retries happen, make consumers <strong>idempotent</strong>.</p>
+    </section>
+
+    <section class="card">
+      <h2>CloudWatch: logs, metrics and alarms</h2>
+      <ul>
+        <li><strong>Logs</strong>: apps write to <strong>log groups</strong> (one per app or function). Lambda does this automatically.</li>
+        <li><strong>Metrics</strong>: numbers over time, such as CPU, request count, queue length, or your own custom metrics.</li>
+        <li><strong>Alarms</strong>: "if 5xx errors &gt; 10 for 5 minutes, notify the SNS topic". The topic can email the team.</li>
+      </ul>
+      <p>A Logs Insights query to find recent errors:</p>
+<pre><code>fields @timestamp, @message
+| filter @message like /ERROR/
+| sort @timestamp desc
+| limit 20</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>The AWS CLI v2 and the SDKs</h2>
+<pre><code># Sign in with IAM Identity Center (recommended for people)
+aws configure sso                 # one-time set-up of a profile
+aws sso login --profile dev       # gets short-lived credentials
+aws sts get-caller-identity --profile dev   # "who am I?"
+
+# Or, for a learning account only: long-term keys for a limited IAM user
+aws configure
+
+# S3
+aws s3 ls                                   # list buckets
+aws s3 ls s3://my-team-reports-123/2026/    # list objects under a prefix
+aws s3 cp report.csv s3://my-team-reports-123/2026/12/report.csv
+aws s3 cp s3://my-team-reports-123/2026/12/report.csv ./copy.csv
+aws s3 presign s3://my-team-reports-123/2026/12/report.csv --expires-in 900</code></pre>
+      <h3>Python with boto3</h3>
+<pre><code>import boto3
+
+BUCKET = "my-team-reports-123"
+s3 = boto3.client("s3", region_name="eu-west-2")
+
+# Upload a file and list what is in the bucket
+s3.upload_file("report.csv", BUCKET, "2026/12/report.csv")
+resp = s3.list_objects_v2(Bucket=BUCKET, Prefix="2026/")
+for obj in resp.get("Contents", []):
+    print(obj["Key"], obj["Size"])
+
+# A link that works for 15 minutes; the bucket stays private
+url = s3.generate_presigned_url(
+    "get_object",
+    Params={"Bucket": BUCKET, "Key": "2026/12/report.csv"},
+    ExpiresIn=900,
+)
+
+# Put a job on a queue for a worker to process later
+sqs = boto3.client("sqs", region_name="eu-west-2")
+queue_url = sqs.get_queue_url(QueueName="report-jobs")["QueueUrl"]
+sqs.send_message(QueueUrl=queue_url, MessageBody='{"report_id": 42}')
+
+# Read one item from DynamoDB by its key
+table = boto3.resource("dynamodb", region_name="eu-west-2").Table("Orders")
+item = table.get_item(Key={"order_id": "42"}).get("Item")</code></pre>
+      <p class="small">There are no keys in the code. boto3 finds credentials itself: your SSO profile on a laptop, or the attached role on EC2 or Lambda.</p>
+      <h3>C# with the AWS SDK for .NET (AWSSDK.S3 package)</h3>
+<pre><code>using Amazon.S3;
+using Amazon.S3.Model;
+
+var s3 = new AmazonS3Client();   // credentials and Region from the environment
+await s3.PutObjectAsync(new PutObjectRequest
+{
+    BucketName = "my-team-reports-123",
+    Key = "2026/12/report.csv",
+    FilePath = "report.csv"
+});</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>The shared responsibility model</h2>
+      <p>AWS is responsible for security <strong>of</strong> the cloud (buildings, hardware, the hypervisor, the managed service software). You are responsible for security <strong>in</strong> the cloud: your data, IAM, network rules and configuration.</p>
+      <table>
+        <tr><th>Service</th><th>AWS looks after</th><th>You look after</th></tr>
+        <tr><td>EC2</td><td>Hardware, host, network</td><td>OS patches, app, security groups, IAM role</td></tr>
+        <tr><td>RDS</td><td>Engine patching, backups, failover</td><td>Users, schema, network access, encryption choice</td></tr>
+        <tr><td>S3</td><td>Durability and the storage service</td><td>Bucket policies, public access, what you upload</td></tr>
+        <tr><td>Lambda</td><td>Servers, OS, runtime patching</td><td>Your code, its dependencies, its role</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Free Tier, budgets and billing alarms</h2>
+      <p>The Free Tier changed in July 2025. A new account now gets <strong>USD $100 in credits</strong> at sign-up and can earn <strong>up to $100 more</strong> by completing activities with core services. At sign-up you choose a plan:</p>
+      <table>
+        <tr><th>Free account plan</th><th>Paid account plan</th></tr>
+        <tr><td>No charges; access to selected services only</td><td>All services; you pay for usage beyond your credits</td></tr>
+        <tr><td>Ends after 6 months or when credits run out, whichever comes first. The account then closes, and you have 90 days to upgrade before AWS deletes it</td><td>Credits are used first; the account carries on when they are gone</td></tr>
+        <tr><td colspan="2">Both plans include 30+ "always free" services with monthly limits. Older accounts may be on earlier offers: check the Credits and Free Tier pages in the Billing console.</td></tr>
+      </table>
+      <p>On a paid plan, or any work account, protect yourself:</p>
+      <ul>
+        <li><strong>AWS Budgets</strong>: the <em>Zero spend budget</em> template emails you once spending goes past Free Tier limits; the <em>Monthly cost budget</em> template alerts when you exceed, or are forecast to exceed, an amount you set.</li>
+        <li><strong>CloudWatch billing alarm</strong>: an alarm on the <code>EstimatedCharges</code> metric (billing metrics live in US East, N. Virginia, after you enable billing alerts).</li>
+        <li>Usual surprise bills: NAT gateways, forgotten EC2 or RDS instances, unattached EBS volumes and public IPv4 addresses.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Real tasks in a junior role</h2>
+      <h3>"The app gets AccessDenied when it reads from S3"</h3>
+      <p><strong>Cause:</strong> the role the app runs as lacks <code>s3:GetObject</code>, or the policy uses the bucket ARN where it needs <code>bucket/*</code>. <strong>Fix:</strong> run <code>aws sts get-caller-identity</code> to confirm which identity is used, then add a least-privilege statement for exactly that action and resource. Never "fix" it with <code>s3:*</code> on <code>*</code>.</p>
+      <h3>"The API on EC2 times out connecting to the database"</h3>
+      <p><strong>Cause:</strong> the RDS security group does not allow port 5432 from the app's security group (a timeout, not "password wrong", usually means the network). <strong>Fix:</strong> add an inbound rule on the database SG with the app SG as the source. Keep the database private.</p>
+      <h3>"Customers need to download their invoices, but the bucket must stay private"</h3>
+      <p><strong>Cause:</strong> someone suggested turning off Block Public Access. <strong>Fix:</strong> after checking the user owns the invoice, the API returns a presigned URL valid for a few minutes. The bucket stays private.</p>
+      <h3>"Our AWS bill doubled this month"</h3>
+      <p><strong>Cause:</strong> a test environment was left running, often with a NAT gateway or RDS instance. <strong>Fix:</strong> find it in Cost Explorer by service and tag, delete it, tag resources by owner and project, and add a monthly cost budget with an alert.</p>
+    </section>
+
+    <section class="card mistakes">
+      <h2>Common mistakes</h2>
+      <ul>
+        <li>Using the root user day to day, or creating root access keys.</li>
+        <li>Putting access keys in code, <code>.env</code> files committed to Git, or Docker images. Use roles; if a key leaks, deactivate it immediately.</li>
+        <li>Policies with <code>"Action": "*"</code> and <code>"Resource": "*"</code> "just to get it working".</li>
+        <li>Opening a database or SSH port to <code>0.0.0.0/0</code>.</li>
+        <li>Making a bucket public to share a few files instead of using presigned URLs.</li>
+        <li>No budget alert, and no clean-up after experiments.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Region / AZ</dt><dd>A geographic area / an isolated data centre group inside it.</dd>
+        <dt>IAM role</dt><dd>An identity that services or code assume to get temporary credentials.</dd>
+        <dt>Policy</dt><dd>JSON that allows or denies actions on resources.</dd>
+        <dt>Least privilege</dt><dd>Grant only the permissions a task needs, nothing more.</dd>
+        <dt>ARN</dt><dd>Amazon Resource Name: the unique ID of a resource, such as <code>arn:aws:s3:::my-bucket</code>.</dd>
+        <dt>Presigned URL</dt><dd>A time-limited signed link to get or put one S3 object.</dd>
+        <dt>Security group</dt><dd>A stateful, allow-only firewall attached to a resource.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"For my MSc dissertation I designed an AWS version of my microservice anti-pattern detector, using S3 for uploaded projects, Lambda for the analysis steps and Step Functions to orchestrate them. Designing it made me think about IAM roles with least privilege for each function, rather than shared keys. I'm comfortable with the AWS CLI and boto3, and I always set a budget alert and keep databases in private subnets."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <dl class="iq">
+        <dt>How should an app on EC2 or Lambda get AWS credentials?</dt>
+        <dd>Through an IAM role attached to it. The SDK picks up temporary credentials automatically, so no keys live in code or config, and they rotate on their own.</dd>
+        <dt>When would you choose DynamoDB over RDS?</dt>
+        <dd>When access is mainly by key, at high scale, with simple patterns, such as sessions or carts. If I need joins, ad-hoc queries or strong relational rules, I'd choose RDS with PostgreSQL.</dd>
+        <dt>SQS or SNS?</dt>
+        <dd>SQS when one worker should process each job, with retries and a dead-letter queue. SNS when one event must reach many subscribers. They're often combined: SNS fans out to several SQS queues.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. Your Lambda function needs to read one S3 bucket. What's the best way to give it access?</p>
+        <button class="opt" data-right>An execution role with s3:GetObject on that bucket's objects</button><button class="opt">Paste an access key into an environment variable</button><button class="opt">Make the bucket public</button>
+        <div class="why">Roles give temporary credentials, and least privilege limits the damage if the code is misused.</div>
+      </div>
+      <div class="q">
+        <p>2. Which service would you use for a "process this upload later" job that must be retried if the worker crashes?</p>
+        <button class="opt">SNS</button><button class="opt">CloudWatch</button><button class="opt" data-right>SQS</button>
+        <div class="why">SQS holds the message until a consumer deletes it; after the visibility timeout it reappears for a retry.</div>
+      </div>
+      <div class="q">
+        <p>3. Under the shared responsibility model, who patches the operating system on an EC2 instance?</p>
+        <button class="opt">AWS</button><button class="opt" data-right>You, the customer</button><button class="opt">Nobody: it's automatic</button>
+        <div class="why">With EC2 you manage the guest OS. With managed services such as RDS or Lambda, AWS patches more for you.</div>
+      </div>
+      <div class="q">
+        <p>4. A new account picks the Free account plan. What happens after six months?</p>
+        <button class="opt">It becomes a paid account automatically</button><button class="opt">Nothing: it is free forever</button><button class="opt" data-right>The plan ends and the account closes unless you upgrade</button>
+        <div class="why">The free plan ends after six months or when credits run out. You can upgrade to a paid plan to keep your resources.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (40 min)</h2>
+      <ol class="steps">
+        <li>In your AWS account, turn on MFA for the root user. Then create a Zero spend budget in <strong>Billing and Cost Management → Budgets</strong>.</li>
+        <li>Set up a non-root identity (IAM Identity Center is recommended) and install the AWS CLI v2. Run <code>aws configure sso</code>, then <code>aws sts get-caller-identity</code>.</li>
+        <li>Make a bucket with a unique name: <code>aws s3 mb s3://yourname-learning-2026 --region eu-west-2</code>. Upload a file with <code>aws s3 cp</code>, then list it with <code>aws s3 ls</code>.</li>
+        <li>Check that Block Public Access is on in the console. Create a 5-minute link with <code>aws s3 presign … --expires-in 300</code>, open it, and try it again after it expires.</li>
+        <li>Write the boto3 script above (upload, list, presign) and run it with <code>python3</code>.</li>
+        <li><strong>Clean up</strong>: <code>aws s3 rb s3://yourname-learning-2026 --force</code> deletes the bucket and its objects. A few small files cost almost nothing and come out of your credits, but deleting them is a good habit.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/root-user-best-practices.html">AWS IAM – Root user best practices</a></li>
+        <li><a href="https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html">AWS CLI – Configuring IAM Identity Center authentication</a></li>
+        <li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html">Amazon S3 – Download and upload objects with presigned URLs</a></li>
+        <li><a href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html">AWS Billing – Choosing a Free Tier plan</a></li>
+        <li><a href="https://docs.aws.amazon.com/cost-management/latest/userguide/budget-templates.html">AWS Budgets – Using a budget template</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-22-ci-cd-github-actions.html">← Day 22: CI/CD with GitHub Actions</a>
+      <a href="day-24-serverless-lambda.html">Day 24: Serverless with AWS Lambda →</a>
+    </nav>
+  </main>
+  <footer>Software Engineering Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
