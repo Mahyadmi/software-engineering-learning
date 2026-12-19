@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 22: CI/CD with GitHub Actions · Software Engineering Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-22-ci-cd-github-actions">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Software Engineering <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 5 · Day 22</p>
+      <h1>CI/CD with GitHub Actions</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">DevOps</span><span class="badge">GitHub</span><span class="badge">AWS</span><span class="badge">Python</span><span class="badge">.NET</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p><strong>Continuous integration (CI)</strong> builds and tests every push and pull request automatically, so broken code never reaches <code>main</code>. <strong>Continuous delivery/deployment (CD)</strong> takes the tested build and releases it, either after a button press or fully automatically.</p>
+      <p><strong>GitHub Actions</strong> runs this from YAML files in <code>.github/workflows/</code>. Combine it with branch protection (required checks), environments (required reviewers) and OIDC (no stored cloud keys) and you have a safe, professional pipeline.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: one change through the pipeline</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="A change moving through a GitHub Actions CI and CD pipeline to AWS">
+<defs><marker id="s22" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="43" r="15" fill="#0f7b6c"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Push or open a PR</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">The event (on: pull_request)</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">starts a workflow run.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#s22)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="143" r="15" fill="#0f7b6c"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">A runner picks up the job</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">A fresh ubuntu-latest machine</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">checks out your code.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#s22)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="243" r="15" fill="#0f7b6c"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Lint, build and test</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">ruff, pytest or dotnet test;</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">a matrix runs versions at once.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#s22)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="343" r="15" fill="#0f7b6c"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Required status check</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Branch protection: the PR</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">can&#x27;t merge until it&#x27;s green.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#s22)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="443" r="15" fill="#0f7b6c"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Deploy job (needs: test)</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Runs on main; a reviewer</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">approves the environment.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#s22)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Live, with no stored keys</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">OIDC gives short-lived AWS</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">credentials for this job only.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>CI, continuous delivery, continuous deployment</h2>
+      <table>
+        <tr><th>Practice</th><th>What happens automatically</th><th>Who presses "go"?</th></tr>
+        <tr><td>Continuous integration</td><td>Every push/PR is built, linted and tested; results show on the PR</td><td>Nobody needs to: it's a check</td></tr>
+        <tr><td>Continuous delivery</td><td>Every change on <code>main</code> is packaged and ready to release (e.g. deployed to staging)</td><td>A person approves production</td></tr>
+        <tr><td>Continuous deployment</td><td>Every change that passes all checks goes to production</td><td>Nobody: the tests are the gate</td></tr>
+      </table>
+      <p class="small">Both CDs need good automated tests. Without them you are just shipping bugs faster.</p>
+    </section>
+
+    <section class="card">
+      <h2>GitHub Actions vocabulary</h2>
+      <table>
+        <tr><th>Term</th><th>Meaning</th></tr>
+        <tr><td>Workflow</td><td>An automated process defined in a YAML file in <code>.github/workflows/</code></td></tr>
+        <tr><td>Event (<code>on:</code>)</td><td>What starts it: <code>push</code>, <code>pull_request</code>, <code>schedule</code>, <code>workflow_dispatch</code> (manual button)</td></tr>
+        <tr><td>Job</td><td>A set of steps that run on the same runner. Jobs run in parallel unless linked with <code>needs:</code></td></tr>
+        <tr><td>Step</td><td>One shell command (<code>run:</code>) or one action (<code>uses:</code>). Steps run in order</td></tr>
+        <tr><td>Runner</td><td>The machine that runs a job, e.g. GitHub-hosted <code>ubuntu-latest</code>, Windows or macOS</td></tr>
+        <tr><td>Action</td><td>A reusable step, e.g. <code>actions/checkout</code>. <code>with:</code> passes its inputs</td></tr>
+        <tr><td>Matrix</td><td>Run the same job for several versions or operating systems</td></tr>
+        <tr><td>Secret</td><td>An encrypted value, read as <code>${{ secrets.NAME }}</code> and masked in logs</td></tr>
+        <tr><td>Environment</td><td>A named target (staging, production) with its own secrets and protection rules</td></tr>
+        <tr><td>Artifact</td><td>A file a job saves for later: test reports, build output</td></tr>
+        <tr><td>Cache</td><td>Reused dependency downloads between runs, to make runs faster</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>A working Python CI workflow</h2>
+      <p>Save as <code>.github/workflows/ci.yml</code>. It assumes <code>requirements.txt</code> lists your packages plus <code>ruff</code> and <code>pytest</code>.</p>
+<pre><code>name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: ruff check --output-format=github .
+      - run: ruff format --check .
+      - run: pytest --junitxml=results.xml
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: test-results-${{ matrix.python-version }}
+          path: results.xml</code></pre>
+      <ul>
+        <li><code>cache: pip</code> reuses downloaded packages, keyed on your requirements file.</li>
+        <li>The matrix creates two jobs, <code>test (3.13)</code> and <code>test (3.14)</code>, running in parallel.</li>
+        <li><code>--output-format=github</code> makes Ruff errors appear as annotations on the PR's changed lines.</li>
+        <li><code>if: always()</code> uploads the test report even when tests fail, which is exactly when you need it.</li>
+      </ul>
+      <p class="small">Action versions change. These are the current major versions as of December 2026; check each action's README or Dependabot updates before copying.</p>
+    </section>
+
+    <section class="card">
+      <h2>The same idea for .NET</h2>
+<pre><code>name: .NET CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "10.0.x"
+      - run: dotnet restore
+      - run: dotnet build --no-restore -c Release
+      - run: dotnet test --no-build -c Release
+      - run: dotnet format --verify-no-changes --no-restore</code></pre>
+      <p class="small"><code>--no-restore</code> and <code>--no-build</code> avoid doing the same work twice. The last step fails the build if the code isn't formatted to the <code>.editorconfig</code> rules.</p>
+    </section>
+
+    <section class="card">
+      <h2>Branch protection: make CI a gate</h2>
+      <p>A workflow on its own only <em>reports</em>. To <em>block</em> bad merges, protect <code>main</code> under <strong>Settings → Branches</strong> (branch protection rule) or <strong>Settings → Rules → Rulesets</strong>:</p>
+      <ul>
+        <li><strong>Require a pull request before merging</strong>, with at least one approval.</li>
+        <li><strong>Require status checks to pass</strong>, and pick the job names, e.g. <code>test (3.13)</code> and <code>test (3.14)</code>. A check must have run at least once recently to appear in the list.</li>
+        <li>Optionally require branches to be up to date with <code>main</code> before merging.</li>
+        <li>Block force pushes and deletion of <code>main</code>.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>CD: deploy with an environment and OIDC</h2>
+      <p>Add a second job to the same workflow. It runs only on <code>main</code>, only after <code>test</code> passes, and only after a reviewer approves the <code>production</code> environment.</p>
+<pre><code>  deploy:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      id-token: write   # allow the job to request an OIDC token
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: aws-actions/configure-aws-credentials@v6.3.1
+        with:
+          role-to-assume: arn:aws:iam::123456789012:role/github-deploy
+          aws-region: eu-west-2
+      - run: aws s3 sync ./site s3://my-shop-site --delete</code></pre>
+      <h3>Why OIDC instead of access keys?</h3>
+      <table>
+        <tr><th>Long-lived keys in secrets</th><th>OIDC role</th></tr>
+        <tr><td><code>AWS_ACCESS_KEY_ID</code> stored in GitHub for months</td><td>Nothing stored; GitHub gets a short-lived token per job</td></tr>
+        <tr><td>Leaked key works until someone rotates it</td><td>Credentials expire automatically</td></tr>
+        <tr><td>Any workflow with the secret can use it</td><td>AWS trust policy decides which repo, branch or environment may assume the role</td></tr>
+      </table>
+      <p>In AWS IAM you add an OpenID Connect identity provider (<code>https://token.actions.githubusercontent.com</code>, audience <code>sts.amazonaws.com</code>) and a role whose trust policy limits who may use it. The key part:</p>
+<pre><code>"Condition": {
+  "StringEquals": {
+    "token.actions.githubusercontent.com:aud": "sts.amazonaws.com",
+    "token.actions.githubusercontent.com:sub": "repo:my-user/my-shop:environment:production"
+  }
+}</code></pre>
+      <p class="small">Heads-up: repositories created after 15 July 2026 use a newer, immutable <code>sub</code> format that includes owner and repository IDs, such as <code>repo:octocat@123456/my-repo@456789:ref:refs/heads/main</code>. Use the preview in your repository's OIDC settings to get the exact value for your trust policy.</p>
+      <h3>Environments with required reviewers</h3>
+      <p>Create <code>production</code> under <strong>Settings → Environments</strong>. Add required reviewers (up to six people or teams; one approval is enough), an optional wait timer, and limit which branches can deploy. Environment secrets are only given to the job after the rules pass. On the free plan, environment protection rules work for public repositories.</p>
+    </section>
+
+    <section class="card">
+      <h2>GITHUB_TOKEN and secrets</h2>
+      <ul>
+        <li>GitHub creates a fresh <code>GITHUB_TOKEN</code> for every job. It only works on this repository and expires when the job ends.</li>
+        <li>Give it the <strong>least permission</strong> needed with <code>permissions:</code> at workflow or job level. Start from <code>contents: read</code> and add only what a job needs, e.g. <code>pull-requests: write</code> to comment on a PR, or <code>id-token: write</code> for OIDC.</li>
+        <li>Events created with <code>GITHUB_TOKEN</code> (for example a push it makes) generally don't start new workflow runs. This prevents endless loops.</li>
+        <li>Store other credentials as <strong>secrets</strong>, never in YAML. Pass them to a step through <code>env:</code>, e.g. <code>SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}</code>.</li>
+        <li>Be careful with workflows triggered by pull requests from forks: never expose secrets to untrusted code.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Real tasks in a junior role</h2>
+      <h3>"CI fails with ModuleNotFoundError but it works on my laptop"</h3>
+      <p><strong>Cause:</strong> the package is installed in your local environment but missing from <code>requirements.txt</code>. The runner starts clean every time. <strong>Fix:</strong> add it to the requirements file, ideally with a pinned version, and test in a fresh virtual environment before pushing.</p>
+      <h3>"Someone merged a PR with failing tests"</h3>
+      <p><strong>Cause:</strong> the workflow reports results but <code>main</code> has no required status checks. <strong>Fix:</strong> add a branch protection rule or ruleset that requires the test jobs to pass and a PR approval before merging.</p>
+      <h3>"Replace the AWS access keys stored in our repo secrets"</h3>
+      <p><strong>Cause:</strong> long-lived keys can leak and work until rotated. <strong>Fix:</strong> add GitHub as an OIDC identity provider in IAM, create a role whose trust policy allows only this repo's <code>production</code> environment, use <code>configure-aws-credentials</code> with <code>role-to-assume</code>, then delete the old keys.</p>
+      <h3>"The workflow fails with 'Resource not accessible by integration'"</h3>
+      <p><strong>Cause:</strong> <code>GITHUB_TOKEN</code> lacks a permission the step needs, such as writing a PR comment. <strong>Fix:</strong> add the specific permission (e.g. <code>pull-requests: write</code>) to that job only, not <code>write-all</code> to the whole workflow.</p>
+    </section>
+
+    <section class="card mistakes">
+      <h2>Common mistakes</h2>
+      <ul>
+        <li>Committing secrets or AWS keys in the workflow file or the repository.</li>
+        <li>Giving every workflow broad write permissions "to make it work".</li>
+        <li>Running CI but never making the checks required, so red builds still get merged.</li>
+        <li>Deploying from any branch, or from pull requests, instead of only from <code>main</code> after tests.</li>
+        <li>Indentation errors in YAML. One wrong space changes the meaning; validate before pushing.</li>
+        <li>Copying old tutorials with out-of-date action versions.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Pipeline</dt><dd>The automated sequence from commit to build, test and release.</dd>
+        <dt>Workflow</dt><dd>A GitHub Actions YAML file made of jobs and steps.</dd>
+        <dt>Runner</dt><dd>The virtual machine or server that runs a job.</dd>
+        <dt>Status check</dt><dd>A pass/fail result shown on a commit or PR, which branch protection can require.</dd>
+        <dt>Environment</dt><dd>A deployment target with its own secrets and approval rules.</dd>
+        <dt>OIDC</dt><dd>OpenID Connect: lets a workflow swap a short-lived signed token for cloud credentials.</dd>
+        <dt>GITHUB_TOKEN</dt><dd>An automatic, per-job token for calling GitHub from a workflow.</dd>
+        <dt>Artifact</dt><dd>A file produced by a job and kept for download or later jobs.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"I've been learning GitHub Actions, and the pipeline I'd set up for a Python or .NET service runs lint, format checks and tests on every pull request, with those checks required before merging to main. Deployment would be a separate job that only runs on main, waits for approval on a production environment, and authenticates to AWS with OIDC rather than stored keys. My MSc dissertation included an AWS design using Lambda, Step Functions and S3, and its services ran in Docker Compose, so I understand what the pipeline has to build and deploy."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <dl class="iq">
+        <dt>What's the difference between continuous delivery and continuous deployment?</dt>
+        <dd>In continuous delivery every change is ready to release but a person approves production. In continuous deployment every change that passes the pipeline goes to production automatically.</dd>
+        <dt>How do you keep secrets safe in CI?</dt>
+        <dd>Never in code. Use encrypted secrets or environment secrets, give <code>GITHUB_TOKEN</code> least privilege, and for cloud access prefer OIDC with short-lived credentials over stored keys.</dd>
+        <dt>A test is flaky in CI. What do you do?</dt>
+        <dd>Don't just re-run it. Look for shared state, timing, time zones or test order, reproduce it locally, fix the cause, and quarantine it only temporarily with a ticket.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. Which key makes the deploy job wait for the test job?</p>
+        <button class="opt">uses:</button><button class="opt" data-right>needs:</button><button class="opt">with:</button>
+        <div class="why"><code>needs: test</code> makes the job run only after <code>test</code> succeeds.</div>
+      </div>
+      <div class="q">
+        <p>2. What does a job need so it can use OIDC to get AWS credentials?</p>
+        <button class="opt" data-right>permissions: id-token: write</button><button class="opt">An AWS_SECRET_ACCESS_KEY secret</button><button class="opt">runs-on: aws-latest</button>
+        <div class="why">The job must be allowed to request a signed OIDC token, which AWS swaps for a short-lived role session.</div>
+      </div>
+      <div class="q">
+        <p>3. Your workflow runs, but PRs with failing tests can still be merged. What's missing?</p>
+        <button class="opt">A matrix</button><button class="opt">An artifact</button><button class="opt" data-right>Required status checks on main</button>
+        <div class="why">Branch protection or a ruleset turns the check into a merge gate.</div>
+      </div>
+      <div class="q">
+        <p>4. Every change that passes the pipeline goes straight to production. This is…</p>
+        <button class="opt">Continuous integration</button><button class="opt" data-right>Continuous deployment</button><button class="opt">Continuous delivery</button>
+        <div class="why">Delivery keeps a human approval step for production; deployment doesn't.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (40 min)</h2>
+      <ol class="steps">
+        <li>Create a public GitHub repository with <code>calc.py</code> (a function <code>add(a, b)</code>), <code>test_calc.py</code> and a <code>requirements.txt</code> with <code>pytest</code> and <code>ruff</code>.</li>
+        <li>Add the Python workflow from this lesson as <code>.github/workflows/ci.yml</code> (without the deploy job). Before pushing, check the YAML parses: <code>python -c "import yaml; yaml.safe_load(open('.github/workflows/ci.yml'))"</code>.</li>
+        <li>Push and open the <strong>Actions</strong> tab. Open a job and read each step's log. Download the test-results artifact.</li>
+        <li>On a new branch, break the test and open a PR. See the red check and the Ruff annotations.</li>
+        <li>Protect <code>main</code>: require a PR and the <code>test (3.13)</code> and <code>test (3.14)</code> checks. Fix the test and watch the PR turn green.</li>
+        <li>Optional (AWS Free Tier): follow GitHub's "Configuring OpenID Connect in Amazon Web Services" guide to deploy a static file to an S3 bucket. IAM roles and the identity provider are free; delete the bucket and role afterwards to avoid any charges.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://docs.github.com/en/actions/get-started/understand-github-actions">GitHub Docs – Understanding GitHub Actions</a></li>
+        <li><a href="https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-python">GitHub Docs – Building and testing Python</a></li>
+        <li><a href="https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws">GitHub Docs – Configuring OpenID Connect in Amazon Web Services</a></li>
+        <li><a href="https://docs.github.com/en/actions/concepts/security/github_token">GitHub Docs – GITHUB_TOKEN</a></li>
+        <li><a href="https://docs.github.com/actions/deployment/targeting-different-environments/using-environments-for-deployment">GitHub Docs – Managing environments for deployment</a></li>
+        <li><a href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches">GitHub Docs – About protected branches</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-21-docker.html">← Day 21: Docker and Docker Compose</a>
+      <a href="day-23-aws-core.html">Day 23: AWS core services for developers →</a>
+    </nav>
+  </main>
+  <footer>Software Engineering Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

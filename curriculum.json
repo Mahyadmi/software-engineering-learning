@@ -180,7 +180,7 @@
       "week": 5,
       "slug": "day-22-ci-cd-github-actions",
       "title": "CI/CD with GitHub Actions",
-      "published": false
+      "published": true
     },
     {
       "day": 23,
