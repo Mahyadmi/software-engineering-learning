@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 11: SQL basics: SELECT, WHERE, GROUP BY · Software Engineering Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-11-sql-basics">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Software Engineering <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 3 · Day 11</p>
+      <h1>SQL basics: SELECT, WHERE, GROUP BY</h1>
+      <div class="meta"><span class="badge">22 min read</span><span class="badge">SQL</span><span class="badge">PostgreSQL</span><span class="badge">Python</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p><strong>SQL</strong> is how you ask a relational database for data. <code>SELECT</code> picks columns, <code>WHERE</code> filters rows, <code>GROUP BY</code> turns rows into groups so you can count and sum them, and <code>HAVING</code> filters those groups. <code>INSERT</code>, <code>UPDATE</code> and <code>DELETE</code> change data.</p>
+      <p>Two things catch juniors out: <strong>NULL</strong> (an unknown value that never equals anything) and <strong>SQL injection</strong> (building queries by gluing strings). Learn both today. We use <strong>PostgreSQL 18</strong>, the current major version, but almost everything here is standard SQL.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: the order SQL runs a query</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="The logical order in which a SELECT query is processed">
+<defs><marker id="s11" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="43" r="15" fill="#0f7b6c"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">FROM: choose the table</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">FROM orders (plus any joins).</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">Every row starts here.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#s11)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="143" r="15" fill="#0f7b6c"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">WHERE: filter rows</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Keep rows where the test is TRUE.</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">No aggregates allowed here.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#s11)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="243" r="15" fill="#0f7b6c"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">GROUP BY: make groups</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">One group per customer, then</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">COUNT, SUM, AVG per group.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#s11)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="343" r="15" fill="#0f7b6c"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">HAVING: filter groups</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">HAVING SUM(total) &gt; 100</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">drops whole groups.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#s11)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="443" r="15" fill="#0f7b6c"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">SELECT: build columns</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Compute values and aliases,</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">then DISTINCT removes repeats.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#s11)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">ORDER BY, then LIMIT</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Sort (aliases allowed here),</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">then LIMIT/OFFSET trims rows.</text>
+</svg>
+      <p class="small">You <em>write</em> SELECT first, but the database <em>evaluates</em> it fifth. That is why a column alias made in SELECT can't be used in WHERE, but can be used in ORDER BY.</p>
+    </section>
+
+    <section class="card">
+      <h2>The sample table</h2>
+      <p>Every example below uses this small <code>orders</code> table. You can paste it into PostgreSQL or SQLite.</p>
+<pre><code>CREATE TABLE orders (
+    id       integer PRIMARY KEY,
+    customer text    NOT NULL,
+    city     text,                -- may be NULL (unknown)
+    status   text    NOT NULL,    -- 'paid', 'pending', 'refunded'
+    total    numeric(10,2) NOT NULL
+);
+
+INSERT INTO orders (id, customer, city, status, total) VALUES
+ (1, 'Asha',  'Leeds', 'paid',     120.00),
+ (2, 'Ben',   'York',  'paid',      40.50),
+ (3, 'Asha',  'Leeds', 'refunded',  15.00),
+ (4, 'Chloe', NULL,    'paid',     300.00),
+ (5, 'Ben',   'York',  'pending',   60.00),
+ (6, 'Dev',   'Leeds', 'paid',      75.25);</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>SELECT, WHERE, ORDER BY, LIMIT</h2>
+<pre><code>SELECT id, customer, total          -- name the columns; avoid SELECT * in app code
+FROM orders
+WHERE status = 'paid' AND total >= 50
+ORDER BY total DESC                 -- biggest first
+LIMIT 2 OFFSET 0;                   -- first page of 2 rows
+
+-- result: (4, Chloe, 300.00), (1, Asha, 120.00)</code></pre>
+      <table>
+        <tr><th>Operator</th><th>Example</th><th>Note</th></tr>
+        <tr><td><code>=</code>, <code>&lt;&gt;</code></td><td><code>status &lt;&gt; 'paid'</code></td><td><code>!=</code> also works in PostgreSQL</td></tr>
+        <tr><td><code>&lt;</code>, <code>&gt;=</code>, ...</td><td><code>total &gt;= 50</code></td><td>Numbers, dates, text</td></tr>
+        <tr><td><code>BETWEEN</code></td><td><code>total BETWEEN 40 AND 100</code></td><td>Inclusive at both ends</td></tr>
+        <tr><td><code>IN</code></td><td><code>city IN ('Leeds', 'York')</code></td><td>Shorter than many ORs</td></tr>
+        <tr><td><code>LIKE</code></td><td><code>customer LIKE 'A%'</code></td><td><code>%</code> = any text, <code>_</code> = one character. <code>ILIKE</code> (case-insensitive) is PostgreSQL only</td></tr>
+        <tr><td><code>IS NULL</code></td><td><code>city IS NULL</code></td><td>Never <code>= NULL</code> (see below)</td></tr>
+        <tr><td><code>AND</code>, <code>OR</code>, <code>NOT</code></td><td><code>a AND (b OR c)</code></td><td>AND binds tighter than OR: use brackets</td></tr>
+      </table>
+      <ul>
+        <li><strong>DISTINCT</strong> removes duplicate rows: <code>SELECT DISTINCT city FROM orders;</code> returns Leeds, York and NULL once each.</li>
+        <li><strong>ORDER BY</strong> is the only way to get a guaranteed order. Without it, PostgreSQL returns rows in whatever order is fastest, and that can change between runs.</li>
+        <li><strong>LIMIT without ORDER BY</strong> gives an unpredictable subset. PostgreSQL also accepts the standard form <code>FETCH FIRST 2 ROWS ONLY</code>.</li>
+        <li><strong>OFFSET</strong> paging gets slower on deep pages because the skipped rows are still read. For big tables, "keyset" paging (<code>WHERE id &gt; :last_id ORDER BY id LIMIT 20</code>) scales better.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>NULL: the unknown value</h2>
+      <p>NULL means "unknown" or "missing". It is not zero and not an empty string. Any comparison with NULL gives <strong>unknown</strong>, not true, and WHERE keeps only rows where the test is <strong>true</strong>.</p>
+<pre><code>SELECT customer FROM orders WHERE city = NULL;    -- 0 rows, always
+SELECT customer FROM orders WHERE city IS NULL;   -- Chloe
+
+SELECT COALESCE(city, 'Unknown') AS city FROM orders;  -- first non-NULL value
+
+SELECT 1 + NULL;            -- NULL: arithmetic with NULL is NULL
+
+-- Trap: NOT IN with a NULL in the list returns nothing
+SELECT id FROM orders WHERE id NOT IN (1, NULL);   -- 0 rows</code></pre>
+      <ul>
+        <li><code>COUNT(*)</code> counts rows. <code>COUNT(city)</code> counts only non-NULL cities. On our table that is 6 and 5.</li>
+        <li><code>SUM</code>, <code>AVG</code>, <code>MIN</code> and <code>MAX</code> ignore NULLs. <code>SUM</code> of no rows is NULL, not 0, so wrap it: <code>COALESCE(SUM(total), 0)</code>.</li>
+        <li>Sorting: in PostgreSQL NULLs come <strong>last</strong> in ascending order and first in descending order. SQLite and SQL Server put them first. Be explicit with <code>ORDER BY city NULLS LAST</code> when it matters.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Aggregates, GROUP BY and HAVING</h2>
+      <table>
+        <tr><th>Function</th><th>Returns</th></tr>
+        <tr><td><code>COUNT(*)</code></td><td>Number of rows in the group</td></tr>
+        <tr><td><code>COUNT(col)</code></td><td>Number of non-NULL values</td></tr>
+        <tr><td><code>COUNT(DISTINCT col)</code></td><td>Number of different values</td></tr>
+        <tr><td><code>SUM</code>, <code>AVG</code></td><td>Total and mean of numbers</td></tr>
+        <tr><td><code>MIN</code>, <code>MAX</code></td><td>Smallest and largest (works on dates and text too)</td></tr>
+      </table>
+<pre><code>-- Paying customers who spent more than £100, biggest spender first
+SELECT customer,
+       COUNT(*)   AS orders,
+       SUM(total) AS spent
+FROM orders
+WHERE status = 'paid'          -- filter ROWS before grouping
+GROUP BY customer
+HAVING SUM(total) > 100        -- filter GROUPS after grouping
+ORDER BY spent DESC;           -- alias is fine here
+
+-- result: (Chloe, 1, 300.00), (Asha, 1, 120.00)</code></pre>
+      <ul>
+        <li><strong>The GROUP BY rule:</strong> every column in SELECT must either be in GROUP BY or be inside an aggregate. PostgreSQL raises an error otherwise ("must appear in the GROUP BY clause or be used in an aggregate function"). SQLite lets it through and picks a value, which hides bugs.</li>
+        <li><strong>WHERE vs HAVING:</strong> WHERE runs before grouping and can't use aggregates. HAVING runs after and can. Put plain row filters in WHERE; it's clearer and less work for the database.</li>
+        <li>PostgreSQL (and SQLite) support <code>FILTER</code> to count different things in one pass: <code>COUNT(*) FILTER (WHERE status = 'paid') AS paid_orders</code>.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Changing data: INSERT, UPDATE, DELETE</h2>
+<pre><code>INSERT INTO orders (id, customer, city, status, total)
+VALUES (7, 'Ema', 'Hull', 'pending', 20.00);   -- always list the columns
+
+UPDATE orders
+SET status = 'paid'
+WHERE id = 5;                                   -- forget WHERE = every row changes
+
+DELETE FROM orders
+WHERE status = 'refunded';
+
+-- PostgreSQL: get back what changed
+UPDATE orders SET total = total * 1.1 WHERE id = 2 RETURNING id, total;</code></pre>
+      <p>A safe habit for any UPDATE or DELETE on real data: run a <code>SELECT</code> with the same WHERE first and check the row count, then run the change inside a transaction so you can undo it.</p>
+<pre><code>BEGIN;
+DELETE FROM orders WHERE status = 'refunded';   -- psql shows: DELETE 1
+-- expected 1? then:
+COMMIT;      -- or ROLLBACK; to undo</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Parameterised queries vs SQL injection</h2>
+      <p>Never build SQL by putting user input into the string. If a user types <code>x' OR '1'='1</code> as their name, the query's meaning changes and they see every row.</p>
+<pre><code>import sqlite3
+
+con = sqlite3.connect("shop.db")
+name = "x' OR '1'='1"          # typed by an attacker
+
+# WRONG: string formatting. This returns ALL rows.
+con.execute(f"SELECT * FROM orders WHERE customer = '{name}'")
+
+# RIGHT: a placeholder. The driver sends the value separately.
+con.execute("SELECT * FROM orders WHERE customer = ?", (name,))   # 0 rows
+
+# Named placeholders
+con.execute(
+    "SELECT id FROM orders WHERE customer = :c AND status = :s",
+    {"c": "Ben", "s": "paid"},
+)</code></pre>
+      <h3>PostgreSQL from Python (psycopg 3)</h3>
+<pre><code>import psycopg
+
+with psycopg.connect("dbname=shop user=app") as conn:
+    rows = conn.execute(
+        "SELECT id, total FROM orders WHERE customer = %s AND total > %s",
+        ("Asha", 50),          # always %s, even for numbers
+    ).fetchall()</code></pre>
+      <h3>PostgreSQL from C# (Npgsql)</h3>
+<pre><code>await using var cmd = new NpgsqlCommand(
+    "SELECT id, total FROM orders WHERE customer = @customer", conn);
+cmd.Parameters.AddWithValue("customer", name);
+await using var reader = await cmd.ExecuteReaderAsync();</code></pre>
+      <table>
+        <tr><th>Driver</th><th>Positional</th><th>Named</th></tr>
+        <tr><td>Python <code>sqlite3</code></td><td><code>?</code></td><td><code>:name</code></td></tr>
+        <tr><td>Python <code>psycopg</code></td><td><code>%s</code></td><td><code>%(name)s</code></td></tr>
+        <tr><td>C# Npgsql</td><td>–</td><td><code>@name</code></td></tr>
+      </table>
+      <p class="small">Placeholders are for <strong>values</strong> only. You can't use them for a table or column name. If the user picks the sort column, check it against an allow-list such as <code>{"total", "customer"}</code> (or use <code>psycopg.sql.Identifier</code>). A one-item tuple needs a trailing comma: <code>(name,)</code>.</p>
+    </section>
+
+    <section class="card">
+      <h2>Real tasks in a junior role</h2>
+      <h3>"The report says we have 0 customers with no city, but I can see some"</h3>
+      <p><strong>Cause:</strong> the query uses <code>WHERE city = NULL</code>, which is never true. <strong>Fix:</strong> use <code>WHERE city IS NULL</code>, and if empty strings are also possible, <code>WHERE city IS NULL OR city = ''</code>.</p>
+      <h3>"The monthly total shows blank instead of £0"</h3>
+      <p><strong>Cause:</strong> <code>SUM</code> over zero rows returns NULL. <strong>Fix:</strong> <code>COALESCE(SUM(total), 0)</code> in the query, and a test for the empty month.</p>
+      <h3>"A pen test found SQL injection in the search box"</h3>
+      <p><strong>Cause:</strong> the search term is added to the SQL with an f-string or string concatenation. <strong>Fix:</strong> switch to a parameterised query (<code>?</code>, <code>%s</code> or <code>@name</code>), allow-list any sort column, and give the app's database user only the permissions it needs.</p>
+      <h3>"Page 2 of the list sometimes repeats items from page 1"</h3>
+      <p><strong>Cause:</strong> <code>LIMIT/OFFSET</code> without a stable <code>ORDER BY</code>, or ordering by a column with ties such as <code>created_at</code>. <strong>Fix:</strong> order by a unique tiebreaker too: <code>ORDER BY created_at DESC, id DESC</code>.</p>
+    </section>
+
+    <section class="card mistakes">
+      <h2>Common mistakes</h2>
+      <ul>
+        <li>Writing <code>= NULL</code> instead of <code>IS NULL</code>, or using <code>NOT IN</code> with a list or subquery that can contain NULL.</li>
+        <li>Using an aggregate in WHERE (<code>WHERE SUM(total) &gt; 100</code>). That belongs in HAVING.</li>
+        <li>Selecting a column that is neither grouped nor aggregated.</li>
+        <li>UPDATE or DELETE without WHERE. Always check the row count first.</li>
+        <li>Building SQL with f-strings, <code>+</code> or <code>%</code> formatting.</li>
+        <li><code>SELECT *</code> in application code: it breaks when columns are added and fetches data you don't need.</li>
+        <li>Expecting rows in a set order without ORDER BY.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Query</dt><dd>A SQL statement that reads data, usually starting with SELECT.</dd>
+        <dt>Predicate</dt><dd>A condition such as <code>total &gt; 50</code> that is true, false or unknown.</dd>
+        <dt>NULL</dt><dd>A missing or unknown value. Test it with IS NULL / IS NOT NULL.</dd>
+        <dt>Aggregate function</dt><dd>A function that turns many rows into one value: COUNT, SUM, AVG, MIN, MAX.</dd>
+        <dt>GROUP BY</dt><dd>Splits rows into groups that share the same values, one output row per group.</dd>
+        <dt>HAVING</dt><dd>A filter on groups, applied after aggregation.</dd>
+        <dt>DML</dt><dd>Data Manipulation Language: INSERT, UPDATE, DELETE (and SELECT).</dd>
+        <dt>SQL injection</dt><dd>An attack where input changes the structure of a query. Prevented by parameters.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"I'm comfortable writing SQL with filtering, grouping and aggregates, and I know the logical order: FROM, WHERE, GROUP BY, HAVING, SELECT, then ORDER BY and LIMIT. My MSc dissertation stored its analysis results in PostgreSQL, behind a Python and FastAPI service. I always use parameterised queries, never string formatting, and I'm careful with NULLs, using IS NULL and COALESCE."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <dl class="iq">
+        <dt>What is the difference between WHERE and HAVING?</dt>
+        <dd>WHERE filters individual rows before grouping and can't use aggregates. HAVING filters groups after GROUP BY and can use aggregates such as <code>SUM(total) &gt; 100</code>.</dd>
+        <dt>How do you prevent SQL injection?</dt>
+        <dd>Use parameterised queries so values are sent separately from the SQL text. Allow-list anything that can't be a parameter, like column names, and run the app with a least-privilege database user. ORMs parameterise by default.</dd>
+        <dt>What is the difference between COUNT(*) and COUNT(column)?</dt>
+        <dd>COUNT(*) counts all rows. COUNT(column) counts only rows where that column is not NULL.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. Which query finds orders with no city?</p>
+        <button class="opt">WHERE city = NULL</button><button class="opt">WHERE city = ''</button><button class="opt" data-right>WHERE city IS NULL</button>
+        <div class="why">Comparing with = NULL gives unknown, so no row ever matches. Use IS NULL.</div>
+      </div>
+      <div class="q">
+        <p>2. You want customers whose total spend is over £100. Where does <code>SUM(total) &gt; 100</code> go?</p>
+        <button class="opt" data-right>HAVING</button><button class="opt">WHERE</button><button class="opt">ORDER BY</button>
+        <div class="why">Aggregates are computed after grouping, so the filter goes in HAVING.</div>
+      </div>
+      <div class="q">
+        <p>3. Which Python call is safe from SQL injection?</p>
+        <button class="opt">cur.execute(f"... WHERE name = '{name}'")</button><button class="opt" data-right>cur.execute("... WHERE name = ?", (name,))</button><button class="opt">cur.execute("... WHERE name = '" + name + "'")</button>
+        <div class="why">The placeholder sends the value separately, so it can never change the SQL.</div>
+      </div>
+      <div class="q">
+        <p>4. Why can't you write <code>WHERE spent &gt; 100</code> when <code>spent</code> is a SELECT alias?</p>
+        <button class="opt">Aliases only work in PostgreSQL</button><button class="opt">WHERE only accepts numbers</button><button class="opt" data-right>WHERE is evaluated before SELECT</button>
+        <div class="why">Logically, WHERE runs before the SELECT list is computed, so the alias doesn't exist yet. ORDER BY runs later and can use it.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (35 min)</h2>
+      <ol class="steps">
+        <li>Start PostgreSQL in Docker Desktop: <code>docker run --name pg -e POSTGRES_PASSWORD=secret -p 5432:5432 -d postgres:18</code>, then open a prompt with <code>docker exec -it pg psql -U postgres</code>.</li>
+        <li>Paste the sample <code>CREATE TABLE</code> and <code>INSERT</code> from this page.</li>
+        <li>Write queries for: paid orders over £50 newest first; number of orders per city (including the NULL city); customers who spent more than £100. Check your answers by hand.</li>
+        <li>Try <code>SELECT customer, city, SUM(total) FROM orders GROUP BY customer;</code> and read the error. Fix it two ways.</li>
+        <li>Run a DELETE inside <code>BEGIN;</code> ... <code>ROLLBACK;</code> and confirm the rows come back.</li>
+        <li>In Python, use <code>sqlite3</code> to recreate the table, then run the injection example with an f-string and with <code>?</code>. Compare the row counts.</li>
+        <li>Clean up: <code>docker rm -f pg</code>.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://postgresql.org/docs/18/sql-select.html">PostgreSQL 18 – SELECT</a></li>
+        <li><a href="https://www.postgresql.org/docs/18/functions-aggregate.html">PostgreSQL 18 – Aggregate functions</a></li>
+        <li><a href="https://docs.python.org/3/library/sqlite3.html">Python docs – sqlite3 (placeholders)</a></li>
+        <li><a href="https://psycopg.org/psycopg3/docs/basic/params.html">Psycopg 3 – Passing parameters to SQL queries</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-10-errors-logging.html">← Day 10: Error handling, logging and monitoring</a>
+      <a href="day-12-joins-indexes.html">Day 12: Joins, indexes and query performance →</a>
+    </nav>
+  </main>
+  <footer>Software Engineering Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
