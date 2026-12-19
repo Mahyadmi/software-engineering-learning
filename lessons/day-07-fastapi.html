@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 7: Building an API with Python and FastAPI · Software Engineering Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-07-fastapi">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Software Engineering <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 2 · Day 7</p>
+      <h1>Building an API with Python and FastAPI</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">Python</span><span class="badge">FastAPI</span><span class="badge">Pydantic</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p><strong>FastAPI</strong> is a Python web framework for building APIs. You write normal Python functions with <strong>type hints</strong>, and FastAPI uses them to read the request, validate it with <strong>Pydantic</strong>, and turn your return value into JSON.</p>
+      <p>The same type hints also produce interactive docs at <code>/docs</code>. Add <strong>dependencies</strong> for shared things like database sessions, split the app with <strong>routers</strong>, and test it with <strong>TestClient</strong>. That is most of what a junior Python API job needs on day one.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: one request through FastAPI</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="How FastAPI handles one request">
+<defs><marker id="s7" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="43" r="15" fill="#0f7b6c"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Server receives request</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">Uvicorn (ASGI) gets</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">POST /api/v1/users/</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#s7)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="143" r="15" fill="#0f7b6c"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Route is matched</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Method + path → a function in</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">an APIRouter (users.py).</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#s7)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="243" r="15" fill="#0f7b6c"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Input is validated</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Path, query and JSON body →</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">Pydantic. Bad input = 422.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#s7)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="343" r="15" fill="#0f7b6c"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Dependencies run</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Depends(): DB session, API key</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">check, paging settings.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#s7)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="443" r="15" fill="#0f7b6c"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Your function runs</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">def → thread pool;</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">async def → event loop.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#s7)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Response is shaped</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">response_model drops secrets,</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">then 201 + JSON is sent back.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>What FastAPI is, and the version you'll meet</h2>
+      <p>FastAPI sits on two libraries: <strong>Starlette</strong> (the web layer: routing, requests, responses) and <strong>Pydantic</strong> (data validation). It runs on an <strong>ASGI</strong> server such as <strong>Uvicorn</strong>.</p>
+      <ul>
+        <li>In December 2026 the current release is in the <strong>0.168</strong> series. FastAPI still uses 0.x numbers, so <strong>pin the version</strong> in <code>requirements.txt</code> or <code>pyproject.toml</code> and upgrade on purpose.</li>
+        <li>Current releases need <strong>Python 3.11+</strong> and <strong>Pydantic v2</strong> only. Old tutorials that use Pydantic v1 code (<code>.dict()</code>, <code>orm_mode</code>) are out of date.</li>
+        <li>Install with the extras so you get the CLI and Uvicorn: <code>pip install "fastapi[standard]"</code>.</li>
+      </ul>
+      <table>
+        <tr><th>Command</th><th>What it does</th><th>Defaults</th></tr>
+        <tr><td><code>fastapi dev main.py</code></td><td>Development: auto-reload when you save</td><td>127.0.0.1:8000, reload on</td></tr>
+        <tr><td><code>fastapi run main.py</code></td><td>Production mode, e.g. in a Docker container</td><td>0.0.0.0:8000, reload off</td></tr>
+      </table>
+      <p class="small">With no path, both commands look for <code>main.py</code> or <code>app/main.py</code> (and a few other names) with an object called <code>app</code>. Open <code>/docs</code> for Swagger UI, <code>/redoc</code> for ReDoc and <code>/openapi.json</code> for the raw OpenAPI 3.1 document.</p>
+    </section>
+
+    <section class="card">
+      <h2>Path and query parameters</h2>
+      <p>A name in curly brackets in the path is a <strong>path parameter</strong>. Any other function argument with a simple type is a <strong>query parameter</strong>. The type hint does the conversion and validation for you.</p>
+<pre><code>from typing import Annotated
+from fastapi import FastAPI, Query
+
+app = FastAPI()
+
+@app.get("/orders/{order_id}")
+def get_order(order_id: int, include_items: bool = False):
+    return {"id": order_id, "include_items": include_items}
+
+@app.get("/products")
+def search(q: Annotated[str | None, Query(max_length=50)] = None,
+           page: Annotated[int, Query(ge=1)] = 1):
+    return {"q": q, "page": page}</code></pre>
+      <ul>
+        <li><code>GET /orders/42?include_items=true</code> → <code>{"id": 42, "include_items": true}</code></li>
+        <li><code>GET /orders/abc</code> → <strong>422</strong> with a message saying <code>order_id</code> must be an integer. You wrote no validation code.</li>
+        <li><code>GET /products?page=0</code> → 422, because of <code>ge=1</code> (greater than or equal to 1).</li>
+        <li>A default value makes a query parameter optional. No default makes it required.</li>
+      </ul>
+      <p class="small"><code>Annotated[type, Query(...)]</code> is the style the FastAPI docs recommend now. It keeps the type and the extra rules together, and the function still works as normal Python.</p>
+    </section>
+
+    <section class="card">
+      <h2>Request bodies with Pydantic v2 models</h2>
+      <p>For POST, PUT and PATCH you describe the JSON body as a class that inherits from <code>BaseModel</code>. FastAPI reads the body, validates it and gives you a typed object.</p>
+<pre><code>from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
+
+class UserCreate(BaseModel):          # what the client sends
+    email: EmailStr
+    name: str = Field(min_length=1, max_length=100)
+    password: str = Field(min_length=12)
+
+    @field_validator("name")
+    @classmethod
+    def strip_name(cls, v: str) -> str:
+        return v.strip()
+
+class UserOut(BaseModel):             # what the API returns
+    model_config = ConfigDict(from_attributes=True)  # read ORM objects
+    id: int
+    email: EmailStr
+    name: str</code></pre>
+      <p>Use <strong>separate models for input and output</strong>. The input has a password; the output must never include it.</p>
+      <table>
+        <tr><th>Pydantic v1 (old)</th><th>Pydantic v2 (use this)</th></tr>
+        <tr><td><code>model.dict()</code></td><td><code>model.model_dump()</code></td></tr>
+        <tr><td><code>Model.parse_obj(data)</code></td><td><code>Model.model_validate(data)</code></td></tr>
+        <tr><td><code>class Config: orm_mode = True</code></td><td><code>model_config = ConfigDict(from_attributes=True)</code></td></tr>
+        <tr><td><code>@validator</code></td><td><code>@field_validator</code> (with <code>@classmethod</code>)</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>response_model and status codes</h2>
+      <p><code>response_model</code> tells FastAPI the shape of the output. It <strong>filters</strong> the data (extra fields such as <code>password</code> are dropped), validates it and documents it in OpenAPI.</p>
+<pre><code>from fastapi import APIRouter, HTTPException, status
+
+@router.post("/", response_model=UserOut, status_code=status.HTTP_201_CREATED)
+def create_user(body: UserCreate, db: DbDep):
+    new_id = len(db) + 1
+    db[new_id] = {"id": new_id, **body.model_dump()}
+    return db[new_id]          # contains password, but UserOut drops it
+
+@router.get("/{user_id}", response_model=UserOut)
+def get_user(user_id: int, db: DbDep):
+    user = db.get(user_id)
+    if user is None:
+        raise HTTPException(status_code=404, detail="User not found")
+    return user</code></pre>
+      <p class="small">A return type such as <code>-&gt; UserOut</code> works the same way.</p>
+    </section>
+
+    <section class="card">
+      <h2>Dependencies with Depends</h2>
+      <p>A <strong>dependency</strong> is a function FastAPI calls before your endpoint, passing the result in. Use it for anything several endpoints share: a database session, the current user, paging rules, an API key check. This is FastAPI's form of <strong>dependency injection</strong>.</p>
+<pre><code>from typing import Annotated
+from fastapi import Depends, Header, HTTPException, Query
+
+def get_db():
+    db = SessionLocal()        # open before the request
+    try:
+        yield db               # the endpoint uses it here
+    finally:
+        db.close()             # always runs after the response
+
+class Paging:
+    def __init__(self, skip: int = Query(0, ge=0), limit: int = Query(20, le=100)):
+        self.skip, self.limit = skip, limit
+
+def require_api_key(x_api_key: Annotated[str, Header()]):
+    if x_api_key != settings.api_key:
+        raise HTTPException(status_code=401, detail="Bad API key")
+
+DbDep = Annotated[Session, Depends(get_db)]      # reusable aliases
+PagingDep = Annotated[Paging, Depends()]</code></pre>
+      <ul>
+        <li><strong><code>yield</code> dependencies</strong> are set-up and tear-down in one place, like a context manager.</li>
+        <li>Dependencies can depend on other dependencies; each runs once per request.</li>
+        <li>The <code>x_api_key</code> argument reads the <code>X-API-Key</code> header: underscores become hyphens. If a required header is missing, FastAPI returns 422.</li>
+        <li>In tests you can swap any dependency with <code>app.dependency_overrides</code>.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>async def or def?</h2>
+<pre><code>@app.get("/report")
+def report():                 # plain def: FastAPI runs it in a thread pool
+    time.sleep(0.1)           # a blocking call is OK here
+    return {"done": True}
+
+@app.get("/rates")
+async def rates():            # async def: runs on the event loop
+    await asyncio.sleep(0.1)  # only await non-blocking I/O here
+    return {"gbp_usd": 1.27}</code></pre>
+      <table>
+        <tr><th>Your code inside the endpoint</th><th>Use</th></tr>
+        <tr><td>Async libraries you <code>await</code> (httpx.AsyncClient, asyncpg, async SQLAlchemy)</td><td><code>async def</code></td></tr>
+        <tr><td>Blocking libraries (requests, psycopg2, normal SQLAlchemy session, file reads)</td><td><code>def</code></td></tr>
+        <tr><td>Not sure</td><td><code>def</code> is the safe choice</td></tr>
+      </table>
+      <p class="small">The classic bug: calling <code>requests.get()</code> or <code>time.sleep()</code> inside <code>async def</code>. It blocks the single event loop, so every other request waits.</p>
+    </section>
+
+    <section class="card">
+      <h2>Routers and project layout</h2>
+      <p>One <code>main.py</code> is fine for a demo. Real projects split endpoints into <strong>routers</strong>, one per resource, and include them in the app.</p>
+<pre><code>app/
+  __init__.py
+  main.py            # creates FastAPI(), includes routers
+  deps.py            # get_db, current user, paging
+  schemas.py         # Pydantic models (UserCreate, UserOut)
+  models.py          # database tables (e.g. SQLAlchemy)
+  routers/
+    __init__.py
+    users.py
+    orders.py
+tests/
+  test_users.py</code></pre>
+<pre><code># app/routers/users.py
+router = APIRouter(prefix="/users", tags=["users"],
+                   dependencies=[Depends(require_api_key)])
+
+# app/main.py
+from fastapi import FastAPI
+from app.routers import users
+
+app = FastAPI(title="Shop API", version="1.0.0")
+app.include_router(users.router, prefix="/api/v1")</code></pre>
+      <p class="small">The final path is <code>/api/v1</code> + <code>/users</code> + the route path. <code>tags</code> groups the endpoints in <code>/docs</code>. Router-level <code>dependencies</code> run for every route in that router.</p>
+    </section>
+
+    <section class="card">
+      <h2>Testing with TestClient and pytest</h2>
+      <p><code>TestClient</code> calls your app in memory, with no server running. Combine it with <code>dependency_overrides</code> to use a test database.</p>
+<pre><code># tests/test_users.py
+from fastapi.testclient import TestClient
+from app.main import app
+from app.deps import get_db
+
+test_db: dict[int, dict] = {}
+
+def override_get_db():
+    yield test_db
+
+app.dependency_overrides[get_db] = override_get_db
+client = TestClient(app)
+HEADERS = {"X-API-Key": "dev-key"}
+
+def test_create_user_hides_password():
+    r = client.post("/api/v1/users/", headers=HEADERS,
+                    json={"email": "a@example.com", "name": "Ana",
+                          "password": "correct-horse-battery"})
+    assert r.status_code == 201
+    assert "password" not in r.json()
+
+def test_short_password_is_422():
+    r = client.post("/api/v1/users/", headers=HEADERS,
+                    json={"email": "b@example.com", "name": "Bo", "password": "short"})
+    assert r.status_code == 422
+
+def test_missing_user_is_404():
+    assert client.get("/api/v1/users/999", headers=HEADERS).status_code == 404</code></pre>
+      <p class="small">Run with <code>pytest -q</code>. Test the unhappy paths (422, 401, 404) too.</p>
+    </section>
+
+    <section class="card">
+      <h2>Real tasks in a junior role</h2>
+      <h3>"The users endpoint is returning password hashes"</h3>
+      <p><strong>Cause:</strong> the function returns the database object and there is no <code>response_model</code>, so every column is serialised. <strong>Fix:</strong> add a <code>UserOut</code> model without the hash and set <code>response_model=UserOut</code>. Add a test that asserts <code>"password"</code> is not in the JSON.</p>
+      <h3>"The whole API freezes when the payment provider is slow"</h3>
+      <p><strong>Cause:</strong> an <code>async def</code> endpoint calls the blocking <code>requests</code> library, which blocks the event loop. <strong>Fix:</strong> switch to <code>httpx.AsyncClient</code> and <code>await</code> it, or change the endpoint to plain <code>def</code> so FastAPI runs it in a thread pool. Add a timeout either way.</p>
+      <h3>"The front end gets 422 but we can't see why"</h3>
+      <p><strong>Cause:</strong> the request body doesn't match the Pydantic model (a missing field, a wrong type, or form data sent instead of JSON). <strong>Fix:</strong> read the <code>detail</code> list in the 422 response: it gives the location (<code>body</code>, <code>name</code>) and the message. Then fix the client or the model and add the case to the tests.</p>
+      <h3>"Add an orders endpoint without making main.py any longer"</h3>
+      <p><strong>Cause:</strong> every route lives in one file, so changes clash in code review. <strong>Fix:</strong> create <code>app/routers/orders.py</code> with an <code>APIRouter(prefix="/orders", tags=["orders"])</code>, move shared things into <code>deps.py</code>, and call <code>app.include_router()</code> once in <code>main.py</code>.</p>
+    </section>
+
+    <section class="card mistakes">
+      <h2>Common mistakes</h2>
+      <ul>
+        <li>Using one model for input and output, which leaks fields like passwords or internal IDs.</li>
+        <li>Blocking calls inside <code>async def</code> (<code>requests</code>, <code>time.sleep</code>, sync database drivers).</li>
+        <li>Copying Pydantic v1 code (<code>.dict()</code>, <code>orm_mode</code>) from old blog posts.</li>
+        <li>Opening a database connection at import time instead of in a <code>yield</code> dependency, so connections are never closed.</li>
+        <li>Running <code>fastapi dev</code> (reload on, localhost only) in production instead of <code>fastapi run</code>.</li>
+        <li>Only testing the happy path.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>ASGI</dt><dd>The Python standard for async web servers and apps. Uvicorn is an ASGI server; FastAPI is an ASGI app.</dd>
+        <dt>Path operation</dt><dd>FastAPI's name for an endpoint: an HTTP method plus a path, handled by one function.</dd>
+        <dt>Pydantic model</dt><dd>A class that describes and validates data using type hints.</dd>
+        <dt>response_model</dt><dd>The output schema. It filters, validates and documents what the endpoint returns.</dd>
+        <dt>Dependency (Depends)</dt><dd>A function FastAPI runs before the endpoint and injects the result, for example a database session.</dd>
+        <dt>APIRouter</dt><dd>A group of related endpoints that can be included in the main app with a prefix and tags.</dd>
+        <dt>TestClient</dt><dd>A client that calls the app in memory, for tests, with no server running.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"I built the API for my MSc dissertation, a microservice anti-pattern detector, in Python with FastAPI, running in Docker Compose with PostgreSQL and Redis. I used Pydantic models to validate input, separate response models so internal fields never leak, and dependencies for things like database sessions. I like that the type hints give you validation and OpenAPI docs for free, and I test endpoints with TestClient and pytest."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <dl class="iq">
+        <dt>When would you use async def rather than def in FastAPI?</dt>
+        <dd>Use <code>async def</code> when the code awaits non-blocking I/O, such as an async HTTP client or async database driver. Use plain <code>def</code> for blocking libraries; FastAPI runs those in a thread pool so they don't block the event loop.</dd>
+        <dt>What does Depends give you?</dt>
+        <dd>Dependency injection. Shared logic (database session, current user, paging) is written once, runs before the endpoint, can clean up after with <code>yield</code>, and can be replaced in tests with <code>dependency_overrides</code>.</dd>
+        <dt>Why does FastAPI return 422 instead of 400 for bad input?</dt>
+        <dd>The request was well-formed but failed validation against the Pydantic model. FastAPI returns 422 Unprocessable Content with a list of which fields failed and why. You can change this with a custom exception handler.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. In <code>def get_order(order_id: int, expand: bool = False)</code> with route <code>/orders/{order_id}</code>, what is <code>expand</code>?</p>
+        <button class="opt" data-right>A query parameter</button><button class="opt">A path parameter</button><button class="opt">A request body field</button>
+        <div class="why">It is not in the path and is a simple type, so FastAPI reads it from the query string: <code>?expand=true</code>.</div>
+      </div>
+      <div class="q">
+        <p>2. Your endpoint returns a dict with a <code>password_hash</code> key. What stops it reaching the client?</p>
+        <button class="opt">Setting <code>status_code=201</code></button><button class="opt">Using <code>async def</code></button><button class="opt" data-right>A <code>response_model</code> without that field</button>
+        <div class="why">The response model filters the output down to the fields it declares.</div>
+      </div>
+      <div class="q">
+        <p>3. Which is the Pydantic v2 way to turn a model into a dict?</p>
+        <button class="opt">model.dict()</button><button class="opt" data-right>model.model_dump()</button><button class="opt">dict(model.json())</button>
+        <div class="why"><code>.dict()</code> is the old v1 name. FastAPI now supports Pydantic v2 only.</div>
+      </div>
+      <div class="q">
+        <p>4. How do you use a fake database in FastAPI tests?</p>
+        <button class="opt">Edit main.py before each test</button><button class="opt">Set an environment variable in every route</button><button class="opt" data-right>app.dependency_overrides[get_db] = fake_get_db</button>
+        <div class="why">Dependency overrides swap the real dependency for a test one without changing the app code.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (40 min)</h2>
+      <ol class="steps">
+        <li>Make a folder, create a virtual environment (<code>python -m venv .venv</code>), activate it and run <code>pip install "fastapi[standard]" pytest</code>.</li>
+        <li>Create the <code>app/</code> layout above with a <code>users</code> router, <code>UserCreate</code> and <code>UserOut</code> models, and an in-memory dict as the "database" behind a <code>get_db</code> dependency.</li>
+        <li>Run <code>fastapi dev app/main.py</code> and open <code>http://127.0.0.1:8000/docs</code>. Create a user and check the password is not in the response.</li>
+        <li>Send bad input (short password, invalid email, <code>/users/abc</code>) and read the 422 <code>detail</code> list.</li>
+        <li>Write the three tests above in <code>tests/test_users.py</code> using <code>TestClient</code> and <code>dependency_overrides</code>. Run <code>pytest -q</code> until all pass.</li>
+        <li>Add a <code>requirements.txt</code> with pinned versions (<code>pip freeze</code>) and push to a free GitHub repo with a short README.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://fastapi.tiangolo.com/tutorial/">FastAPI – Tutorial: User Guide</a></li>
+        <li><a href="https://fastapi.tiangolo.com/fastapi-cli/">FastAPI – FastAPI CLI</a></li>
+        <li><a href="https://fastapi.tiangolo.com/async/">FastAPI – Concurrency and async / await</a></li>
+        <li><a href="https://fastapi.tiangolo.com/tutorial/bigger-applications/">FastAPI – Bigger Applications, Multiple Files</a></li>
+        <li><a href="https://fastapi.tiangolo.com/advanced/testing-dependencies/">FastAPI – Testing Dependencies with Overrides</a></li>
+        <li><a href="https://docs.pydantic.dev/latest/migration/">Pydantic – Migration Guide (v1 to v2)</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-06-oop-csharp-python.html">← Day 6: Object-oriented programming in C# and Python</a>
+      <a href="day-08-aspnet-core.html">Day 8: Building an API with ASP.NET Core →</a>
+    </nav>
+  </main>
+  <footer>Software Engineering Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

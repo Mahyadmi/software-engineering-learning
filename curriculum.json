@@ -75,7 +75,7 @@
       "week": 2,
       "slug": "day-07-fastapi",
       "title": "Building an API with Python and FastAPI",
-      "published": false
+      "published": true
     },
     {
       "day": 8,
