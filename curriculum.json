@@ -173,7 +173,7 @@
       "week": 5,
       "slug": "day-21-docker",
       "title": "Docker and Docker Compose",
-      "published": false
+      "published": true
     },
     {
       "day": 22,

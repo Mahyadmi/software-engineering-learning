@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 21: Docker and Docker Compose · Software Engineering Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-21-docker">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Software Engineering <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 5 · Day 21</p>
+      <h1>Docker and Docker Compose</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">Containers</span><span class="badge">DevOps</span><span class="badge">Python</span><span class="badge">.NET</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>Docker packages your app, its runtime and its libraries into an <strong>image</strong>. A <strong>container</strong> is a running copy of that image. Because the image is the same on your laptop, in CI and in the cloud, "it works on my machine" stops being an excuse.</p>
+      <p>You describe the image in a <strong>Dockerfile</strong>. You describe a whole system (API, database, cache) in a <strong>compose.yaml</strong> file and start it with one command: <code>docker compose up -d</code>.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: from Dockerfile to running app</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="From a Dockerfile to an image, a registry, a running container and a Compose stack">
+<defs><marker id="s21" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="43" r="15" fill="#0f7b6c"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Write a Dockerfile</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">FROM, WORKDIR, COPY, RUN, CMD:</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">the recipe for your app.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#s21)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="143" r="15" fill="#0f7b6c"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">docker build → image</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Read-only, cached layers.</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">Tag it, e.g. shop-api:1.0</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#s21)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="243" r="15" fill="#0f7b6c"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Push to a registry</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Docker Hub, GHCR or Amazon ECR,</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">so any machine can pull it.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#s21)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="343" r="15" fill="#0f7b6c"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">docker run → container</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">A running copy of the image,</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">with ports, env vars, volumes.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#s21)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="443" r="15" fill="#0f7b6c"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Compose wires services</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">api + db + cache on one network:</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">docker compose up -d</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#s21)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Same app everywhere</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Laptop, CI and cloud all run</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">exactly the same image.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Images, containers and friends</h2>
+      <table>
+        <tr><th>Thing</th><th>What it is</th><th>Analogy</th></tr>
+        <tr><td>Image</td><td>Read-only template made of layers: OS files, runtime, your code</td><td>A class</td></tr>
+        <tr><td>Container</td><td>A running (or stopped) instance of an image, with its own writable layer</td><td>An object</td></tr>
+        <tr><td>Registry</td><td>Where images are stored and shared: Docker Hub, GitHub Container Registry, Amazon ECR</td><td>A package repository</td></tr>
+        <tr><td>Volume</td><td>Storage managed by Docker that survives the container being deleted</td><td>An external drive</td></tr>
+        <tr><td>Network</td><td>Lets containers talk to each other by name</td><td>A private LAN</td></tr>
+      </table>
+      <p class="small">A container is not a virtual machine. It shares the host's kernel, so it starts in about a second and uses far less memory.</p>
+    </section>
+
+    <section class="card">
+      <h2>Dockerfile instructions</h2>
+      <table>
+        <tr><th>Instruction</th><th>Purpose</th></tr>
+        <tr><td><code>FROM</code></td><td>The base image, e.g. <code>python:3.14-slim</code>. <code>AS build</code> names a stage.</td></tr>
+        <tr><td><code>WORKDIR</code></td><td>Sets (and creates) the working directory for the next instructions.</td></tr>
+        <tr><td><code>COPY</code></td><td>Copies files from the build context (or another stage) into the image.</td></tr>
+        <tr><td><code>RUN</code></td><td>Runs a command at <strong>build</strong> time, e.g. installing packages. Each creates a layer.</td></tr>
+        <tr><td><code>ENV</code></td><td>Sets an environment variable for build and run time.</td></tr>
+        <tr><td><code>EXPOSE</code></td><td>Documents the port the app listens on. It does <strong>not</strong> publish it; <code>-p</code> does.</td></tr>
+        <tr><td><code>USER</code></td><td>Runs the following steps and the container as a non-root user.</td></tr>
+        <tr><td><code>CMD</code></td><td>Default command (or default arguments) when the container starts. Easy to override.</td></tr>
+        <tr><td><code>ENTRYPOINT</code></td><td>The main executable. Arguments to <code>docker run</code> are appended to it.</td></tr>
+      </table>
+      <h3>CMD vs ENTRYPOINT</h3>
+      <ul>
+        <li><code>docker run myimage python manage.py migrate</code> <strong>replaces</strong> CMD.</li>
+        <li>With <code>ENTRYPOINT ["dotnet", "Shop.Api.dll"]</code>, extra arguments are <strong>added</strong> after it. Override it only with <code>--entrypoint</code>.</li>
+        <li>Use the JSON (exec) form <code>["a", "b"]</code>, so your app is process 1 and receives the stop signal directly. The shell form <code>CMD uvicorn ...</code> wraps it in <code>/bin/sh -c</code>.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>A Python Dockerfile (multi-stage)</h2>
+<pre><code># ---- build stage: install dependencies into a virtual env ----
+FROM python:3.14-slim AS build
+WORKDIR /app
+RUN python -m venv /opt/venv
+ENV PATH="/opt/venv/bin:$PATH"
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# ---- final stage: only what is needed to run ----
+FROM python:3.14-slim
+ENV PATH="/opt/venv/bin:$PATH" \
+    PYTHONUNBUFFERED=1
+WORKDIR /app
+RUN useradd --create-home appuser
+COPY --from=build /opt/venv /opt/venv
+COPY app/ ./app/
+USER appuser
+EXPOSE 8000
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]</code></pre>
+      <ul>
+        <li><strong>Multi-stage:</strong> build tools and caches stay in the first stage; the final image only gets the finished virtual environment and your code.</li>
+        <li><code>--host 0.0.0.0</code> is essential. If the app listens on 127.0.0.1 inside the container, nothing outside can reach it.</li>
+        <li><code>PYTHONUNBUFFERED=1</code> makes logs appear immediately in <code>docker logs</code>.</li>
+      </ul>
+      <h3>Layer caching: order matters</h3>
+      <p>Docker reuses a cached layer until something it depends on changes; after that, every later layer is rebuilt. Copy <code>requirements.txt</code> and install packages <strong>before</strong> copying your code. Then editing <code>main.py</code> rebuilds in seconds, because the slow <code>pip install</code> layer comes from the cache.</p>
+      <h3>.dockerignore</h3>
+<pre><code>.git
+.venv
+__pycache__/
+*.pyc
+.env
+tests/
+bin/
+obj/</code></pre>
+      <p class="small">This keeps the build context small and stops secrets like <code>.env</code> from being copied into the image by <code>COPY . .</code>.</p>
+    </section>
+
+    <section class="card">
+      <h2>A .NET Dockerfile (multi-stage)</h2>
+      <p>Microsoft publishes official images on <code>mcr.microsoft.com</code>: the big <strong>SDK</strong> image to build, and the smaller <strong>ASP.NET Core runtime</strong> image to run.</p>
+<pre><code>FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /source
+COPY Shop.Api/*.csproj ./Shop.Api/
+RUN dotnet restore ./Shop.Api
+COPY Shop.Api/. ./Shop.Api/
+RUN dotnet publish ./Shop.Api -c Release -o /app --no-restore
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+WORKDIR /app
+COPY --from=build /app ./
+USER app
+ENTRYPOINT ["dotnet", "Shop.Api.dll"]</code></pre>
+      <ul>
+        <li>Restoring from the <code>.csproj</code> first is the same caching trick as <code>requirements.txt</code>.</li>
+        <li>Since .NET 8, the images listen on port <strong>8080</strong> by default and include a non-root user called <code>app</code>.</li>
+        <li>Run it with <code>docker run -p 5000:8080 shop-api</code> and browse to <code>http://localhost:5000</code>.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Everyday commands and docker run flags</h2>
+<pre><code>docker build -t shop-api:1.0 .        # build an image from ./Dockerfile
+docker images                         # list images
+docker run -d --name api -p 8000:8000 \
+  -e LOG_LEVEL=info shop-api:1.0      # start a container
+docker ps                             # running containers (-a for all)
+docker logs -f api                    # follow logs
+docker exec -it api sh                # shell inside it
+docker stop api &amp;&amp; docker rm api      # stop and remove</code></pre>
+      <table>
+        <tr><th>Flag</th><th>Meaning</th></tr>
+        <tr><td><code>-p 8000:8000</code></td><td>Publish a port: <strong>host:container</strong></td></tr>
+        <tr><td><code>-d</code></td><td>Detached: run in the background</td></tr>
+        <tr><td><code>--name api</code></td><td>A fixed name instead of a random one</td></tr>
+        <tr><td><code>-e KEY=value</code></td><td>Set an environment variable (or <code>--env-file .env</code>)</td></tr>
+        <tr><td><code>-v data:/var/lib/data</code></td><td>Mount a named volume (or a host folder) into the container</td></tr>
+        <tr><td><code>--rm</code></td><td>Delete the container automatically when it stops</td></tr>
+        <tr><td><code>-it</code></td><td>Interactive terminal, for shells and REPLs</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Volumes, bind mounts and networks</h2>
+      <table>
+        <tr><th></th><th>Named volume</th><th>Bind mount</th></tr>
+        <tr><td>Syntax</td><td><code>-v pgdata:/var/lib/postgresql</code></td><td><code>-v "$(pwd)/src:/app/src"</code></td></tr>
+        <tr><td>Managed by</td><td>Docker</td><td>You (a real folder on the host)</td></tr>
+        <tr><td>Best for</td><td>Database data, anything that must persist</td><td>Live-editing code in development</td></tr>
+        <tr><td>Portability</td><td>Works the same on every machine</td><td>Depends on the host's paths and permissions</td></tr>
+      </table>
+      <p>Without a volume, data written inside a container is lost when the container is removed.</p>
+      <p><strong>Networks:</strong> containers on the same user-defined network can reach each other by <strong>name</strong>, using Docker's built-in DNS. Compose creates one network per project automatically, so the API connects to <code>db:5432</code>, not <code>localhost:5432</code>. Inside a container, <code>localhost</code> means that container itself.</p>
+    </section>
+
+    <section class="card">
+      <h2>Docker Compose</h2>
+      <p>A <code>compose.yaml</code> file describes several services and how they connect. The old top-level <code>version:</code> key is obsolete: Compose ignores it and prints a warning. Use the <code>docker compose</code> command (a space, not a hyphen).</p>
+<pre><code>services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://app:${DB_PASSWORD}@db:5432/shop
+      REDIS_URL: redis://cache:6379/0
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_started
+
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: shop
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d shop"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  cache:
+    image: redis:8
+
+volumes:
+  pgdata:</code></pre>
+      <ul>
+        <li><code>${DB_PASSWORD}</code> is read from your shell or a <code>.env</code> file next to <code>compose.yaml</code>. Keep that file out of Git.</li>
+        <li><code>depends_on</code> with <code>condition: service_healthy</code> waits until PostgreSQL's health check passes, not just until the container has started.</li>
+        <li>From PostgreSQL 18, the official image expects the volume at <code>/var/lib/postgresql</code> (older versions used <code>/var/lib/postgresql/data</code>).</li>
+      </ul>
+<pre><code>docker compose up -d           # build if needed, start everything in the background
+docker compose up -d --build   # force a rebuild after code changes
+docker compose ps              # status and health of each service
+docker compose logs -f api     # follow one service's logs
+docker compose exec db psql -U app shop
+docker compose down            # stop and remove containers and the network
+docker compose down -v         # ...and delete named volumes (data is gone!)</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Real tasks in a junior role</h2>
+      <h3>"The API container can't connect to the database"</h3>
+      <p><strong>Cause:</strong> the connection string uses <code>localhost</code>, which inside the container means the API container itself. <strong>Fix:</strong> use the Compose service name (<code>db:5432</code>), and add a health check with <code>condition: service_healthy</code> so the API waits for PostgreSQL.</p>
+      <h3>"Every build takes five minutes, even for a one-line change"</h3>
+      <p><strong>Cause:</strong> <code>COPY . .</code> comes before the dependency install, so any code change invalidates the cache. <strong>Fix:</strong> copy <code>requirements.txt</code> or the <code>.csproj</code> first, install or restore, then copy the rest. Add a <code>.dockerignore</code>.</p>
+      <h3>"Our database data disappeared after a restart"</h3>
+      <p><strong>Cause:</strong> no volume, or someone ran <code>docker compose down -v</code>. <strong>Fix:</strong> mount a named volume at the database's data path, and never use <code>-v</code> on <code>down</code> unless you mean to wipe data.</p>
+      <h3>"The image is 1.5 GB and the security scan reports dozens of issues"</h3>
+      <p><strong>Cause:</strong> a single-stage build on a full SDK or OS image, running as root. <strong>Fix:</strong> use a multi-stage build with a slim or runtime base image, add a non-root <code>USER</code>, and rebuild regularly to pick up base image patches.</p>
+    </section>
+
+    <section class="card mistakes">
+      <h2>Common mistakes</h2>
+      <ul>
+        <li>Using <code>localhost</code> to reach another container.</li>
+        <li>Putting secrets in the Dockerfile with <code>ENV</code> or copying <code>.env</code> into the image. Anyone with the image can read them.</li>
+        <li>Using <code>:latest</code> tags, so builds change without anyone noticing.</li>
+        <li>Thinking <code>EXPOSE</code> publishes a port. You still need <code>-p</code> or <code>ports:</code>.</li>
+        <li>Running <code>apt-get update</code> and <code>apt-get install</code> in separate <code>RUN</code> lines (stale cache).</li>
+        <li>Keeping the old <code>version: "3.8"</code> line and the <code>docker-compose</code> (hyphen) command from old tutorials.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Image</dt><dd>A read-only, layered package of an app and everything it needs to run.</dd>
+        <dt>Container</dt><dd>A running instance of an image, isolated from other processes.</dd>
+        <dt>Layer</dt><dd>The filesystem change made by one Dockerfile instruction; cached and reused.</dd>
+        <dt>Build context</dt><dd>The files sent to the builder, usually the current folder minus <code>.dockerignore</code>.</dd>
+        <dt>Multi-stage build</dt><dd>A Dockerfile with several <code>FROM</code> stages, copying only the results into the final image.</dd>
+        <dt>Named volume</dt><dd>Docker-managed storage that outlives containers.</dd>
+        <dt>Health check</dt><dd>A command Docker runs to decide if a container is healthy, not just running.</dd>
+        <dt>Registry</dt><dd>A server that stores images, such as Docker Hub or Amazon ECR.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"For my MSc dissertation I ran the whole system with Docker Compose: a FastAPI service, PostgreSQL, Redis, MinIO for object storage, Nginx and SonarQube. That taught me service-name networking, named volumes for data, environment variables for configuration, and health checks so services start in the right order. For a new service I'd use a multi-stage Dockerfile, order the layers for caching, and run as a non-root user."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <dl class="iq">
+        <dt>What's the difference between an image and a container?</dt>
+        <dd>An image is a read-only template. A container is a running instance of it with its own writable layer. You can run many containers from one image.</dd>
+        <dt>Why use a multi-stage build?</dt>
+        <dd>To keep compilers, SDKs and build caches out of the final image. It becomes smaller, faster to pull, and has fewer packages that could have vulnerabilities.</dd>
+        <dt>How do you keep data when a database container is replaced?</dt>
+        <dd>Mount a named volume at the database's data directory. The volume lives outside the container's lifecycle.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. In <code>-p 5000:8080</code>, which number is the container's port?</p>
+        <button class="opt">5000</button><button class="opt" data-right>8080</button><button class="opt">Both</button>
+        <div class="why">The format is host:container. The browser uses 5000; the app inside listens on 8080.</div>
+      </div>
+      <div class="q">
+        <p>2. Your API container connects to <code>localhost:5432</code> and fails. Why?</p>
+        <button class="opt" data-right>localhost is the API container itself</button><button class="opt">PostgreSQL doesn't support Docker</button><button class="opt">Port 5432 needs EXPOSE</button>
+        <div class="why">Use the service name, e.g. <code>db:5432</code>, on the shared network.</div>
+      </div>
+      <div class="q">
+        <p>3. Which line makes the API wait until PostgreSQL is ready?</p>
+        <button class="opt">version: "3.8"</button><button class="opt">restart: always</button><button class="opt" data-right>condition: service_healthy</button>
+        <div class="why">It waits for the db service's health check to pass, not just for the container to start.</div>
+      </div>
+      <div class="q">
+        <p>4. Which command deletes your database's named volume?</p>
+        <button class="opt">docker compose down</button><button class="opt" data-right>docker compose down -v</button><button class="opt">docker compose stop</button>
+        <div class="why"><code>-v</code> also removes named volumes. Plain <code>down</code> keeps them.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (45 min)</h2>
+      <ol class="steps">
+        <li>Install Docker Desktop (free for personal use) and run <code>docker run --rm hello-world</code>.</li>
+        <li>Create a tiny FastAPI app in <code>app/main.py</code> with one <code>GET /health</code> route, plus a <code>requirements.txt</code> containing <code>fastapi</code> and <code>uvicorn</code>.</li>
+        <li>Add the multi-stage Dockerfile and <code>.dockerignore</code> from this lesson. Run <code>docker build -t shop-api:1.0 .</code>, then <code>docker run --rm -p 8000:8000 shop-api:1.0</code> and open <code>http://localhost:8000/health</code>.</li>
+        <li>Change one line of code and rebuild. Notice which steps say <code>CACHED</code>. Then move <code>COPY app/</code> above the pip install and see the difference.</li>
+        <li>Add the <code>compose.yaml</code> and a <code>.env</code> with <code>DB_PASSWORD=...</code>. Run <code>docker compose up -d</code>, then <code>docker compose ps</code> and watch <code>db</code> become healthy.</li>
+        <li>Clean up with <code>docker compose down</code>. Run <code>docker volume ls</code> to see the volume is still there; remove it with <code>docker compose down -v</code> when you're done.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://docs.docker.com/build/building/best-practices/">Docker Docs – Building best practices</a></li>
+        <li><a href="https://docs.docker.com/build/building/multi-stage/">Docker Docs – Multi-stage builds</a></li>
+        <li><a href="https://docs.docker.com/compose/how-tos/startup-order/">Docker Docs – Control startup order in Compose</a></li>
+        <li><a href="https://docs.docker.com/reference/compose-file/version-and-name/">Docker Docs – Compose file: version and name</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/docker/building-net-docker-images?view=aspnetcore-10.0">Microsoft Learn – Run an ASP.NET Core app in Docker containers</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-8/containers">Microsoft Learn – What's new in containers for .NET 8</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-20-debugging.html">← Day 20: Debugging like a professional</a>
+      <a href="day-22-ci-cd-github-actions.html">Day 22: CI/CD with GitHub Actions →</a>
+    </nav>
+  </main>
+  <footer>Software Engineering Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
