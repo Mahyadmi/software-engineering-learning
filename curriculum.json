@@ -124,7 +124,7 @@
       "week": 3,
       "slug": "day-14-orms",
       "title": "ORMs: Entity Framework Core and SQLAlchemy",
-      "published": false
+      "published": true
     },
     {
       "day": 15,

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 14: ORMs: Entity Framework Core and SQLAlchemy · Software Engineering Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-14-orms">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Software Engineering <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 3 · Day 14</p>
+      <h1>ORMs: Entity Framework Core and SQLAlchemy</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">C# / EF Core</span><span class="badge">Python / SQLAlchemy</span><span class="badge">Databases</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>An <strong>ORM</strong> (object-relational mapper) lets you work with database rows as normal objects. You write <code>db.Customers.Where(c =&gt; c.City == "Leeds")</code> in C# or <code>select(Customer).where(...)</code> in Python, and the ORM writes parameterised SQL, runs it and turns the rows into objects.</p>
+      <p><strong>Entity Framework Core</strong> is the standard ORM for .NET; <strong>SQLAlchemy</strong> is the standard for Python. Both save time, but you still need SQL: to read the SQL they generate, to avoid the <strong>N+1</strong> trap, and to know when raw SQL is the better tool.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: an ORM round trip</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="How an ORM turns code into SQL and back into objects">
+<defs><marker id="s14" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="43" r="15" fill="#0f7b6c"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Map classes to tables</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">Customer class → customers</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">table; properties → columns.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#s14)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="143" r="15" fill="#0f7b6c"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Open a context or session</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">DbContext (C#) or Session</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">(Python): one unit of work.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#s14)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="243" r="15" fill="#0f7b6c"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Write the query in code</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">LINQ: Where, OrderBy, Include</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">Python: select(...).where(...)</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#s14)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="343" r="15" fill="#0f7b6c"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">ORM generates the SQL</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">A parameterised SELECT goes to</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">PostgreSQL. Log it and read it.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#s14)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="443" r="15" fill="#0f7b6c"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Rows become objects</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Tracked, so the ORM can see</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">which fields you change.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#s14)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Save in one transaction</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">SaveChangesAsync() or commit()</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">sends INSERT/UPDATE/DELETE.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>What an ORM gives you (and what it costs)</h2>
+      <table>
+        <tr><th>Benefit</th><th>Cost</th></tr>
+        <tr><td>Less repetitive SQL and mapping code</td><td>Generated SQL can be slow if you don't look at it</td></tr>
+        <tr><td>Parameterised queries by default (no SQL injection)</td><td>Easy to cause N+1 queries by accident</td></tr>
+        <tr><td>Compile-time checks (C#) and type hints (Python)</td><td>Another layer to learn and debug</td></tr>
+        <tr><td>Change tracking and unit of work: save many changes in one transaction</td><td>Tracking uses memory on big read-only queries</td></tr>
+        <tr><td>Migrations generated from your model</td><td>Generated migrations still need reviewing</td></tr>
+      </table>
+      <table>
+        <tr><th>Concept</th><th>EF Core (C#)</th><th>SQLAlchemy (Python)</th></tr>
+        <tr><td>Unit of work</td><td><code>DbContext</code></td><td><code>Session</code></td></tr>
+        <tr><td>A table to query</td><td><code>DbSet&lt;Customer&gt;</code></td><td><code>select(Customer)</code></td></tr>
+        <tr><td>Save changes</td><td><code>SaveChangesAsync()</code></td><td><code>session.commit()</code></td></tr>
+        <tr><td>Eager load related rows</td><td><code>Include(...)</code></td><td><code>selectinload(...)</code> / <code>joinedload(...)</code></td></tr>
+        <tr><td>Migrations</td><td><code>dotnet ef</code></td><td>Alembic</td></tr>
+        <tr><td>Show the SQL</td><td><code>LogTo(Console.WriteLine)</code></td><td><code>create_engine(..., echo=True)</code></td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>EF Core: model, DbContext and DbSet</h2>
+<pre><code>public class Customer
+{
+    public int Id { get; set; }                       // primary key by convention
+    public string Name { get; set; } = "";
+    public string Email { get; set; } = "";
+    public List&lt;Order> Orders { get; set; } = new();  // navigation property
+}
+
+public class Order
+{
+    public int Id { get; set; }
+    public decimal Total { get; set; }
+    public int CustomerId { get; set; }               // foreign key by convention
+    public Customer Customer { get; set; } = null!;
+}
+
+public class ShopContext : DbContext
+{
+    public ShopContext(DbContextOptions&lt;ShopContext> options) : base(options) { }
+    public DbSet&lt;Customer> Customers => Set&lt;Customer>();
+    public DbSet&lt;Order> Orders => Set&lt;Order>();
+}
+
+// Program.cs: PostgreSQL via the Npgsql.EntityFrameworkCore.PostgreSQL package
+builder.Services.AddDbContext&lt;ShopContext>(o =>
+    o.UseNpgsql(builder.Configuration.GetConnectionString("Shop")));</code></pre>
+      <p class="small">In ASP.NET Core a <code>DbContext</code> is registered as <strong>scoped</strong>: one per HTTP request. It is not thread-safe, so don't share one instance across requests or parallel tasks.</p>
+      <h3>Querying with LINQ</h3>
+<pre><code>// Read-only list: AsNoTracking skips the change tracker (faster, less memory)
+var customers = await db.Customers
+    .AsNoTracking()
+    .Where(c => c.Email.EndsWith("@example.com"))
+    .OrderBy(c => c.Name)
+    .ToListAsync();
+
+// Eager loading: customers AND their orders, no extra query per customer
+var withOrders = await db.Customers
+    .AsNoTracking()
+    .Include(c => c.Orders)
+    .ToListAsync();
+
+// Create
+db.Customers.Add(new Customer { Name = "Asha", Email = "asha@example.com" });
+await db.SaveChangesAsync();
+
+// Update: the entity is tracked, so EF sends an UPDATE for the changed column
+var customer = await db.Customers.SingleAsync(c => c.Id == id);
+customer.Email = "asha@new.example.com";
+await db.SaveChangesAsync();</code></pre>
+      <p class="small">Nothing runs until you call something like <code>ToListAsync()</code>, <code>SingleAsync()</code> or <code>CountAsync()</code>. Use <code>ThenInclude</code> to go deeper: <code>.Include(c =&gt; c.Orders).ThenInclude(o =&gt; o.Lines)</code>. If you only need a few columns, project with <code>Select(c =&gt; new { c.Name, c.Email })</code> instead.</p>
+      <h3>Migrations with the dotnet ef tool</h3>
+<pre><code>dotnet tool install --global dotnet-ef
+dotnet add package Microsoft.EntityFrameworkCore.Design
+
+dotnet ef migrations add InitialCreate      # C# migration from your model
+dotnet ef database update                   # apply pending migrations
+dotnet ef migrations script --idempotent -o migrate.sql   # SQL for production</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>SQLAlchemy 2.0 style</h2>
+      <p>SQLAlchemy 2.x uses typed models (<code>Mapped[...]</code>) and one query style, <code>select()</code>, for everything. The legacy <code>session.query(...)</code> style still works but new code should use <code>select()</code>.</p>
+<pre><code>from sqlalchemy import ForeignKey, String, create_engine, select
+from sqlalchemy.orm import (DeclarativeBase, Mapped, Session,
+                            mapped_column, relationship, selectinload)
+
+class Base(DeclarativeBase):
+    pass
+
+class Customer(Base):
+    __tablename__ = "customers"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(100))
+    email: Mapped[str] = mapped_column(String(255), unique=True)
+    orders: Mapped[list["Order"]] = relationship(back_populates="customer")
+
+class Order(Base):
+    __tablename__ = "orders"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    total: Mapped[float]
+    customer_id: Mapped[int] = mapped_column(ForeignKey("customers.id"))
+    customer: Mapped["Customer"] = relationship(back_populates="orders")
+
+engine = create_engine("sqlite:///shop.db", echo=True)   # echo prints the SQL
+Base.metadata.create_all(engine)                          # fine for demos; use Alembic for real
+
+with Session(engine) as session:
+    asha = Customer(name="Asha", email="asha@example.com",
+                    orders=[Order(total=120), Order(total=15)])
+    session.add(asha)
+    session.commit()
+
+with Session(engine) as session:
+    stmt = select(Customer).where(Customer.name == "Asha")
+    customer = session.scalars(stmt).one()
+    customer.email = "asha@new.example.com"    # tracked change
+    session.commit()                           # UPDATE customers SET email=? ...</code></pre>
+      <p class="small">For PostgreSQL, change the URL to <code>postgresql+psycopg://user:password@localhost/shop</code> (with <code>psycopg</code> installed). In a real app, money should be <code>Mapped[Decimal]</code> with a <code>Numeric(10, 2)</code> column; <code>float</code> keeps the demo short.</p>
+      <h3>Alembic migrations</h3>
+<pre><code>pip install alembic
+alembic init migrations
+# in migrations/env.py:  from models import Base
+#                        target_metadata = Base.metadata
+# in alembic.ini:        sqlalchemy.url = sqlite:///shop.db
+
+alembic revision --autogenerate -m "create customers and orders"
+alembic upgrade head      # apply
+alembic downgrade -1      # undo the last one</code></pre>
+      <p class="small">Always read the generated file before applying it. Alembic's docs say autogenerate can't detect table or column renames: it sees a drop plus an add, which would lose data.</p>
+    </section>
+
+    <section class="card">
+      <h2>N+1 and lazy loading</h2>
+      <p>In SQLAlchemy, relationships are <strong>lazy</strong> by default: <code>customer.orders</code> runs a SELECT the first time you touch it. In a loop, that is one query per customer.</p>
+<pre><code># N+1: 1 query for customers + 1 per customer
+for c in session.scalars(select(Customer)):
+    print(c.name, len(c.orders))          # 2 customers -> 3 queries
+
+# Fixed: selectinload fetches all orders in ONE extra query (WHERE customer_id IN (...))
+stmt = select(Customer).options(selectinload(Customer.orders))
+for c in session.scalars(stmt):
+    print(c.name, len(c.orders))          # 2 queries, however many customers</code></pre>
+      <table>
+        <tr><th>Situation</th><th>EF Core</th><th>SQLAlchemy</th></tr>
+        <tr><td>Default</td><td>Related data is <strong>not</strong> loaded; the navigation is empty or null unless you Include it</td><td>Lazy loading (<code>lazy="select"</code>): loads on access</td></tr>
+        <tr><td>Load a collection up front</td><td><code>Include(c =&gt; c.Orders)</code></td><td><code>selectinload(Customer.orders)</code></td></tr>
+        <tr><td>Load a single parent up front</td><td><code>Include(o =&gt; o.Customer)</code></td><td><code>joinedload(Order.customer)</code></td></tr>
+        <tr><td>Lazy loading</td><td>Opt-in: <code>Microsoft.EntityFrameworkCore.Proxies</code>, <code>UseLazyLoadingProxies()</code> and <code>virtual</code> navigations</td><td>On by default; <code>raiseload()</code> makes accidental lazy loads raise an error</td></tr>
+      </table>
+      <p class="small">How to spot N+1: turn on SQL logging and count the queries for one page load. If the count grows with the number of rows, you have it.</p>
+    </section>
+
+    <section class="card">
+      <h2>When to drop to raw SQL</h2>
+      <ul>
+        <li><strong>Reports</strong> with window functions, CTEs or complex GROUP BYs that are clearer in SQL.</li>
+        <li><strong>Bulk changes</strong>: updating 100,000 rows by loading them as objects is slow. Use one SQL statement (or EF Core's <code>ExecuteUpdateAsync</code> / <code>ExecuteDeleteAsync</code>).</li>
+        <li><strong>Database-specific features</strong> the ORM doesn't model well.</li>
+        <li>A query the ORM translates badly, after you've read the SQL and the EXPLAIN plan.</li>
+      </ul>
+<pre><code>// EF Core: FromSql turns the interpolated value into a parameter (safe)
+var orders = await db.Orders
+    .FromSql($"SELECT * FROM orders WHERE customer_id = {customerId}")
+    .ToListAsync();
+
+// Bulk delete without loading entities
+await db.Orders.Where(o => o.Total == 0).ExecuteDeleteAsync();</code></pre>
+<pre><code># SQLAlchemy: text() with bound parameters (safe)
+from sqlalchemy import text
+rows = session.execute(
+    text("SELECT name FROM customers WHERE email LIKE :pattern"),
+    {"pattern": "%@example.com"},
+).all()</code></pre>
+      <p class="small">Never build these strings yourself. In EF Core, <code>FromSqlRaw</code> with string concatenation brings SQL injection back.</p>
+    </section>
+
+    <section class="card">
+      <h2>Real tasks in a junior role</h2>
+      <h3>"The orders page makes 300 database calls"</h3>
+      <p><strong>Cause:</strong> lazy loading inside a loop: each order's <code>customer</code> is fetched separately (N+1). <strong>Fix:</strong> eager load (<code>Include</code> in EF Core, <code>selectinload</code>/<code>joinedload</code> in SQLAlchemy) and check the query count in the SQL log.</p>
+      <h3>"Customer.Orders is always empty in the API response"</h3>
+      <p><strong>Cause:</strong> EF Core doesn't load related data unless asked, and lazy loading isn't enabled. <strong>Fix:</strong> add <code>.Include(c =&gt; c.Orders)</code>, or better, project to a DTO with <code>Select</code> containing just the fields the API returns.</p>
+      <h3>"The nightly export runs out of memory"</h3>
+      <p><strong>Cause:</strong> it loads a million tracked entities into one <code>DbContext</code>. <strong>Fix:</strong> use <code>AsNoTracking()</code>, select only the needed columns, and process in batches (or stream the rows).</p>
+      <h3>"I renamed a column and the migration deleted the data"</h3>
+      <p><strong>Cause:</strong> the auto-generated migration dropped the old column and added a new one. <strong>Fix:</strong> edit the migration to use a rename (<code>RenameColumn</code> in EF Core, <code>op.alter_column(..., new_column_name=...)</code> in Alembic), and test it on a copy of real data first.</p>
+    </section>
+
+    <section class="card mistakes">
+      <h2>Common mistakes</h2>
+      <ul>
+        <li>Never looking at the SQL the ORM generates.</li>
+        <li>Lazy loading inside loops (N+1).</li>
+        <li>Calling <code>ToList()</code> too early, then filtering in memory instead of in the database.</li>
+        <li>Tracking queries for read-only pages; use <code>AsNoTracking()</code>.</li>
+        <li>Sharing one <code>DbContext</code> or <code>Session</code> across threads or requests.</li>
+        <li>Using <code>create_all()</code> or <code>EnsureCreated()</code> in production instead of migrations.</li>
+        <li>Applying auto-generated migrations without reading them.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>ORM</dt><dd>Object-relational mapper: maps classes to tables and objects to rows.</dd>
+        <dt>DbContext / Session</dt><dd>The unit of work: tracks loaded objects and saves changes in one transaction.</dd>
+        <dt>DbSet</dt><dd>An EF Core property representing a table you can query with LINQ.</dd>
+        <dt>Navigation property</dt><dd>A property pointing to related objects, e.g. <code>Customer.Orders</code>.</dd>
+        <dt>Change tracking</dt><dd>The ORM remembers loaded objects and works out which UPDATEs to send.</dd>
+        <dt>Eager loading</dt><dd>Loading related data in the same request up front (Include, selectinload).</dd>
+        <dt>Lazy loading</dt><dd>Loading related data the first time it's accessed; the usual cause of N+1.</dd>
+        <dt>Alembic</dt><dd>The migration tool for SQLAlchemy.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"I see an ORM as a productivity tool, not a replacement for SQL. I turn on SQL logging, watch for N+1 queries, use eager loading or projections, and use AsNoTracking for read-only queries. I built a C# and .NET MAUI banking app for my MSc and I've been learning EF Core with migrations; in Python I've been practising SQLAlchemy 2.0 with Alembic. For heavy reports or bulk updates I'd use parameterised raw SQL."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <dl class="iq">
+        <dt>What is the N+1 problem in an ORM and how do you fix it?</dt>
+        <dd>Loading a list, then lazily loading a relationship for each item, giving one query per row. Fix it with eager loading (Include in EF Core, selectinload or joinedload in SQLAlchemy) or a projection, and confirm with the SQL log.</dd>
+        <dt>What does AsNoTracking do?</dt>
+        <dd>It tells EF Core not to add the results to the change tracker. Queries are faster and use less memory, but changes to those objects won't be saved by SaveChanges. Use it for read-only queries.</dd>
+        <dt>When would you not use the ORM?</dt>
+        <dd>For complex reports, bulk updates or database-specific features, where a single parameterised SQL statement is clearer and faster.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. In SQLAlchemy, which option loads every customer's orders in one extra query?</p>
+        <button class="opt">lazy="select"</button><button class="opt" data-right>selectinload(Customer.orders)</button><button class="opt">raiseload(Customer.orders)</button>
+        <div class="why">selectinload runs one SELECT ... WHERE customer_id IN (...) for all loaded customers.</div>
+      </div>
+      <div class="q">
+        <p>2. An EF Core query only feeds a read-only page. What should you add?</p>
+        <button class="opt" data-right>AsNoTracking()</button><button class="opt">SaveChangesAsync()</button><button class="opt">UseLazyLoadingProxies()</button>
+        <div class="why">No-tracking queries skip the change tracker, so they are faster and use less memory.</div>
+      </div>
+      <div class="q">
+        <p>3. Which command applies pending EF Core migrations to the database?</p>
+        <button class="opt">dotnet ef migrations add</button><button class="opt">dotnet build</button><button class="opt" data-right>dotnet ef database update</button>
+        <div class="why">migrations add creates a migration; database update applies it.</div>
+      </div>
+      <div class="q">
+        <p>4. You need to archive 200,000 old orders. Best approach?</p>
+        <button class="opt">Load them all, change each one, SaveChanges</button><button class="opt" data-right>One set-based statement (ExecuteUpdateAsync or SQL)</button><button class="opt">Loop with one SaveChanges per order</button>
+        <div class="why">One set-based UPDATE avoids loading and tracking 200,000 objects.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (45 min)</h2>
+      <ol class="steps">
+        <li>Create a virtual environment and run <code>pip install sqlalchemy alembic</code>.</li>
+        <li>Put the <code>Customer</code> and <code>Order</code> models from this page in <code>models.py</code>, with <code>echo=True</code> on the engine.</li>
+        <li>Add 5 customers with 3 orders each and commit. Then, in a new <code>Session</code>, loop over customers and print their order counts. Count the SELECTs in the output (you should see 6).</li>
+        <li>Add <code>.options(selectinload(Customer.orders))</code> and run again: 2 SELECTs. Then try <code>raiseload</code> and see the error when you forget to load.</li>
+        <li>Delete <code>shop.db</code>, remove <code>create_all</code>, and set up Alembic: <code>alembic init migrations</code>, set <code>target_metadata</code>, then <code>alembic revision --autogenerate -m "initial"</code> and <code>alembic upgrade head</code>. Read the generated file.</li>
+        <li>Optional, with the free .NET SDK: <code>dotnet new console</code>, add <code>Microsoft.EntityFrameworkCore.Sqlite</code> and <code>Microsoft.EntityFrameworkCore.Design</code>, build the same two entities, then run <code>dotnet ef migrations add InitialCreate</code> and <code>dotnet ef database update</code>.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://learn.microsoft.com/en-us/ef/core/querying/tracking">Microsoft Learn – EF Core tracking vs no-tracking queries</a></li>
+        <li><a href="https://learn.microsoft.com/ef/core/querying/related-data/eager">Microsoft Learn – EF Core eager loading</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/ef/core/querying/sql-queries">Microsoft Learn – EF Core SQL queries</a></li>
+        <li><a href="https://docs.sqlalchemy.org/en/20/orm/quickstart.html">SQLAlchemy – ORM Quick Start</a></li>
+        <li><a href="https://docs.sqlalchemy.org/en/20/orm/queryguide/relationships.html">SQLAlchemy – Relationship loading techniques</a></li>
+        <li><a href="https://alembic.sqlalchemy.org/en/latest/autogenerate.html">Alembic – Auto generating migrations</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-13-database-design.html">← Day 13: Database design and normalisation</a>
+      <a href="day-15-nosql-redis.html">Day 15: NoSQL and caching with Redis →</a>
+    </nav>
+  </main>
+  <footer>Software Engineering Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
