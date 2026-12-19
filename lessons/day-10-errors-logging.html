@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 10: Error handling, logging and monitoring · Software Engineering Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-10-errors-logging">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Software Engineering <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 2 · Day 10</p>
+      <h1>Error handling, logging and monitoring</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">Reliability</span><span class="badge">Python</span><span class="badge">C#</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>Things will fail. Good code <strong>fails fast</strong> on bad input or bad config, catches only the errors it can actually handle, and lets one <strong>global error handler</strong> turn everything else into a clean, consistent response (RFC 9457 problem details) with no stack trace.</p>
+      <p>Then you need to <strong>see</strong> what happened: <strong>structured logs</strong> with a <strong>correlation ID</strong>, <strong>metrics</strong> for rates and latency, and <strong>traces</strong> across services, usually collected with <strong>OpenTelemetry</strong>. <strong>Health checks</strong> and <strong>alerts</strong> tell the platform and the team when something is wrong.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: from an error to an alert</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="How an error becomes a response, a log, a metric and an alert">
+<defs><marker id="s10" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="43" r="15" fill="#0f7b6c"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Something fails</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">The database times out and</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">an exception is raised.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#s10)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="143" r="15" fill="#0f7b6c"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Handle or let it go</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Catch only what you can fix;</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">let the rest bubble up.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#s10)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="243" r="15" fill="#0f7b6c"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Global handler replies</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">500 application/problem+json,</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">no stack trace for the client.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#s10)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="343" r="15" fill="#0f7b6c"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Structured log written</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">JSON: level, message, error,</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">request_id to find it later.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#s10)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="443" r="15" fill="#0f7b6c"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Metrics and traces</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Error rate goes up; the trace</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">shows the slow database span.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#s10)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Alert fires</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Errors over 2% for 5 minutes:</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">the team gets a message.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Exceptions in Python and C#</h2>
+      <table>
+        <tr><th></th><th>Python</th><th>C#</th></tr>
+        <tr><td>Catch</td><td><code>try / except / else / finally</code></td><td><code>try / catch / finally</code></td></tr>
+        <tr><td>Throw</td><td><code>raise ValueError("...")</code></td><td><code>throw new ArgumentException("...")</code></td></tr>
+        <tr><td>Re-throw same error</td><td><code>raise</code></td><td><code>throw;</code> (keeps the stack trace)</td></tr>
+        <tr><td>Wrap with cause</td><td><code>raise AppError(...) from exc</code></td><td><code>throw new AppException("...", ex)</code> (inner exception)</td></tr>
+      </table>
+<pre><code>class ConfigError(Exception):
+    """Raised when the app cannot start safely."""
+
+def load_config(path: str) -&gt; dict:
+    try:
+        with open(path) as f:
+            config = json.load(f)
+    except FileNotFoundError as exc:
+        raise ConfigError(f"Config file missing: {path}") from exc
+    if "database_url" not in config:              # fail fast
+        raise ConfigError("database_url is required")
+    return config</code></pre>
+<pre><code>try
+{
+    return _pricing.Lookup(productId);
+}
+catch (HttpRequestException ex)
+{
+    _logger.LogWarning(ex, "Pricing failed for {ProductId}", productId);
+    throw new PricingUnavailableException("Pricing is unavailable", ex);
+}</code></pre>
+      <ul>
+        <li>Catch <strong>specific</strong> exceptions. <code>except Exception: pass</code> or an empty <code>catch {}</code> hides bugs.</li>
+        <li>Keep the cause (<code>from exc</code>, inner exception) so the log shows the real root error.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Fail fast</h2>
+      <p><strong>Fail fast</strong> means stopping as soon as something is clearly wrong, close to the cause, instead of carrying on with bad data and failing later somewhere confusing.</p>
+      <p>Do it <strong>at start-up</strong> (refuse to start if a required setting is missing), <strong>at the edge</strong> (validate requests with Pydantic or DataAnnotations) and <strong>in methods</strong> (guard clauses).</p>
+<pre><code>// C#: validate options when the app starts, not on first use
+builder.Services.AddOptions&lt;PaymentOptions&gt;()
+    .Bind(builder.Configuration.GetSection("Payment"))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
+
+// Guard clause
+ArgumentNullException.ThrowIfNull(order);</code></pre>
+      <p class="small">Map each kind of failure to one status code (Day 2): bad input 400/422, not found 404, conflict 409, a dependency down 503, a bug in our code 500. Only the last two are real errors to log at ERROR level.</p>
+    </section>
+
+    <section class="card">
+      <h2>Global error handlers and RFC 9457 problem details</h2>
+      <p>Instead of try/except in every endpoint, register <strong>one place</strong> that turns exceptions into responses. Use the standard <strong>problem details</strong> format from RFC 9457, sent as <code>application/problem+json</code>:</p>
+<pre><code>{
+  "type": "https://example.com/problems/out-of-stock",
+  "title": "Product is out of stock",
+  "status": 409,
+  "detail": "Only 2 left of product 17; you asked for 5.",
+  "instance": "/api/v1/orders"
+}</code></pre>
+      <p class="small"><code>type</code> is a URI for the kind of problem (<code>about:blank</code> if you have none), <code>title</code> a short summary, <code>detail</code> this occurrence, <code>instance</code> where it happened. You can add extra members such as <code>request_id</code>. RFC 9457 replaced RFC 7807.</p>
+      <h3>FastAPI</h3>
+<pre><code>class OrderNotFound(Exception):
+    def __init__(self, order_id: int):
+        self.order_id = order_id
+
+def problem(status: int, title: str, detail: str, request: Request):
+    return JSONResponse(status_code=status, media_type="application/problem+json",
+        content={"type": "about:blank", "title": title, "status": status,
+                 "detail": detail, "instance": request.url.path,
+                 "request_id": request_id.get()})
+
+@app.exception_handler(OrderNotFound)
+async def order_not_found(request: Request, exc: OrderNotFound):
+    return problem(404, "Order not found", f"No order with id {exc.order_id}.", request)
+
+@app.exception_handler(Exception)           # anything unexpected
+async def unhandled(request: Request, exc: Exception):
+    log.exception("unhandled error")         # full stack trace goes to the log
+    return problem(500, "Internal Server Error", "Something went wrong.", request)</code></pre>
+      <p class="small">You can also override <code>RequestValidationError</code> to change FastAPI's default 422 body into the same shape.</p>
+      <h3>ASP.NET Core</h3>
+<pre><code>builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler&lt;OrderNotFoundHandler&gt;();
+
+var app = builder.Build();
+app.UseExceptionHandler();      // first in the pipeline
+app.UseStatusCodePages();       // problem details for empty 404s etc.
+
+public class OrderNotFoundHandler(IProblemDetailsService problems) : IExceptionHandler
+{
+    public async ValueTask&lt;bool&gt; TryHandleAsync(
+        HttpContext context, Exception exception, CancellationToken ct)
+    {
+        if (exception is not OrderNotFoundException notFound) return false;  // next handler
+        context.Response.StatusCode = StatusCodes.Status404NotFound;
+        return await problems.TryWriteAsync(new ProblemDetailsContext
+        {
+            HttpContext = context,
+            ProblemDetails = { Status = 404, Title = "Order not found", Detail = notFound.Message }
+        });
+    }
+}</code></pre>
+      <p class="small">With <code>AddProblemDetails()</code>, unhandled exceptions become a 500 problem details response. The developer exception page with the stack trace only appears in the Development environment.</p>
+    </section>
+
+    <section class="card">
+      <h2>Structured logging and log levels</h2>
+      <p><strong>Structured logs</strong> are records with named fields (usually JSON), not just free text. Then you can search "all errors for order 42" or "everything with request_id abc-123" in a log tool.</p>
+      <table>
+        <tr><th>.NET level</th><th>Python level</th><th>Use for</th></tr>
+        <tr><td>Trace / Debug</td><td>DEBUG</td><td>Detail for developers; usually off in production</td></tr>
+        <tr><td>Information</td><td>INFO</td><td>Normal events: order placed, job finished</td></tr>
+        <tr><td>Warning</td><td>WARNING</td><td>Unexpected but handled: retry succeeded, slow query</td></tr>
+        <tr><td>Error</td><td>ERROR</td><td>A request or job failed</td></tr>
+        <tr><td>Critical</td><td>CRITICAL</td><td>The whole app or a key part is down</td></tr>
+      </table>
+<pre><code>// C#: message template with named placeholders, not string interpolation
+_logger.LogInformation("Order {OrderId} paid by customer {CustomerId}", orderId, customerId);
+_logger.LogError(ex, "Payment failed for order {OrderId}", orderId);</code></pre>
+<pre><code># Python: one logger per module; pass values as arguments
+log = logging.getLogger(__name__)
+log.info("Order %s paid by customer %s", order_id, customer_id)
+try:
+    take_payment(order_id)
+except PaymentError:
+    log.exception("Payment failed for order %s", order_id)   # ERROR + traceback</code></pre>
+      <p class="small">In .NET, <code>OrderId</code> becomes a searchable field. In Python, output JSON with a custom <code>Formatter</code> (below). <strong>Never log</strong> passwords, tokens, card numbers or needless personal data.</p>
+    </section>
+
+    <section class="card">
+      <h2>Correlation IDs</h2>
+      <p>One user click can touch several services. A <strong>correlation ID</strong> (or request ID) is a unique value attached to every log line for that request, returned in a response header and passed on to downstream calls.</p>
+<pre><code>request_id: ContextVar[str] = ContextVar("request_id", default="-")
+
+class JsonFormatter(logging.Formatter):
+    def format(self, record):
+        entry = {"time": self.formatTime(record), "level": record.levelname,
+                 "logger": record.name, "message": record.getMessage(),
+                 "request_id": request_id.get()}
+        if record.exc_info:
+            entry["exception"] = self.formatException(record.exc_info)
+        return json.dumps(entry)
+
+@app.middleware("http")
+async def add_request_id(request: Request, call_next):
+    rid = request.headers.get("X-Request-ID") or str(uuid.uuid4())
+    request_id.set(rid)
+    response = await call_next(request)
+    response.headers["X-Request-ID"] = rid
+    return response</code></pre>
+      <p class="small">With OpenTelemetry, the W3C <code>traceparent</code> header carries a <strong>trace ID</strong> between services for you, and it can be added to every log line. ASP.NET Core supports this out of the box.</p>
+    </section>
+
+    <section class="card">
+      <h2>Metrics, traces and OpenTelemetry</h2>
+      <table>
+        <tr><th>Signal</th><th>Answers</th><th>Example</th></tr>
+        <tr><td>Logs</td><td>What exactly happened?</td><td>"Payment failed for order 42: timeout"</td></tr>
+        <tr><td>Metrics</td><td>How much, how fast, how often?</td><td>Requests per second, error rate, p95 latency</td></tr>
+        <tr><td>Traces</td><td>Where did the time go across services?</td><td>API 900 ms → payment call 850 ms</td></tr>
+      </table>
+      <p><strong>OpenTelemetry (OTel)</strong> is the vendor-neutral standard for producing all three. You add its SDK to the app, and export over <strong>OTLP</strong> to a collector or backend (Prometheus and Grafana, Jaeger, Azure Monitor, AWS CloudWatch/X-Ray and others), so you can change tools without changing code.</p>
+<pre><code>// ASP.NET Core: packages OpenTelemetry.Extensions.Hosting,
+// OpenTelemetry.Instrumentation.AspNetCore, and an exporter
+builder.Services.AddOpenTelemetry()
+    .ConfigureResource(r =&gt; r.AddService("shop-api"))
+    .WithTracing(t =&gt; t.AddAspNetCoreInstrumentation().AddConsoleExporter())
+    .WithMetrics(m =&gt; m.AddAspNetCoreInstrumentation().AddConsoleExporter());</code></pre>
+<pre><code># FastAPI: pip install opentelemetry-sdk opentelemetry-instrumentation-fastapi
+provider = TracerProvider(resource=Resource.create({"service.name": "shop-api"}))
+provider.add_span_processor(BatchSpanProcessor(ConsoleSpanExporter()))
+trace.set_tracer_provider(provider)
+
+FastAPIInstrumentor.instrument_app(app)          # one span per request
+
+tracer = trace.get_tracer(__name__)
+with tracer.start_as_current_span("load-order"):     # your own child span
+    order = repo.get(order_id)</code></pre>
+      <p class="small">Use an OTLP exporter instead of the console in real use.</p>
+    </section>
+
+    <section class="card">
+      <h2>Health checks and alerting</h2>
+      <p><strong>Liveness</strong>: is the process running? If not, restart it. <strong>Readiness</strong>: can it serve traffic now (database reachable, warm-up done)? If not, the load balancer or Kubernetes stops sending requests until it recovers.</p>
+<pre><code>// ASP.NET Core
+builder.Services.AddHealthChecks()
+    .AddDbContextCheck&lt;ShopDb&gt;(tags: new[] { "ready" });  // EF Core health check package
+
+app.MapHealthChecks("/health/live", new HealthCheckOptions { Predicate = _ =&gt; false });
+app.MapHealthChecks("/health/ready", new HealthCheckOptions
+{
+    Predicate = check =&gt; check.Tags.Contains("ready")
+});</code></pre>
+      <p class="small">In FastAPI, write two small endpoints: <code>/health/live</code> always returns 200; <code>/health/ready</code> runs <code>SELECT 1</code> and sets <code>response.status_code = 503</code> if it fails.</p>
+      <p><strong>Alerting basics:</strong></p>
+      <ul>
+        <li>Alert on <strong>symptoms users feel</strong>: error rate, latency (p95/p99), availability. Not on every single error log.</li>
+        <li>Use a <strong>threshold over a time window</strong> ("5xx above 2% for 5 minutes") so one blip doesn't wake anyone.</li>
+        <li>Every alert should be <strong>actionable</strong> and link to a short <strong>runbook</strong>. Noisy alerts cause <strong>alert fatigue</strong>.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Real tasks in a junior role</h2>
+      <h3>"Customers see a long stack trace when checkout fails"</h3>
+      <p><strong>Cause:</strong> the app runs with the developer exception page or debug mode on in production, or returns <code>str(exc)</code> to the client. <strong>Fix:</strong> set the environment to Production, add a global handler that returns a generic 500 problem details body with a request ID, and log the full exception on the server.</p>
+      <h3>"Support can't find the logs for a customer's failed order"</h3>
+      <p><strong>Cause:</strong> plain-text logs with no IDs, spread across several services. <strong>Fix:</strong> switch to structured JSON logs, add a correlation ID middleware, include <code>order_id</code> as a field, and show the request ID in the error response so support can search for it.</p>
+      <h3>"The service started fine but every payment failed for an hour"</h3>
+      <p><strong>Cause:</strong> a missing API key setting was only read on the first payment, and there was no alert on error rate. <strong>Fix:</strong> validate settings at start-up (<code>ValidateOnStart()</code> or a Pydantic settings class) so it fails fast, and add an alert on the payment endpoint's 5xx rate.</p>
+      <h3>"The load balancer keeps sending traffic to a broken instance"</h3>
+      <p><strong>Cause:</strong> the health endpoint always returns 200 even when the database is unreachable. <strong>Fix:</strong> add a readiness check that tests the database and returns 503 on failure. Keep liveness simple so a database outage doesn't trigger endless restarts.</p>
+    </section>
+
+    <section class="card mistakes">
+      <h2>Common mistakes</h2>
+      <ul>
+        <li>Swallowing exceptions: <code>except Exception: pass</code> or an empty <code>catch</code>.</li>
+        <li>Returning stack traces, SQL or internal messages to the client.</li>
+        <li>Logging and re-throwing at every layer, so one error appears ten times.</li>
+        <li>String-building log messages (<code>f"..."</code>, <code>$"..."</code>) instead of templates, which loses the fields.</li>
+        <li>Logging passwords, tokens or personal data.</li>
+        <li>Health checks that always say "ok", and alerts nobody can act on.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Fail fast</dt><dd>Stop immediately and clearly when something is wrong, close to the cause.</dd>
+        <dt>Problem details</dt><dd>The RFC 9457 JSON format for API errors: type, title, status, detail, instance.</dd>
+        <dt>Structured logging</dt><dd>Logs as records with named fields, so they can be searched and filtered.</dd>
+        <dt>Correlation ID</dt><dd>A unique ID that links all logs for one request, across services.</dd>
+        <dt>Span / trace</dt><dd>A span is one timed operation; a trace is the tree of spans for one request.</dd>
+        <dt>OpenTelemetry</dt><dd>The open standard and SDKs for producing logs, metrics and traces, exported over OTLP.</dd>
+        <dt>Liveness / readiness</dt><dd>"Is it running?" versus "Can it take traffic right now?"</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"I validate input and configuration early so problems fail fast, catch only exceptions I can handle, and use a global handler to return consistent RFC 9457 problem details without leaking internals. My dissertation project ran FastAPI services in Docker Compose, and that's exactly where I'd add health checks and structured JSON logs with a correlation ID, so one request can be followed across services. For monitoring I've been learning OpenTelemetry, which gives logs, metrics and traces without tying you to one vendor."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <dl class="iq">
+        <dt>How do you handle errors in an API?</dt>
+        <dd>Validate input at the edge (400/422). Throw specific exceptions in domain code and let one global handler map them to problem details. Unexpected errors become a generic 500, with the detail only in the logs.</dd>
+        <dt>What is the difference between logs, metrics and traces?</dt>
+        <dd>Logs record individual events in detail. Metrics are numbers over time, like error rate and latency, good for dashboards and alerts. Traces follow one request across services and show where the time went.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. Which media type does RFC 9457 define for JSON error responses?</p>
+        <button class="opt">application/error+json</button><button class="opt" data-right>application/problem+json</button><button class="opt">text/plain</button>
+        <div class="why">Problem details use <code>application/problem+json</code> with fields like type, title, status and detail.</div>
+      </div>
+      <div class="q">
+        <p>2. Which C# log line is best?</p>
+        <button class="opt" data-right>_logger.LogInformation("Order {OrderId} paid", id);</button><button class="opt">_logger.LogInformation($"Order {id} paid");</button><button class="opt">Console.WriteLine("Order " + id + " paid");</button>
+        <div class="why">The message template keeps <code>OrderId</code> as a searchable field and avoids building the string when the level is off.</div>
+      </div>
+      <div class="q">
+        <p>3. The database is down. What should the readiness check return?</p>
+        <button class="opt">200 OK, the process is running</button><button class="opt">500 and a stack trace</button><button class="opt" data-right>503 Service Unavailable</button>
+        <div class="why">503 tells the load balancer to stop routing traffic here until the dependency is back.</div>
+      </div>
+      <div class="q">
+        <p>4. A required setting is missing. When is the best time to find out?</p>
+        <button class="opt" data-right>At start-up, so the app refuses to start</button><button class="opt">On the first request that needs it</button><button class="opt">When a customer reports it</button>
+        <div class="why">That's failing fast: a clear error at deploy time instead of failures in production.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (40 min)</h2>
+      <ol class="steps">
+        <li>Take your FastAPI app from Day 7. Add an <code>OrderNotFound</code> exception and an <code>@app.exception_handler</code> that returns problem details with <code>application/problem+json</code>.</li>
+        <li>Add a catch-all handler for <code>Exception</code>. Make one endpoint raise <code>RuntimeError</code> and check the client sees a generic 500 while the terminal shows the traceback.</li>
+        <li>Add the <code>JsonFormatter</code> and request ID middleware. Call the API with <code>curl -i -H "X-Request-ID: test-1"</code> and find <code>test-1</code> in the logs and response headers.</li>
+        <li>Add <code>/health/live</code> and <code>/health/ready</code>, with readiness returning 503 when a flag says the "database" is down.</li>
+        <li>Install <code>opentelemetry-sdk</code> and <code>opentelemetry-instrumentation-fastapi</code>, add the console exporter, and look at the spans printed for each request.</li>
+        <li>Write a short README: which errors map to which status codes, and one alert you would set up.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://www.rfc-editor.org/rfc/rfc9457.html">RFC 9457 – Problem Details for HTTP APIs</a></li>
+        <li><a href="https://fastapi.tiangolo.com/tutorial/handling-errors/">FastAPI – Handling Errors</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/aspnet/core/fundamentals/error-handling-api?view=aspnetcore-10.0">Microsoft Learn – Handle errors in ASP.NET Core APIs</a></li>
+        <li><a href="https://docs.python.org/3/howto/logging.html">Python docs – Logging HOWTO</a></li>
+        <li><a href="https://opentelemetry.io/docs/concepts/signals/">OpenTelemetry – Signals</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/health-checks?view=aspnetcore-9.0">Microsoft Learn – Health checks in ASP.NET Core</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-09-auth-jwt-oauth.html">← Day 9: Authentication: sessions, JWT and OAuth 2.0</a>
+      <a href="day-11-sql-basics.html">Day 11: SQL basics: SELECT, WHERE, GROUP BY →</a>
+    </nav>
+  </main>
+  <footer>Software Engineering Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
