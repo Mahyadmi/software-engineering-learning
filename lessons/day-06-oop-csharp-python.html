@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 6: Object-oriented programming in C# and Python · Software Engineering Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-06-oop-csharp-python">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Software Engineering <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 2 · Day 6</p>
+      <h1>Object-oriented programming in C# and Python</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">OOP</span><span class="badge">C#</span><span class="badge">Python</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p><strong>Object-oriented programming</strong> (OOP) groups data and the behaviour that works on it into <strong>classes</strong>. Objects are instances of those classes.</p>
+      <p>The four pillars are <strong>encapsulation</strong> (protect the data), <strong>abstraction</strong> (hide the details), <strong>inheritance</strong> (reuse a parent class) and <strong>polymorphism</strong> (same call, different behaviour). C# enforces these with keywords and types; Python relies more on conventions. Modern code favours small interfaces and composition over deep inheritance trees.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: from class to good design</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="The building blocks of object-oriented design">
+<defs><marker id="s6" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="43" r="15" fill="#0f7b6c"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Class: the blueprint</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">Data (fields) + behaviour</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">(methods). Objects are instances.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#s6)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="143" r="15" fill="#0f7b6c"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Encapsulation</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Hide state; change it only</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">through methods and properties.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#s6)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="243" r="15" fill="#0f7b6c"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Abstraction</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Callers see a simple interface,</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">not the details behind it.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#s6)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="343" r="15" fill="#0f7b6c"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Inheritance</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">A SavingsAccount is an Account;</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">it reuses and extends it.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#s6)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="443" r="15" fill="#0f7b6c"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Polymorphism</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Same call, different behaviour:</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">Send() by email or by SMS.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#s6)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Prefer composition</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">A Car has an Engine: combine</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">small parts, avoid deep trees.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Classes and objects, side by side</h2>
+      <p>The same bank account in both languages. Note how each protects the balance: it can only change through <code>Deposit</code>, which checks the input.</p>
+<pre><code>public class BankAccount
+{
+    public string Owner { get; }
+    public decimal Balance { get; private set; }   // read outside, write inside
+
+    public BankAccount(string owner, decimal balance = 0m)
+    {
+        Owner = owner;
+        Balance = balance;
+    }
+
+    public void Deposit(decimal amount)
+    {
+        if (amount &lt;= 0)
+            throw new ArgumentException("Deposit must be positive", nameof(amount));
+        Balance += amount;
+    }
+
+    public virtual string Describe() => $"{Owner}: £{Balance:F2}";
+}
+
+var account = new BankAccount("Sara");
+account.Deposit(50m);
+// account.Balance = 1_000_000m;   // compile error: the setter is private</code></pre>
+<pre><code>class BankAccount:
+    def __init__(self, owner: str, balance: float = 0.0):
+        self.owner = owner
+        self._balance = balance          # leading _ = "internal, please don't touch"
+
+    @property
+    def balance(self) -> float:          # read-only from outside
+        return self._balance
+
+    def deposit(self, amount: float) -> None:
+        if amount &lt;= 0:
+            raise ValueError("Deposit must be positive")
+        self._balance += amount
+
+    def describe(self) -> str:
+        return f"{self.owner}: £{self._balance:.2f}"
+
+account = BankAccount("Sara")
+account.deposit(50)
+# account.balance = 1_000_000   # AttributeError: property has no setter</code></pre>
+      <p class="small">Real banking code should store money as <code>decimal</code> in C# or <code>Decimal</code>/whole pence in Python, never binary floats. The Python example uses <code>float</code> only to stay short.</p>
+    </section>
+
+    <section class="card">
+      <h2>Encapsulation: who can see what</h2>
+      <table>
+        <tr><th>C#</th><th>Visible to</th><th>Python equivalent</th></tr>
+        <tr><td><code>public</code></td><td>Everyone</td><td>Plain name: <code>owner</code></td></tr>
+        <tr><td><code>private</code> (default for members)</td><td>Only this class</td><td><code>_name</code> by convention, <code>__name</code> for name mangling</td></tr>
+        <tr><td><code>protected</code></td><td>This class and subclasses</td><td>No keyword; <code>_name</code> by convention</td></tr>
+        <tr><td><code>internal</code></td><td>Same assembly (project)</td><td>No equivalent; modules and <code>_</code> prefixes</td></tr>
+      </table>
+      <p>C# <strong>properties</strong> look like fields but run code: <code>{ get; private set; }</code>, <code>{ get; init; }</code> (set only when the object is created), or a full getter/setter with validation. Python uses <code>@property</code> for the same idea. Python's privacy is a convention: <code>__pin</code> only becomes <code>_ClassName__pin</code>, it is not truly hidden.</p>
+    </section>
+
+    <section class="card">
+      <h2>Inheritance</h2>
+      <p>A subclass gets everything from its parent and can add or change behaviour. In C#, a method must be marked <code>virtual</code> before a subclass can <code>override</code> it. A C# class can inherit from only <strong>one</strong> class but implement many interfaces; Python allows multiple inheritance.</p>
+<pre><code>public class SavingsAccount : BankAccount
+{
+    public decimal Rate { get; }
+
+    public SavingsAccount(string owner, decimal rate) : base(owner) => Rate = rate;
+
+    public void AddInterest()
+    {
+        if (Balance > 0) Deposit(Balance * Rate);
+    }
+
+    public override string Describe() => base.Describe() + $" at {Rate * 100}%";
+}</code></pre>
+<pre><code>class SavingsAccount(BankAccount):
+    def __init__(self, owner: str, rate: float):
+        super().__init__(owner)
+        self.rate = rate
+
+    def add_interest(self) -> None:
+        if self.balance > 0:
+            self.deposit(self.balance * self.rate)
+
+    def describe(self) -> str:                      # override
+        return super().describe() + f" at {self.rate:.0%}"
+
+acc = SavingsAccount("Ali", 0.05)
+acc.deposit(100)
+acc.add_interest()
+print(acc.describe())          # Ali: £105.00 at 5%</code></pre>
+      <p class="small">Use inheritance only for a true "is a" relationship, and keep hierarchies shallow (one or two levels).</p>
+    </section>
+
+    <section class="card">
+      <h2>Polymorphism</h2>
+      <p>Code written against a parent type or interface works with any subclass, and each object runs its own version of the method. This is how you avoid <code>if type == "email" ... elif type == "sms"</code> chains.</p>
+<pre><code>public interface INotifier
+{
+    string Send(string to, string message);
+}
+
+public class EmailNotifier : INotifier
+{
+    public string Send(string to, string message) => $"email to {to}: {message}";
+}
+
+public class SmsNotifier : INotifier
+{
+    public string Send(string to, string message) => $"SMS to {to}: {message}";
+}
+
+INotifier[] notifiers = { new EmailNotifier(), new SmsNotifier() };
+foreach (var n in notifiers)
+    Console.WriteLine(n.Send("Sara", "Payment received"));</code></pre>
+      <p>Python adds <strong>duck typing</strong>: if an object has a <code>send</code> method, you can use it, whatever its class. A <code>Protocol</code> lets type checkers verify that.</p>
+<pre><code>from typing import Protocol
+
+class Notifier(Protocol):
+    def send(self, to: str, message: str) -> str: ...
+
+class Slack:                      # doesn't inherit anything
+    def send(self, to: str, message: str) -> str:
+        return f"Slack to {to}: {message}"
+
+def alert(n: Notifier) -> str:
+    return n.send("ops", "disk full")
+
+print(alert(Slack()))             # Slack to ops: disk full</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Abstraction: interfaces and abstract classes</h2>
+      <p>An <strong>interface</strong> is a contract: "anything that implements me has these members". An <strong>abstract class</strong> is a partly built parent that can't be created directly.</p>
+      <table>
+        <tr><th></th><th>C# interface</th><th>C# abstract class</th><th>Python ABC</th></tr>
+        <tr><td>Can create an instance?</td><td>No</td><td>No</td><td>No (TypeError)</td></tr>
+        <tr><td>How many per class?</td><td>Many</td><td>One</td><td>Many</td></tr>
+        <tr><td>Fields / constructor?</td><td>No instance fields</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>Use for</td><td>Capabilities: <code>INotifier</code>, <code>IRepository</code></td><td>Shared base code</td><td>Both roles</td></tr>
+      </table>
+<pre><code>public abstract class Shape
+{
+    public abstract double Area();                 // no body: subclasses must supply it
+    public override string ToString() => $"{GetType().Name}, area {Area():F2}";
+}
+
+public class Circle : Shape
+{
+    public double Radius { get; }
+    public Circle(double radius) => Radius = radius;
+    public override double Area() => Math.PI * Radius * Radius;
+}</code></pre>
+<pre><code>from abc import ABC, abstractmethod
+
+class Notifier(ABC):
+    @abstractmethod
+    def send(self, to: str, message: str) -> str: ...
+
+class EmailNotifier(Notifier):
+    def send(self, to: str, message: str) -> str:
+        return f"email to {to}: {message}"
+
+Notifier()   # TypeError: Can't instantiate abstract class Notifier ...</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Composition over inheritance</h2>
+      <p>Inheritance says "is a"; composition says "has a". Composition is usually more flexible: you can swap parts at runtime and test them alone, and a change to one part doesn't ripple through a class hierarchy.</p>
+<pre><code>class Engine:
+    def start(self) -> str:
+        return "engine started"
+
+class ElectricMotor:
+    def start(self) -> str:
+        return "motor humming"
+
+class Car:
+    def __init__(self, engine):
+        self.engine = engine            # Car HAS an engine
+    def drive(self) -> str:
+        return self.engine.start() + ", driving"
+
+print(Car(Engine()).drive())            # engine started, driving
+print(Car(ElectricMotor()).drive())     # motor humming, driving</code></pre>
+      <p class="small">This is the same idea as dependency injection from Day 3: pass the parts in through the constructor.</p>
+    </section>
+
+    <section class="card">
+      <h2>C# records vs Python dataclasses</h2>
+      <p>For classes that mainly hold data (DTOs, value objects like <code>Money</code>), both languages can generate the boring code for you.</p>
+<pre><code>public record Money(decimal Amount, string Currency = "GBP");
+
+var a = new Money(5.00m);
+var b = a with { Amount = 7.00m };          // copy with one change
+Console.WriteLine(a == new Money(5.00m));   // True: value equality
+Console.WriteLine(b);                       // Money { Amount = 7.00, Currency = GBP }</code></pre>
+<pre><code>from dataclasses import dataclass, field, replace
+
+@dataclass(frozen=True)
+class Money:
+    amount: int                 # pence
+    currency: str = "GBP"
+
+a = Money(500)
+b = replace(a, amount=700)      # copy with one change
+print(a == Money(500))          # True: value equality
+print(b)                        # Money(amount=700, currency='GBP')
+
+@dataclass
+class Basket:
+    items: list[str] = field(default_factory=list)   # never items: list = []</code></pre>
+      <table>
+        <tr><th>Feature</th><th>C# <code>record</code></th><th>Python <code>@dataclass</code></th></tr>
+        <tr><td>Generated</td><td>Constructor, properties, <code>Equals</code>/<code>==</code>, <code>GetHashCode</code>, <code>ToString</code>, <code>Deconstruct</code></td><td><code>__init__</code>, <code>__repr__</code>, <code>__eq__</code> (more with options)</td></tr>
+        <tr><td>Equality</td><td>By value</td><td>By value (<code>eq=True</code> default)</td></tr>
+        <tr><td>Immutable</td><td>Positional properties are <code>init</code>-only in a <code>record</code> (class)</td><td>Only with <code>frozen=True</code></td></tr>
+        <tr><td>Copy with changes</td><td><code>with { ... }</code></td><td><code>dataclasses.replace()</code></td></tr>
+        <tr><td>Value-type version</td><td><code>record struct</code></td><td>None</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Real tasks in a junior role</h2>
+      <h3>"A bug let an account balance go negative"</h3>
+      <p><strong>Cause:</strong> <code>Balance</code> had a public setter, so other code changed it directly and skipped the checks. <strong>Fix:</strong> make the setter private and route every change through <code>Deposit</code>/<code>Withdraw</code> methods that validate (encapsulation).</p>
+      <h3>"Add WhatsApp notifications without touching the order code"</h3>
+      <p><strong>Cause:</strong> the order code checks a type string in a long <code>if</code>/<code>switch</code> for each channel. <strong>Fix:</strong> introduce an <code>INotifier</code> interface, add <code>WhatsAppNotifier</code> as a new class, and let the order code call <code>Send()</code> polymorphically.</p>
+      <h3>"Changing the base class broke three subclasses"</h3>
+      <p><strong>Cause:</strong> a deep inheritance tree where subclasses depend on the parent's internal details (the "fragile base class" problem). <strong>Fix:</strong> flatten it: extract the varying behaviour into small components and pass them in (composition).</p>
+      <h3>"The test says two identical orders aren't equal"</h3>
+      <p><strong>Cause:</strong> plain classes compare by reference (are they the same object?), not by value. <strong>Fix:</strong> use a C# <code>record</code> or Python <code>@dataclass</code> for value objects, or compare the relevant properties in the test.</p>
+    </section>
+
+    <section class="card mistakes">
+      <h2>Common mistakes</h2>
+      <ul>
+        <li>Public fields or setters everywhere, so any code can put an object into an invalid state.</li>
+        <li>Using inheritance just to reuse a few methods when there is no real "is a" relationship.</li>
+        <li>Forgetting <code>virtual</code> in C#, then using <code>new</code> to hide the method instead of overriding it.</li>
+        <li>Forgetting to call <code>super().__init__()</code> in a Python subclass, so the parent's attributes never get set.</li>
+        <li>Using a mutable default in Python (<code>def __init__(self, items=[])</code>): every object shares the same list.</li>
+        <li>Giving an interface many unrelated methods ("god interfaces").</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Class / object</dt><dd>A class is the blueprint; an object (instance) is one thing built from it.</dd>
+        <dt>Encapsulation</dt><dd>Keeping state private and exposing safe operations on it.</dd>
+        <dt>Polymorphism</dt><dd>One interface, many implementations; the object decides which code runs.</dd>
+        <dt>Interface</dt><dd>A contract listing members a type promises to provide.</dd>
+        <dt>Abstract class</dt><dd>A base class that can't be instantiated and may contain abstract (unimplemented) members.</dd>
+        <dt>Record / dataclass</dt><dd>A short way to declare a data-holding type with generated equality and printing.</dd>
+        <dt>Duck typing</dt><dd>Python's approach: if it has the right methods, it can be used, regardless of its class.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"I've written object-oriented code in both languages. For an MSc module I built a banking app in C# with .NET MAUI, which is a domain where encapsulation really matters: a balance should only change through validated operations. My dissertation was in Python with FastAPI, where request and response models are classes too. I keep hierarchies shallow and prefer interfaces and composition, because that keeps classes small and easy to test."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <dl class="iq">
+        <dt>What's the difference between an interface and an abstract class in C#?</dt>
+        <dd>A class can implement many interfaces but inherit only one class. An abstract class can hold fields, constructors and shared code; an interface is mainly a contract. I use interfaces for capabilities like <code>IRepository</code>, and an abstract class when subclasses genuinely share code.</dd>
+        <dt>Explain polymorphism with an example.</dt>
+        <dd>An <code>INotifier</code> interface with <code>EmailNotifier</code> and <code>SmsNotifier</code>. The calling code just calls <code>Send()</code>; each object runs its own version, so adding a channel doesn't change the caller.</dd>
+        <dt>Why "composition over inheritance"?</dt>
+        <dd>Composition lets you combine and swap small parts and test them alone. Deep inheritance couples subclasses to the parent's internals, so one change can break many classes.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. In C#, what must a base-class method be marked as so a subclass can <code>override</code> it?</p>
+        <button class="opt">static</button><button class="opt" data-right>virtual (or abstract)</button><button class="opt">sealed</button>
+        <div class="why">Only <code>virtual</code>, <code>abstract</code> or <code>override</code> members can be overridden.</div>
+      </div>
+      <div class="q">
+        <p>2. How many classes can a C# class inherit from directly?</p>
+        <button class="opt" data-right>One</button><button class="opt">Two</button><button class="opt">As many as you like</button>
+        <div class="why">C# has single class inheritance, but a class can implement many interfaces.</div>
+      </div>
+      <div class="q">
+        <p>3. Which gives you value equality for free?</p>
+        <button class="opt">A plain C# class</button><button class="opt">A plain Python class</button><button class="opt" data-right>A C# record or Python dataclass</button>
+        <div class="why">Records and dataclasses generate equality based on their fields.</div>
+      </div>
+      <div class="q">
+        <p>4. What happens when you call <code>Notifier()</code> on a Python ABC with an abstract method?</p>
+        <button class="opt">It returns None</button><button class="opt" data-right>TypeError</button><button class="opt">It works but warns</button>
+        <div class="why">Python refuses to instantiate a class with unimplemented abstract methods.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (40 min)</h2>
+      <ol class="steps">
+        <li>With the free .NET SDK, run <code>dotnet new console -n OopBank</code> and open it in VS Code.</li>
+        <li>Add <code>BankAccount</code> and <code>SavingsAccount</code> from this page, plus a <code>Withdraw</code> method that refuses to go below zero. Try setting <code>Balance</code> directly and read the compiler error.</li>
+        <li>Add an <code>INotifier</code> interface with two implementations and send a message after each deposit. Run with <code>dotnet run</code>.</li>
+        <li>Add <code>public record Money(decimal Amount, string Currency = "GBP");</code> and print a <code>with</code> copy and an <code>==</code> comparison.</li>
+        <li>Rebuild the same thing in Python with <code>@property</code>, an ABC and a frozen <code>@dataclass</code>. Push both folders to one GitHub repo.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/tutorials/oop">Microsoft Learn – Object-oriented programming (C#)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/interfaces">Microsoft Learn – Interfaces</a></li>
+        <li><a href="https://learn.microsoft.com/dotnet/csharp/language-reference/builtin-types/record">Microsoft Learn – Records (C# reference)</a></li>
+        <li><a href="https://docs.python.org/3/tutorial/classes.html">Python docs – Tutorial: Classes</a></li>
+        <li><a href="https://docs.python.org/3/library/abc.html">Python docs – abc: Abstract Base Classes</a></li>
+        <li><a href="https://docs.python.org/3/library/dataclasses.html">Python docs – dataclasses</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-05-big-o-algorithms.html">← Day 5: Big-O and common interview algorithms</a>
+      <a href="day-07-fastapi.html">Day 7: Building an API with Python and FastAPI →</a>
+    </nav>
+  </main>
+  <footer>Software Engineering Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
