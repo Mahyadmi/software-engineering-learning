@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 13: Database design and normalisation · Software Engineering Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-13-database-design">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Software Engineering <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 3 · Day 13</p>
+      <h1>Database design and normalisation</h1>
+      <div class="meta"><span class="badge">24 min read</span><span class="badge">SQL</span><span class="badge">PostgreSQL</span><span class="badge">Data modelling</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>Good database design means each <strong>fact is stored once</strong>, in the right table, with <strong>keys</strong> linking the tables and <strong>constraints</strong> stopping bad data getting in. <strong>Normalisation</strong> (1NF, 2NF, 3NF) is a step-by-step way to remove duplication so updates can't leave the data contradicting itself.</p>
+      <p>You change a live schema with <strong>migrations</strong>: small, versioned scripts kept in Git. Sometimes you <strong>denormalise</strong> on purpose for speed, but only when you can measure the need.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: designing a schema</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="Steps to design a relational database schema">
+<defs><marker id="s13" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="43" r="15" fill="#0f7b6c"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">List the entities</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">The nouns: customer, order,</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">product. One table each.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#s13)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="143" r="15" fill="#0f7b6c"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Map the relationships</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">One-to-one, one-to-many or</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">many-to-many (link table).</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#s13)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="243" r="15" fill="#0f7b6c"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Choose the keys</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">A primary key per table; foreign</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">keys point to the parent row.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#s13)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="343" r="15" fill="#0f7b6c"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Normalise to 3NF</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Each fact stored once; every</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">column depends on the key.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#s13)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="443" r="15" fill="#0f7b6c"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Types and constraints</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">NOT NULL, UNIQUE, CHECK;</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">numeric for money, timestamptz.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#s13)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Ship it as a migration</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Versioned in Git and applied</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">the same way everywhere.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Entities, relationships and keys</h2>
+      <p>An <strong>entity</strong> is a thing you store facts about (a customer, an order). Each becomes a table; its <strong>attributes</strong> become columns. A <strong>relationship</strong> links entities, and you build it with a <strong>foreign key</strong>: a column holding the primary key of a row in another table.</p>
+      <table>
+        <tr><th>Relationship</th><th>Example</th><th>How to build it</th></tr>
+        <tr><td>One-to-many (1:N)</td><td>A customer has many orders</td><td>FK on the "many" side: <code>orders.customer_id</code></td></tr>
+        <tr><td>One-to-one (1:1)</td><td>A user has one profile</td><td>FK with a UNIQUE constraint: <code>profiles.user_id UNIQUE</code></td></tr>
+        <tr><td>Many-to-many (M:N)</td><td>Students take many courses; courses have many students</td><td>A <strong>link table</strong> with two FKs: <code>enrolments(student_id, course_id)</code></td></tr>
+      </table>
+      <ul>
+        <li><strong>Primary key (PK):</strong> unique and never NULL. Usually a <strong>surrogate key</strong> (a generated number or UUID) rather than a <strong>natural key</strong> such as an email, because real-world values change.</li>
+        <li>In PostgreSQL, generate numbers with <code>bigint GENERATED ALWAYS AS IDENTITY</code> (the modern form of <code>serial</code>). PostgreSQL 18 also added <code>uuidv7()</code>, which makes time-ordered UUIDs.</li>
+        <li><strong>Foreign key (FK):</strong> the database refuses an order for customer 99 if customer 99 doesn't exist. Choose what happens on delete: <code>RESTRICT</code>/<code>NO ACTION</code> (block, the default), <code>CASCADE</code> (delete children too) or <code>SET NULL</code>.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Normalisation: a worked example</h2>
+      <p>A shop keeps orders in a spreadsheet. It works, until a customer changes their email, or a price changes.</p>
+      <table>
+        <tr><th>order_id</th><th>date</th><th>email</th><th>name</th><th>products</th></tr>
+        <tr><td>1</td><td>2026-12-01</td><td>asha@ex.com</td><td>Asha</td><td>M1 Mouse £15 ×2, C2 Cable £5 ×1</td></tr>
+        <tr><td>2</td><td>2026-12-02</td><td>asha@ex.com</td><td>Asha</td><td>M1 Mouse £15 ×1</td></tr>
+      </table>
+      <h3>1NF: one value per cell, no repeating groups</h3>
+      <p>The "products" cell holds a list. Split it so each row is one order line. The key becomes <code>(order_id, product_code)</code>.</p>
+<pre><code>order_lines_flat(order_id, product_code, date, email, name,
+                 product_name, price, quantity)
+-- (1, 'M1', '2026-12-01', 'asha@ex.com', 'Asha', 'Mouse', 15, 2)
+-- (1, 'C2', '2026-12-01', 'asha@ex.com', 'Asha', 'Cable',  5, 1)</code></pre>
+      <h3>2NF: no column depends on only part of the key</h3>
+      <p><code>date</code>, <code>email</code> and <code>name</code> depend on <code>order_id</code> alone. <code>product_name</code> and <code>price</code> depend on <code>product_code</code> alone. Move them out:</p>
+<pre><code>orders(order_id PK, date, email, name)
+products(product_code PK, product_name, price)
+order_lines(order_id FK, product_code FK, quantity, unit_price)
+           -- PK (order_id, product_code)</code></pre>
+      <h3>3NF: no column depends on another non-key column</h3>
+      <p>In <code>orders</code>, <code>name</code> depends on <code>email</code> (the customer), not on the order. That is a <strong>transitive dependency</strong>. Give customers their own table:</p>
+<pre><code>customers(customer_id PK, email UNIQUE, name)
+orders(order_id PK, customer_id FK, date)</code></pre>
+      <p class="small">Memory aid: every non-key column depends on "the key, the whole key, and nothing but the key". Note that <code>order_lines.unit_price</code> is <em>not</em> duplication: it records the price <em>at the time of sale</em>, which is a different fact from today's price in <code>products</code>.</p>
+      <table>
+        <tr><th>Problem it removes</th><th>Example</th></tr>
+        <tr><td>Update anomaly</td><td>Asha's email changes; you update one row and miss the other</td></tr>
+        <tr><td>Insert anomaly</td><td>You can't add a new product until someone orders it</td></tr>
+        <tr><td>Delete anomaly</td><td>Deleting the only order for a product loses the product's price</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>The final schema in PostgreSQL</h2>
+<pre><code>CREATE TABLE customers (
+    id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    email      text NOT NULL UNIQUE,
+    name       text NOT NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE products (
+    code  text PRIMARY KEY,
+    name  text NOT NULL,
+    price numeric(10,2) NOT NULL CHECK (price >= 0)
+);
+CREATE TABLE orders (
+    id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    customer_id bigint NOT NULL REFERENCES customers (id) ON DELETE RESTRICT,
+    ordered_on  date NOT NULL DEFAULT current_date
+);
+CREATE INDEX ix_orders_customer_id ON orders (customer_id);  -- FKs aren't auto-indexed
+
+CREATE TABLE order_lines (
+    order_id     bigint  NOT NULL REFERENCES orders (id) ON DELETE CASCADE,
+    product_code text    NOT NULL REFERENCES products (code),
+    quantity     integer NOT NULL CHECK (quantity > 0),
+    unit_price   numeric(10,2) NOT NULL,
+    PRIMARY KEY (order_id, product_code)
+);</code></pre>
+      <p class="small"><code>order_lines</code> is also the link table for the many-to-many between orders and products. A link table can carry its own data (quantity here; a grade or enrolment date for students and courses). Its composite primary key stops the same pair being added twice.</p>
+    </section>
+
+    <section class="card">
+      <h2>Constraints: let the database say no</h2>
+      <table>
+        <tr><th>Constraint</th><th>Stops</th><th>Example</th></tr>
+        <tr><td><code>NOT NULL</code></td><td>Missing values</td><td><code>name text NOT NULL</code></td></tr>
+        <tr><td><code>UNIQUE</code></td><td>Duplicates</td><td><code>email text UNIQUE</code></td></tr>
+        <tr><td><code>CHECK</code></td><td>Values breaking a rule</td><td><code>CHECK (quantity &gt; 0)</code></td></tr>
+        <tr><td><code>PRIMARY KEY</code></td><td>Duplicate or NULL identity</td><td><code>id ... PRIMARY KEY</code></td></tr>
+        <tr><td><code>FOREIGN KEY</code></td><td>Orphan rows</td><td><code>REFERENCES customers (id)</code></td></tr>
+        <tr><td><code>DEFAULT</code></td><td>(not a rule) fills a value if none given</td><td><code>DEFAULT now()</code></td></tr>
+      </table>
+      <p>Validation in your C# or Python code is good for friendly error messages, but only constraints protect the data from every app, script and admin that touches it. A violation raises an error you can catch: <code>sqlite3.IntegrityError</code> in Python's sqlite3, <code>psycopg.errors.UniqueViolation</code> in psycopg, and <code>DbUpdateException</code> when EF Core saves.</p>
+      <p class="small">By default a UNIQUE column allows several NULLs, because NULLs are not equal to each other. PostgreSQL 15+ lets you write <code>UNIQUE NULLS NOT DISTINCT</code> to change that.</p>
+    </section>
+
+    <section class="card">
+      <h2>Choosing data types (PostgreSQL)</h2>
+      <table>
+        <tr><th>Data</th><th>Use</th><th>Avoid</th></tr>
+        <tr><td>IDs</td><td><code>bigint</code> identity, or <code>uuid</code></td><td><code>integer</code> on tables that may pass 2.1 billion rows</td></tr>
+        <tr><td>Money</td><td><code>numeric(10,2)</code> (or whole pence in <code>bigint</code>)</td><td><code>real</code> / <code>double precision</code>: rounding errors</td></tr>
+        <tr><td>Text</td><td><code>text</code>, or <code>varchar(n)</code> if a real limit exists</td><td>Arbitrary limits like <code>varchar(255)</code> "just because"</td></tr>
+        <tr><td>Points in time</td><td><code>timestamptz</code> (stored as UTC)</td><td><code>timestamp</code> without time zone for events</td></tr>
+        <tr><td>Dates only</td><td><code>date</code></td><td>Text like '01/12/2026'</td></tr>
+        <tr><td>Yes/no</td><td><code>boolean</code></td><td><code>'Y'</code>/<code>'N'</code> strings</td></tr>
+        <tr><td>Flexible extra data</td><td><code>jsonb</code>, sparingly</td><td>Putting core, queried fields in JSON</td></tr>
+      </table>
+      <p class="small">In C#, map money to <code>decimal</code>, never <code>double</code>. In Python use <code>decimal.Decimal</code>; psycopg returns <code>numeric</code> columns as <code>Decimal</code>.</p>
+    </section>
+
+    <section class="card">
+      <h2>Migrations: changing a live schema</h2>
+      <p>A <strong>migration</strong> is a versioned script that moves the schema one step forward (and ideally back). The tool records which migrations have run in a table in the database, so every environment ends up the same. Common tools: <strong>EF Core migrations</strong> (<code>dotnet ef migrations add</code>), <strong>Alembic</strong> for SQLAlchemy, and SQL-file tools such as Flyway.</p>
+<pre><code>-- 0007_add_phone_to_customers.sql
+ALTER TABLE customers ADD COLUMN phone text;                         -- nullable: safe
+ALTER TABLE customers ADD COLUMN is_active boolean NOT NULL DEFAULT true;</code></pre>
+      <ul>
+        <li>Never edit a migration that has already run on a shared database. Add a new one.</li>
+        <li>Adding a <code>NOT NULL</code> column to a table with rows needs a <code>DEFAULT</code>, or a three-step change: add nullable, backfill, then set NOT NULL.</li>
+        <li>Rename in stages (<strong>expand and contract</strong>): add the new column, write to both, move readers, then drop the old one. Otherwise the running app breaks between deploy steps.</li>
+        <li>Review auto-generated migrations. Tools can't always tell a rename from a drop-and-add, and a drop loses data.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>When to denormalise</h2>
+      <p><strong>Denormalising</strong> means storing a copy or a pre-computed value on purpose so reads are faster. Normalise first; denormalise only when a measured query is too slow and indexes don't fix it.</p>
+      <table>
+        <tr><th>Technique</th><th>Example</th><th>Cost</th></tr>
+        <tr><td>Cached counter</td><td><code>products.review_count</code></td><td>Must be updated on every new review</td></tr>
+        <tr><td>Copied column</td><td><code>orders.customer_name</code> for a fast list page</td><td>Goes stale when the name changes</td></tr>
+        <tr><td>Materialised view</td><td><code>CREATE MATERIALIZED VIEW daily_sales AS ...</code></td><td>Data is only as fresh as the last <code>REFRESH</code></td></tr>
+        <tr><td>Reporting tables / warehouse</td><td>A star schema for dashboards</td><td>A separate pipeline to keep it loaded</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Real tasks in a junior role</h2>
+      <h3>"A customer changed their email but old orders still show the old one"</h3>
+      <p><strong>Cause:</strong> the email is copied onto every order row instead of being stored once. <strong>Fix:</strong> move customer details into a <code>customers</code> table, reference it with <code>customer_id</code>, and backfill with a migration.</p>
+      <h3>"We have orders pointing to customers that don't exist"</h3>
+      <p><strong>Cause:</strong> no foreign key, so deletes left orphans. <strong>Fix:</strong> clean up or archive the orphans, then add <code>REFERENCES customers (id)</code> with the right ON DELETE rule, plus an index on <code>customer_id</code>.</p>
+      <h3>"Invoice totals are off by a penny"</h3>
+      <p><strong>Cause:</strong> prices are stored as floating point (<code>double precision</code> / <code>float</code>). <strong>Fix:</strong> migrate the column to <code>numeric(10,2)</code> and use <code>decimal</code> in C# or <code>Decimal</code> in Python.</p>
+      <h3>"Add a 'tags' feature to products"</h3>
+      <p><strong>Cause:</strong> the first idea is a comma-separated <code>tags</code> text column, which breaks 1NF and can't be indexed or validated well. <strong>Fix:</strong> a <code>tags</code> table and a <code>product_tags(product_code, tag_id)</code> link table with a composite primary key.</p>
+    </section>
+
+    <section class="card mistakes">
+      <h2>Common mistakes</h2>
+      <ul>
+        <li>Storing lists in one column ("1,4,9") instead of a link table.</li>
+        <li>Using floating-point types for money.</li>
+        <li>No foreign keys "for flexibility", then orphan rows everywhere.</li>
+        <li>Forgetting to index foreign key columns in PostgreSQL.</li>
+        <li>Using email or a name as the primary key; it will change one day.</li>
+        <li>Editing an old migration instead of adding a new one.</li>
+        <li>Denormalising before measuring a real performance problem.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Entity</dt><dd>A thing you store data about; usually one table.</dd>
+        <dt>Primary key</dt><dd>The column(s) that uniquely identify a row. Unique and NOT NULL.</dd>
+        <dt>Foreign key</dt><dd>A column that must match a primary (or unique) key in another table.</dd>
+        <dt>Link (junction) table</dt><dd>A table with two foreign keys that implements a many-to-many relationship.</dd>
+        <dt>Normalisation</dt><dd>Organising tables so each fact is stored once (1NF, 2NF, 3NF).</dd>
+        <dt>Transitive dependency</dt><dd>A non-key column depending on another non-key column; removed in 3NF.</dd>
+        <dt>Migration</dt><dd>A versioned script that changes the schema, run by a tool in order.</dd>
+        <dt>Denormalisation</dt><dd>Deliberately duplicating data to make reads faster.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"I start a schema from the entities and their relationships, give every table a surrogate primary key, and normalise to third normal form so each fact lives in one place. Then I let the database enforce the rules with foreign keys, UNIQUE, CHECK and NOT NULL. My dissertation project used PostgreSQL as its database, and I'd only denormalise after measuring a slow query."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <dl class="iq">
+        <dt>Explain 1NF, 2NF and 3NF briefly.</dt>
+        <dd>1NF: one value per cell, no repeating groups. 2NF: no column depends on only part of a composite key. 3NF: no column depends on another non-key column. Each fact depends on the key, the whole key and nothing but the key.</dd>
+        <dt>How do you model a many-to-many relationship?</dt>
+        <dd>With a link table holding two foreign keys, usually with a composite primary key on the pair. It can also store data about the relationship, such as an enrolment date.</dd>
+        <dt>When would you denormalise?</dt>
+        <dd>When a measured, important read is too slow even with good indexes, for example a dashboard. I'd use a cached value or a materialised view and plan how it stays up to date.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. A <code>tags</code> column holds "red,sale,new". Which rule does it break?</p>
+        <button class="opt" data-right>1NF</button><button class="opt">2NF</button><button class="opt">3NF</button>
+        <div class="why">1NF needs one atomic value per cell. Use a link table instead.</div>
+      </div>
+      <div class="q">
+        <p>2. In <code>orders(id, customer_email, customer_name)</code>, name depends on email. That is a...</p>
+        <button class="opt">partial dependency</button><button class="opt" data-right>transitive dependency</button><button class="opt">foreign key</button>
+        <div class="why">A non-key column (name) depends on another non-key column (email). 3NF moves it to a customers table.</div>
+      </div>
+      <div class="q">
+        <p>3. Best PostgreSQL type for a product price?</p>
+        <button class="opt">double precision</button><button class="opt">text</button><button class="opt" data-right>numeric(10,2)</button>
+        <div class="why">numeric is exact. Floating-point types cause rounding errors with money.</div>
+      </div>
+      <div class="q">
+        <p>4. How do you model "students take many courses, courses have many students"?</p>
+        <button class="opt">A course_ids column on students</button><button class="opt" data-right>An enrolments table with student_id and course_id</button><button class="opt">A student_id column on courses</button>
+        <div class="why">Many-to-many needs a link table with two foreign keys.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (40 min)</h2>
+      <ol class="steps">
+        <li>On paper, design a small library: members, books, authors and loans. Mark each relationship as 1:N or M:N. (Hint: books and authors are M:N.)</li>
+        <li>Write the <code>CREATE TABLE</code> statements with primary keys, foreign keys, NOT NULL, UNIQUE (ISBN) and a CHECK that <code>due_on &gt; loaned_on</code>.</li>
+        <li>Run them in PostgreSQL (<code>docker run --name pg -e POSTGRES_PASSWORD=secret -p 5432:5432 -d postgres:18</code>, then <code>docker exec -it pg psql -U postgres</code>), or in Python with <code>sqlite3</code> after <code>PRAGMA foreign_keys = ON</code> (SQLite doesn't enforce FKs without it).</li>
+        <li>Try to break each constraint on purpose: a duplicate ISBN, a loan for a missing member, a negative CHECK. Read each error message.</li>
+        <li>Write a "migration 2" script that adds a nullable <code>phone</code> column to members and a <code>returned_on</code> column to loans.</li>
+        <li>Clean up: <code>docker rm -f pg</code>. Push the SQL files to GitHub with a short README and an entity diagram.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://www.postgresql.org/docs/18/ddl-constraints.html">PostgreSQL 18 – Constraints</a></li>
+        <li><a href="https://www.postgresql.org/docs/16/datatype.html">PostgreSQL – Data types</a></li>
+        <li><a href="https://postgresql.org/about/news/postgresql-18-released-3142/">PostgreSQL 18 release announcement</a></li>
+        <li><a href="https://learn.microsoft.com/ef/core/managing-schemas/migrations">Microsoft Learn – EF Core migrations overview</a></li>
+        <li><a href="https://alembic.sqlalchemy.org/en/latest/tutorial.html">Alembic – Tutorial</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-12-joins-indexes.html">← Day 12: Joins, indexes and query performance</a>
+      <a href="day-14-orms.html">Day 14: ORMs: Entity Framework Core and SQLAlchemy →</a>
+    </nav>
+  </main>
+  <footer>Software Engineering Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
