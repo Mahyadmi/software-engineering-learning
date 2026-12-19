@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 19: Code review and static analysis · Software Engineering Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-19-code-review-static-analysis">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Software Engineering <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 4 · Day 19</p>
+      <h1>Code review and static analysis</h1>
+      <div class="meta"><span class="badge">22 min read</span><span class="badge">Quality</span><span class="badge">GitHub</span><span class="badge">Python</span><span class="badge">C#</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p><strong>Code review</strong> means another developer reads your change before it is merged. They look for bugs, unclear design, missing tests and security problems. <strong>Static analysis</strong> is the same idea done by tools: they read the code without running it and flag problems automatically.</p>
+      <p>Good teams let tools handle the boring parts (formatting, unused imports, type errors, known bad patterns) so that humans can focus on logic and design. On GitHub this is wired together with required checks, required reviews and CODEOWNERS.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: a pull request's journey</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="A pull request passing through formatters, linters, a quality gate and human review">
+<defs><marker id="s19" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="43" r="15" fill="#0f7b6c"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Open a small, focused PR</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">One change, clear description:</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">what, why and how to test.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#s19)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="143" r="15" fill="#0f7b6c"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Formatter runs</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">ruff format / dotnet format.</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">Style is never a review topic.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#s19)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="243" r="15" fill="#0f7b6c"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Linters and type checks</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">ruff check, mypy, .NET analyzers</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">catch simple bugs early.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#s19)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="343" r="15" fill="#0f7b6c"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">SonarQube quality gate</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Bugs, smells, hotspots, coverage</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">on new code. Fail = blocked.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#s19)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="443" r="15" fill="#0f7b6c"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Human review</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Logic, tests, design, security.</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">Comment, approve or request.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#s19)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Merge into main</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Required checks and approvals</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">pass, so the PR can merge.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>What reviewers look for</h2>
+      <table>
+        <tr><th>Area</th><th>Questions a reviewer asks</th></tr>
+        <tr><td>Correctness</td><td>Does it do what the ticket asks? What about empty input, nulls, zero, very large values, time zones?</td></tr>
+        <tr><td>Tests</td><td>Is there a test for the new behaviour and for the bug being fixed? Would the test fail without the change?</td></tr>
+        <tr><td>Design</td><td>Is the code in the right layer? Is anything duplicated? Is it simpler than it could be?</td></tr>
+        <tr><td>Readability</td><td>Do names explain intent? Could a new joiner follow it? Are comments explaining <em>why</em>, not <em>what</em>?</td></tr>
+        <tr><td>Security</td><td>Is user input validated? Any SQL built with string concatenation? Secrets in code or logs?</td></tr>
+        <tr><td>Performance</td><td>Any query inside a loop? Loading a whole table into memory? Missing paging?</td></tr>
+      </table>
+      <p class="small">Notice what is <strong>not</strong> on the list: spaces, quotes, import order and line length. A formatter and linter should settle those before a human looks.</p>
+    </section>
+
+    <section class="card">
+      <h2>Small pull requests win</h2>
+      <p>A 50-line PR gets a careful review in ten minutes. A 1,500-line PR gets "looks good to me" because nobody can hold it in their head. Keep each PR to <strong>one logical change</strong>.</p>
+      <ul>
+        <li>Split refactoring from behaviour changes: first a "rename only" PR, then the real fix.</li>
+        <li>Ship big features behind a feature flag in several small PRs.</li>
+        <li>Open a <strong>draft PR</strong> early if you want feedback on the approach.</li>
+      </ul>
+      <h3>A useful PR description</h3>
+<pre><code>## What
+Return 404 instead of 500 when an order id does not exist.
+
+## Why
+Ticket SHOP-142. The mobile app shows a crash screen.
+
+## How to test
+1. GET /api/orders/999999  → expect 404 with problem details
+2. pytest tests/test_orders.py
+
+## Notes
+No database changes. Logging now includes order_id.</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Writing and receiving review comments</h2>
+      <h3>Writing comments</h3>
+      <ul>
+        <li>Comment on the <strong>code</strong>, not the person: "this function" rather than "you".</li>
+        <li>Explain <strong>why</strong> and, where possible, suggest a fix.</li>
+        <li>Say how important it is. Many teams use labels such as <code>nit:</code> (tiny, optional), <code>question:</code> and <code>blocking:</code>.</li>
+        <li>Ask questions when unsure: "What happens if <code>items</code> is empty?"</li>
+        <li>Praise good things too. It shows you actually read the code.</li>
+      </ul>
+      <table>
+        <tr><th>Unhelpful</th><th>Helpful</th></tr>
+        <tr><td>"This is wrong."</td><td>"blocking: if <code>discount</code> is None this raises a TypeError. Could we default it to 0 and add a test?"</td></tr>
+        <tr><td>"Rename this."</td><td>"nit: <code>d</code> → <code>discount_rate</code> would make line 40 easier to read."</td></tr>
+        <tr><td>"Why didn't you use X?"</td><td>"question: did you consider the existing <code>PriceCalculator</code>? It already handles VAT."</td></tr>
+      </table>
+      <h3>Receiving comments</h3>
+      <ul>
+        <li>Assume good intent. The reviewer is protecting the product, not attacking you.</li>
+        <li>Reply to every comment: "Done in the latest commit", or explain politely why you disagree.</li>
+        <li>If a thread goes back and forth more than twice, have a quick call, then write the outcome in the PR.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>A review checklist you can reuse</h2>
+      <ul>
+        <li>CI is green: tests, lint, type check, quality gate.</li>
+        <li>The PR does one thing, and the description says what and why.</li>
+        <li>New behaviour has tests; the bug fix has a regression test.</li>
+        <li>Edge cases: empty, null/None, duplicates, very large input, failures of external calls.</li>
+        <li>No secrets, no personal data in logs, input is validated, SQL is parameterised.</li>
+        <li>Errors are handled at the right level and logged with useful context.</li>
+        <li>Names are clear; no dead code, commented-out code or leftover debug prints.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>GitHub review features</h2>
+      <ul>
+        <li><strong>Review decision:</strong> <em>Comment</em> (feedback only), <em>Approve</em> (ready to merge) or <em>Request changes</em> (must be addressed before merging).</li>
+        <li><strong>Suggested changes:</strong> in a line comment, a <code>suggestion</code> block proposes exact new code. The author can commit it with one click.</li>
+        <li><strong>Required reviews:</strong> a branch protection rule or ruleset on <code>main</code> can require one or more approvals and passing status checks before merging.</li>
+        <li><strong>CODEOWNERS:</strong> a file that says who owns which paths. GitHub requests a review from them automatically, and "Require review from Code Owners" makes their approval mandatory.</li>
+      </ul>
+<pre><code>```suggestion
+    if discount is None:
+```</code></pre>
+      <h3>A CODEOWNERS file</h3>
+<pre><code># .github/CODEOWNERS  (also allowed in the root or docs/)
+# The LAST matching pattern wins, so put general rules first.
+*                   @acme/dev-team
+*.cs                @acme/dotnet-team
+/api/               @acme/backend-team
+/infra/             @acme/platform-team
+/.github/CODEOWNERS @acme/leads</code></pre>
+      <p class="small">An approval from any one listed owner satisfies the rule, not every owner. The file must be on the PR's base branch to take effect.</p>
+    </section>
+
+    <section class="card">
+      <h2>Formatting, linting, type checking, static analysis</h2>
+      <table>
+        <tr><th>Kind</th><th>What it does</th><th>Python</th><th>C# / .NET</th></tr>
+        <tr><td>Formatter</td><td>Rewrites layout only. No debate about style.</td><td><code>ruff format</code></td><td><code>dotnet format</code></td></tr>
+        <tr><td>Linter</td><td>Flags likely bugs and bad patterns: unused imports, <code>== None</code>, shadowed names.</td><td><code>ruff check</code></td><td>Roslyn analyzers (CA and IDE rules)</td></tr>
+        <tr><td>Type checker</td><td>Proves types line up without running the code.</td><td><code>mypy</code></td><td>The C# compiler itself</td></tr>
+        <tr><td>Static analysis platform</td><td>Many languages, history over time, quality gate on new code, security hotspots.</td><td colspan="2">SonarQube (server, community build or cloud)</td></tr>
+      </table>
+      <p class="small">They overlap, and that is fine. Run the fast ones (formatter, linter) in the editor and in a pre-commit step; run all of them in CI.</p>
+    </section>
+
+    <section class="card">
+      <h2>Python: Ruff and mypy</h2>
+      <p>This file runs, but it has problems a human could miss:</p>
+<pre><code>import os
+import json
+
+
+def total_price(items: list[dict], discount: float = 0) -> float:
+    total = 0
+    for item in items:
+        total += item["price"] * item["qty"]
+    if discount == None:
+        discount = 0
+    return total * (1 - discount)
+
+
+def find_order(orders: dict[int, str], order_id: int) -> str:
+    return orders.get(order_id)
+
+
+print(total_price([{"price": 2.5, "qty": 4}], "0.1"))</code></pre>
+<pre><code>$ ruff check --select E,F,I --output-format concise orders.py
+orders.py:1:1: I001 [*] Import block is un-sorted or un-formatted
+orders.py:1:8: F401 [*] `os` imported but unused
+orders.py:2:8: F401 [*] `json` imported but unused
+orders.py:9:20: E711 Comparison to `None` should be `cond is None`
+
+$ mypy orders.py
+orders.py:15: error: Incompatible return value type (got "str | None", expected "str")  [return-value]
+orders.py:18: error: Argument 2 to "total_price" has incompatible type "str"; expected "float"  [arg-type]</code></pre>
+      <p>mypy found the real bug: passing <code>"0.1"</code> as a string crashes at runtime with <code>TypeError: unsupported operand type(s) for -: 'int' and 'str'</code>. It also spotted that <code>dict.get</code> can return <code>None</code>.</p>
+      <h3>Everyday commands</h3>
+<pre><code>pip install ruff mypy
+ruff check .                  # lint
+ruff check --fix .            # apply safe fixes
+ruff check --select I --fix . # sort imports (the formatter doesn't)
+ruff format .                 # format in place
+ruff format --check .         # CI: fail if anything would change
+mypy src/                     # type check</code></pre>
+      <h3>Configure once in pyproject.toml</h3>
+<pre><code>[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.mypy]
+strict = true</code></pre>
+      <p class="small">mypy skips functions without type hints by default. <code>strict = true</code> turns on many extra checks; on an old codebase, start without it and tighten over time. Silence one Ruff rule on one line with <code># noqa: E711</code>, and only with a reason.</p>
+    </section>
+
+    <section class="card">
+      <h2>C#: .NET analyzers and dotnet format</h2>
+      <p>Projects targeting .NET 5 or later get the code quality analyzers (<strong>CA</strong> rules) by default. Code style rules (<strong>IDE</strong> rules) show in the editor but are not enforced on command-line builds unless you switch them on.</p>
+<pre><code>&lt;!-- in the .csproj --&gt;
+&lt;PropertyGroup&gt;
+  &lt;AnalysisLevel&gt;latest-Recommended&lt;/AnalysisLevel&gt;
+  &lt;EnforceCodeStyleInBuild&gt;true&lt;/EnforceCodeStyleInBuild&gt;
+&lt;/PropertyGroup&gt;</code></pre>
+<pre><code># .editorconfig: change the severity of single rules
+[*.cs]
+dotnet_diagnostic.IDE0040.severity = warning
+dotnet_diagnostic.CA1822.severity = none</code></pre>
+<pre><code>dotnet format                      # fix using .editorconfig rules
+dotnet format --verify-no-changes  # CI: non-zero exit if anything would change
+dotnet build                       # analyzer warnings appear in the build output</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>SonarQube in plain words</h2>
+      <p>SonarQube analyses the whole project on every build or PR, stores the history, and decides <strong>pass or fail</strong> with a <strong>quality gate</strong>.</p>
+      <table>
+        <tr><th>Term</th><th>Meaning</th><th>Example</th></tr>
+        <tr><td>Bug</td><td>Code that is likely to behave wrongly (reliability)</td><td>Possible null dereference</td></tr>
+        <tr><td>Vulnerability</td><td>Code that can be exploited (security)</td><td>SQL built from user input</td></tr>
+        <tr><td>Security hotspot</td><td>Security-sensitive code a human must review; may be safe</td><td>A hard-coded IP address, a weak hash algorithm</td></tr>
+        <tr><td>Code smell</td><td>Works, but hard to maintain (maintainability)</td><td>A 200-line method, duplicated blocks</td></tr>
+        <tr><td>Technical debt</td><td>Estimated time to fix the maintainability issues</td><td>"3 days of debt"</td></tr>
+        <tr><td>Quality gate</td><td>Set of pass/fail conditions</td><td>Blocks the PR if it fails</td></tr>
+      </table>
+      <p>The built-in gate, <strong>Sonar way</strong>, checks <strong>new code</strong> only: no new issues, all new security hotspots reviewed, coverage on new code at least 80%, duplication on new code at most 3%. Focusing on new code means an old project can still improve one PR at a time.</p>
+      <p class="small">Newer versions also group issues by software quality (security, reliability, maintainability). The idea is the same.</p>
+    </section>
+
+    <section class="card">
+      <h2>Real tasks in a junior role</h2>
+      <h3>"Your PR has 40 review comments about spacing and quotes"</h3>
+      <p><strong>Cause:</strong> there is no formatter, so style is argued by hand. <strong>Fix:</strong> add <code>ruff format</code> or <code>dotnet format</code>, commit the formatted code in its own PR, and add a <code>--check</code> / <code>--verify-no-changes</code> step to CI.</p>
+      <h3>"The SonarQube quality gate failed on my PR"</h3>
+      <p><strong>Cause:</strong> usually new code with low test coverage, a new code smell, or an unreviewed security hotspot. <strong>Fix:</strong> open the PR's analysis, add tests for the new lines, fix the issues, and review each hotspot (mark it safe with a reason, or fix it).</p>
+      <h3>"Nobody from the payments team reviewed the change to the payment code"</h3>
+      <p><strong>Cause:</strong> no ownership rules on that folder. <strong>Fix:</strong> add a CODEOWNERS line for <code>/payments/</code> and enable "Require review from Code Owners" on <code>main</code>.</p>
+      <h3>"Turn on mypy for our old service"</h3>
+      <p><strong>Cause:</strong> running <code>--strict</code> on day one gives hundreds of errors and the team gives up. <strong>Fix:</strong> start with the default settings in CI, fix the errors, then make one module strict at a time using per-module config.</p>
+    </section>
+
+    <section class="card mistakes">
+      <h2>Common mistakes</h2>
+      <ul>
+        <li>Huge PRs that mix a refactor, a feature and a formatting change.</li>
+        <li>Rubber-stamp approvals: "LGTM" without running or reading the code.</li>
+        <li>Comments about style that a tool should enforce.</li>
+        <li>Sprinkling <code># noqa</code> or suppressing analyzer warnings to make CI pass, without a reason.</li>
+        <li>Taking review comments personally, or arguing in long threads instead of talking.</li>
+        <li>Treating every SonarQube security hotspot as a bug, or marking them all "safe" without looking.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Pull request (PR)</dt><dd>A request to merge a branch, with a diff, discussion and checks.</dd>
+        <dt>Static analysis</dt><dd>Finding problems by reading code without running it.</dd>
+        <dt>Linter</dt><dd>A tool that flags suspicious patterns and style rule breaks.</dd>
+        <dt>Formatter</dt><dd>A tool that rewrites code layout to one agreed style.</dd>
+        <dt>CODEOWNERS</dt><dd>A GitHub file mapping paths to the people or teams who must review them.</dd>
+        <dt>Quality gate</dt><dd>SonarQube's pass/fail conditions, usually on new code.</dd>
+        <dt>Security hotspot</dt><dd>Security-sensitive code that needs a human decision.</dd>
+        <dt>Technical debt</dt><dd>The future cost of shortcuts and messy code.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"I keep pull requests small and explain the what and the why, so a reviewer can actually check the logic. I let tools handle style and simple bugs: Ruff and mypy for Python, the built-in analyzers and dotnet format for .NET, all running in CI. SonarQube was part of the toolset in my MSc dissertation project, so I'm used to reading quality gates, code smells and security hotspots. When I review, I focus on correctness, tests, security and readability, and I phrase comments as suggestions with a reason."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <dl class="iq">
+        <dt>What do you look for when reviewing someone's code?</dt>
+        <dd>Does it meet the requirement, are there tests (including edge cases), is it secure (validated input, no secrets, parameterised SQL), is it readable, and does it fit the existing design. Style should already be handled by tools.</dd>
+        <dt>What's the difference between a linter and a formatter?</dt>
+        <dd>A formatter only changes layout and never changes behaviour. A linter reports likely bugs and bad patterns, such as unused imports or comparing to None with <code>==</code>.</dd>
+        <dt>How do you handle a review comment you disagree with?</dt>
+        <dd>Thank them, explain my reasoning with evidence, and ask what they think. If we still disagree, have a short call or ask the tech lead, then record the decision in the PR.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. Which tool finds that a string is passed where a float is expected in Python?</p>
+        <button class="opt" data-right>mypy</button><button class="opt">ruff format</button><button class="opt">git diff</button>
+        <div class="why">mypy is a static type checker. A formatter only changes layout.</div>
+      </div>
+      <div class="q">
+        <p>2. In a CODEOWNERS file, two patterns match the same file. Which wins?</p>
+        <button class="opt">The first one</button><button class="opt">Both owners must approve</button><button class="opt" data-right>The last one</button>
+        <div class="why">The last matching pattern takes precedence, so put general rules first and specific ones later.</div>
+      </div>
+      <div class="q">
+        <p>3. A SonarQube security hotspot means…</p>
+        <button class="opt">a confirmed vulnerability that must be fixed</button><button class="opt" data-right>security-sensitive code a human must review</button><button class="opt">a formatting problem</button>
+        <div class="why">A hotspot may be safe. Someone has to review it and decide.</div>
+      </div>
+      <div class="q">
+        <p>4. Which command makes CI fail if Python files are not formatted?</p>
+        <button class="opt">ruff format .</button><button class="opt">ruff check --fix .</button><button class="opt" data-right>ruff format --check .</button>
+        <div class="why"><code>--check</code> writes nothing and exits non-zero if any file would be reformatted.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (35 min)</h2>
+      <ol class="steps">
+        <li>Create a new GitHub repository and add the <code>orders.py</code> file from this lesson.</li>
+        <li>Run <code>pip install ruff mypy</code>, then <code>ruff check --select E,F,I .</code> and <code>mypy orders.py</code>. Read every message.</li>
+        <li>Add the <code>pyproject.toml</code> config above. Run <code>ruff check --fix .</code> and <code>ruff format .</code>, then fix the mypy errors by hand.</li>
+        <li>Create a branch, break something on purpose, push it and open a PR. Review your own PR: leave a line comment with a <code>suggestion</code> block and commit it from the browser.</li>
+        <li>Add <code>.github/CODEOWNERS</code> with <code>* @your-username</code>. In Settings → Branches (or Rulesets), protect <code>main</code> so PRs need an approval. You will find GitHub won't let you approve your own PR, which is the point; as the owner you can bypass the rule or remove it afterwards.</li>
+        <li>Write a PR description using the What / Why / How to test template.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://docs.github.com/pull-requests/collaborating-with-pull-requests/reviewing-changes-in-pull-requests/about-pull-request-reviews">GitHub Docs – About pull request reviews</a></li>
+        <li><a href="https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners">GitHub Docs – About code owners</a></li>
+        <li><a href="https://docs.astral.sh/ruff/linter/">Ruff – The Ruff linter</a></li>
+        <li><a href="https://mypy.readthedocs.io/en/stable/getting_started.html">mypy – Getting started</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/overview">Microsoft Learn – Code analysis in .NET</a></li>
+        <li><a href="https://docs.sonarsource.com/sonarqube-server/2025.4/quality-standards-administration/managing-quality-gates/introduction-to-quality-gates">SonarQube docs – Understanding quality gates</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-18-tdd.html">← Day 18: Test-driven development</a>
+      <a href="day-20-debugging.html">Day 20: Debugging like a professional →</a>
+    </nav>
+  </main>
+  <footer>Software Engineering Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
