@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 27: React fundamentals · Software Engineering Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-27-react">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Software Engineering <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 6 · Day 27</p>
+      <h1>React fundamentals</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">React</span><span class="badge">JavaScript</span><span class="badge">Front end</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p><strong>React</strong> is a JavaScript library for building user interfaces out of <strong>components</strong>: functions that take <strong>props</strong> and return <strong>JSX</strong>, which looks like HTML. When a component's <strong>state</strong> changes, React runs the function again and updates only the parts of the page that changed.</p>
+      <p>Learn five things well and you can read most React code: components and props, <code>useState</code>, events, rendering lists with keys, and <code>useEffect</code> (plus when you don't need it). React 19 is the current major version. Start new projects with a framework or with Vite, not Create React App.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: how a component updates</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="The React render and update cycle">
+<defs><marker id="s27" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="43" r="15" fill="#0f7b6c"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Props and state go in</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">Parent passes props; the</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">component holds its own state.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#s27)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="143" r="15" fill="#0f7b6c"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Component returns JSX</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">A pure description of the UI</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">for these values right now.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#s27)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="243" r="15" fill="#0f7b6c"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">React updates the DOM</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">It compares with the last render</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">and changes only what differs.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#s27)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="343" r="15" fill="#0f7b6c"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Effects run</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">useEffect syncs with outside</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">systems: network, timers, APIs.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#s27)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="443" r="15" fill="#0f7b6c"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">User triggers an event</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">onClick or onChange runs your</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">handler, which calls setState.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#s27)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">React re-renders</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">New state, same function: back</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">to step 2 with fresh values.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Starting a project in 2026</h2>
+      <p>React's own docs recommend starting with a <strong>framework</strong> for full apps, or with a <strong>build tool</strong> such as Vite if you want a plain single-page app or just want to learn. <strong>Create React App is deprecated</strong>: the React team announced its sunset in February 2025, so don't follow old tutorials that use <code>npx create-react-app</code>.</p>
+      <table>
+        <tr><th>Option</th><th>Command</th><th>When to use it</th></tr>
+        <tr><td>Next.js</td><td><code>npx create-next-app@latest</code></td><td>Full-stack apps, server rendering, routing built in</td></tr>
+        <tr><td>React Router (framework mode)</td><td><code>npx create-react-router@latest</code></td><td>Full-stack apps built on Vite</td></tr>
+        <tr><td>Expo</td><td><code>npx create-expo-app@latest</code></td><td>Native Android/iOS apps (and web)</td></tr>
+        <tr><td>Vite (from scratch)</td><td><code>npm create vite@latest my-app -- --template react-ts</code></td><td>Learning, or a single-page app that calls your own API</td></tr>
+      </table>
+      <p class="small">With a build tool you choose your own router and data-fetching library. For learning, Vite is the quickest start.</p>
+    </section>
+
+    <section class="card">
+      <h2>Components, JSX and props</h2>
+      <p>A component is a JavaScript function whose name starts with a <strong>capital letter</strong> and which returns JSX. Props are the inputs, passed like HTML attributes. A component should be <strong>pure</strong>: same props and state in, same JSX out, no side effects while rendering.</p>
+<pre><code>function Greeting({ name, isAdmin = false }) {
+  return (
+    &lt;div className="greeting"&gt;
+      &lt;h2&gt;Hello, {name}!&lt;/h2&gt;
+      {isAdmin &amp;&amp; &lt;p&gt;You have admin access.&lt;/p&gt;}
+    &lt;/div&gt;
+  );
+}
+
+// used by a parent:
+&lt;Greeting name="Sam" isAdmin /&gt;</code></pre>
+      <h3>JSX rules that trip people up</h3>
+      <ul>
+        <li>Return <strong>one root element</strong>. Wrap siblings in a <code>&lt;div&gt;</code> or a fragment <code>&lt;&gt;...&lt;/&gt;</code>.</li>
+        <li>Close every tag: <code>&lt;img /&gt;</code>, <code>&lt;input /&gt;</code>.</li>
+        <li>Use <code>className</code>, not <code>class</code>, and camelCase attributes such as <code>onClick</code> and <code>htmlFor</code>.</li>
+        <li>Curly braces <code>{ }</code> drop into JavaScript: variables, expressions, function calls. Not statements like <code>if</code> or <code>for</code>.</li>
+        <li>Props are <strong>read-only</strong>. A child never changes its props; it asks the parent to change them through a callback.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>State with useState, and events</h2>
+      <p>State is data a component remembers between renders. <code>useState</code> returns the current value and a setter. Calling the setter <strong>schedules a re-render</strong>; it does not change the variable in the code that is already running.</p>
+<pre><code>import { useState } from 'react';
+
+function Counter() {
+  const [count, setCount] = useState(0);
+
+  function handleClick() {
+    setCount(c =&gt; c + 1);     // updater form: safe if called twice
+  }
+
+  return (
+    &lt;button onClick={handleClick}&gt;
+      Clicked {count} {count === 1 ? 'time' : 'times'}
+    &lt;/button&gt;
+  );
+}</code></pre>
+      <ul>
+        <li>Pass the handler, don't call it: <code>onClick={handleClick}</code>, not <code>onClick={handleClick()}</code>.</li>
+        <li>Never mutate state. Make a new array or object: <code>setItems([...items, newItem])</code>, <code>setUser({ ...user, name })</code>.</li>
+        <li>Hooks are called at the <strong>top level</strong> of a component, never inside <code>if</code>, loops or nested functions.</li>
+      </ul>
+      <table>
+        <tr><th></th><th>Props</th><th>State</th></tr>
+        <tr><td>Owned by</td><td>The parent</td><td>The component itself</td></tr>
+        <tr><td>Can the component change it?</td><td>No (read-only)</td><td>Yes, with the setter</td></tr>
+        <tr><td>Example</td><td><code>name</code>, <code>orders</code>, <code>onSave</code></td><td>Form input text, "is the menu open?"</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Conditional rendering, lists and keys</h2>
+<pre><code>function OrderList({ orders }) {
+  if (orders.length === 0) {
+    return &lt;p&gt;No orders yet.&lt;/p&gt;;        // early return
+  }
+  return (
+    &lt;ul&gt;
+      {orders.map(order =&gt; (
+        &lt;li key={order.id}&gt;
+          #{order.id}: £{order.total.toFixed(2)}
+        &lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}</code></pre>
+      <ul>
+        <li>Three common patterns: early <code>return</code>, the ternary <code>a ? b : c</code>, and <code>cond &amp;&amp; &lt;X /&gt;</code>. Careful: <code>{count &amp;&amp; ...}</code> renders <code>0</code> when count is 0. Use <code>{count &gt; 0 &amp;&amp; ...}</code>.</li>
+        <li>Every item in a list needs a <code>key</code> that is <strong>stable and unique among siblings</strong>, usually the database ID. React uses keys to match items between renders.</li>
+        <li>Avoid the array index as a key if items can be added, removed or re-ordered. State such as typed text can end up attached to the wrong row.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Controlled forms and lifting state up</h2>
+      <p>A <strong>controlled input</strong> takes its <code>value</code> from state and updates it in <code>onChange</code>. React state is then the single source of truth, so validation is easy.</p>
+<pre><code>function SignupForm({ onSignup }) {
+  const [email, setEmail] = useState('');
+  const [error, setError] = useState('');
+
+  function handleSubmit(e) {
+    e.preventDefault();                  // stop the full page reload
+    if (!email.includes('@')) {
+      setError('Please enter a valid email.');
+      return;
+    }
+    setError('');
+    onSignup(email);                     // tell the parent
+  }
+
+  return (
+    &lt;form onSubmit={handleSubmit}&gt;
+      &lt;label&gt;
+        Email
+        &lt;input value={email} onChange={e =&gt; setEmail(e.target.value)} /&gt;
+      &lt;/label&gt;
+      {error &amp;&amp; &lt;p role="alert"&gt;{error}&lt;/p&gt;}
+      &lt;button type="submit"&gt;Sign up&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}</code></pre>
+      <p><strong>Lifting state up:</strong> when two components need the same data, move the state to their closest common parent and pass it down as props, with a callback to change it.</p>
+<pre><code>function FilterableList({ items }) {
+  const [query, setQuery] = useState('');           // shared state lives here
+  const visible = items.filter(i =&gt;
+    i.toLowerCase().includes(query.toLowerCase()));  // derived: no extra state
+  return (
+    &lt;&gt;
+      &lt;SearchBox query={query} onQueryChange={setQuery} /&gt;
+      &lt;ResultList items={visible} /&gt;
+    &lt;/&gt;
+  );
+}</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>useEffect, and when you don't need it</h2>
+      <p>An <strong>Effect</strong> runs after React has updated the screen. Use it to <strong>synchronise with something outside React</strong>: a network request, a timer, a browser API, a third-party widget. Return a <strong>cleanup</strong> function to undo it. The dependency array lists the values the Effect reads; React re-runs it when any of them change.</p>
+      <table>
+        <tr><th>Situation</th><th>Effect needed?</th><th>Do this instead</th></tr>
+        <tr><td>Value calculated from props/state (totals, filtered lists)</td><td>No</td><td>Calculate it during render</td></tr>
+        <tr><td>Something happens because the user clicked</td><td>No</td><td>Put it in the event handler</td></tr>
+        <tr><td>Reset all state when a prop (e.g. <code>userId</code>) changes</td><td>No</td><td>Give the component <code>key={userId}</code></td></tr>
+        <tr><td>Load data for what is on screen</td><td>Yes</td><td>Effect with cleanup, or a framework/data library</td></tr>
+      </table>
+      <h3>Fetching data from your API</h3>
+<pre><code>function UserProfile({ userId }) {
+  const [user, setUser] = useState(null);
+  const [error, setError] = useState(null);
+
+  useEffect(() =&gt; {
+    let ignore = false;                       // guards against race conditions
+    setUser(null);
+    fetch(`/api/users/${userId}`)
+      .then(res =&gt; {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then(data =&gt; { if (!ignore) setUser(data); })
+      .catch(err =&gt; { if (!ignore) setError(err.message); });
+    return () =&gt; { ignore = true; };          // cleanup
+  }, [userId]);
+
+  if (error) return &lt;p&gt;Could not load user: {error}&lt;/p&gt;;
+  if (!user) return &lt;p&gt;Loading…&lt;/p&gt;;
+  return &lt;h2&gt;{user.name}&lt;/h2&gt;;
+}</code></pre>
+      <p class="small">The <code>ignore</code> flag stops a slow, older response overwriting a newer one. In development, Strict Mode runs Effects twice on purpose to test your cleanup, so seeing the request twice is expected. In real projects, a framework or TanStack Query adds caching for you.</p>
+      <h3>The API side (FastAPI)</h3>
+      <p>With React on the Vite dev server and the API on another port, the API must send CORS headers:</p>
+<pre><code>from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+app = FastAPI()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],   # the Vite dev server
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+@app.get("/api/users/{user_id}")
+def get_user(user_id: int):
+    return {"id": user_id, "name": "Sam"}</code></pre>
+      <p class="small">In ASP.NET Core you do the same with <code>builder.Services.AddCors(...)</code> and <code>app.UseCors(...)</code>.</p>
+    </section>
+
+    <section class="card">
+      <h2>Custom hooks</h2>
+      <p>When two components need the same stateful logic, move it into a function whose name starts with <code>use</code>. Each component that calls it gets <strong>its own</strong> state; hooks share logic, not data.</p>
+<pre><code>function useWindowWidth() {
+  const [width, setWidth] = useState(window.innerWidth);
+  useEffect(() =&gt; {
+    function handleResize() { setWidth(window.innerWidth); }
+    window.addEventListener('resize', handleResize);
+    return () =&gt; window.removeEventListener('resize', handleResize);
+  }, []);
+  return width;
+}
+
+function Layout() {
+  const width = useWindowWidth();
+  return &lt;p&gt;{width &lt; 600 ? 'Mobile layout' : 'Desktop layout'}&lt;/p&gt;;
+}</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Real tasks in a junior role</h2>
+      <h3>"When I delete a row, the text box on the next row shows the wrong value"</h3>
+      <p><strong>Cause:</strong> the list uses the array index as its <code>key</code>, so after a delete React matches the old state to the wrong item. <strong>Fix:</strong> use a stable ID from the data, <code>key={item.id}</code>.</p>
+      <h3>"The page keeps calling the API in a loop"</h3>
+      <p><strong>Cause:</strong> an Effect sets state that is also in its dependency array, or depends on an object or function created fresh on every render. <strong>Fix:</strong> depend only on primitive values such as <code>userId</code>, move objects inside the Effect, and check whether the Effect is needed at all.</p>
+      <h3>"I can't type in the input box"</h3>
+      <p><strong>Cause:</strong> the input has <code>value={name}</code> but no <code>onChange</code>, so React keeps resetting it (React logs a warning in the console). <strong>Fix:</strong> add <code>onChange={e =&gt; setName(e.target.value)}</code>, or use <code>defaultValue</code> for an uncontrolled input.</p>
+      <h3>"The basket badge and the basket page show different totals"</h3>
+      <p><strong>Cause:</strong> each component keeps its own copy of the basket in state. <strong>Fix:</strong> lift the basket state to their closest common parent (or a context) and pass it down; compute the total during render.</p>
+    </section>
+
+    <section class="card mistakes">
+      <h2>Common mistakes</h2>
+      <ul>
+        <li>Mutating state (<code>items.push(x)</code>, <code>user.name = 'x'</code>) and wondering why nothing re-renders.</li>
+        <li>Reading state straight after setting it and expecting the new value. The new value arrives on the next render.</li>
+        <li>Copying props into state, or storing derived values (totals, filtered lists) in state and syncing them with an Effect.</li>
+        <li>Missing keys, or index keys on lists that change.</li>
+        <li>Forgetting cleanup in Effects: listeners and timers pile up.</li>
+        <li>Following old Create React App tutorials.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Component</dt><dd>A function, named with a capital letter, that returns JSX.</dd>
+        <dt>JSX</dt><dd>HTML-like syntax inside JavaScript, compiled to function calls by the build tool.</dd>
+        <dt>Props</dt><dd>Read-only inputs passed from a parent to a child.</dd>
+        <dt>State</dt><dd>Data a component remembers between renders; changing it triggers a re-render.</dd>
+        <dt>Hook</dt><dd>A function starting with <code>use</code> (useState, useEffect, your own) called at the top level of a component.</dd>
+        <dt>Effect</dt><dd>Code that runs after render to synchronise with an external system, with optional cleanup.</dd>
+        <dt>Key</dt><dd>A stable, unique identifier that lets React track list items between renders.</dd>
+        <dt>Controlled input</dt><dd>A form field whose value comes from React state.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"I haven't used React professionally yet, but I've been learning it properly: components and props, useState, lists with stable keys, controlled forms, and useEffect only for syncing with things outside React, such as API calls, with cleanup. My background is HTML, CSS and JavaScript from building company websites and WordPress sites, and on my MSc dissertation I built the back end in Python with FastAPI, so I understand the API side a React front end talks to."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <dl class="iq">
+        <dt>What is the difference between props and state?</dt>
+        <dd>Props are read-only inputs from the parent. State is owned by the component and changed with its setter. Both cause a re-render when they change.</dd>
+        <dt>Why does React need keys in lists?</dt>
+        <dd>To match each item between renders. A stable ID keeps state and DOM nodes with the right item when the list is re-ordered, filtered or edited.</dd>
+        <dt>When would you use useEffect?</dt>
+        <dd>To synchronise with something outside React: fetching data, subscriptions, timers. Not for derived values or for logic that belongs in an event handler.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. You want to show the number of completed todos. Where should you calculate it?</p>
+        <button class="opt" data-right>During render: <code>todos.filter(t =&gt; t.done).length</code></button><button class="opt">In a useEffect that sets a <code>doneCount</code> state</button><button class="opt">In a separate useState updated on every click</button>
+        <div class="why">Derived values should be calculated during render. An Effect adds an extra render and can go out of sync.</div>
+      </div>
+      <div class="q">
+        <p>2. Which onClick is correct?</p>
+        <button class="opt"><code>onClick={handleClick()}</code></button><button class="opt">onclick="handleClick()"</button><button class="opt" data-right><code>onClick={handleClick}</code></button>
+        <div class="why">Pass the function itself. With brackets it runs during render, not on click.</div>
+      </div>
+      <div class="q">
+        <p>3. What should you use to start a new React project today?</p>
+        <button class="opt">Create React App</button><button class="opt" data-right>A framework such as Next.js, or Vite</button><button class="opt">A script tag that loads React from a CDN only</button>
+        <div class="why">Create React App was deprecated in 2025. react.dev recommends a framework, or a build tool such as Vite.</div>
+      </div>
+      <div class="q">
+        <p>4. Two sibling components need the same selected item. What do you do?</p>
+        <button class="opt">Copy the state into both and keep them in sync with Effects</button><button class="opt" data-right>Lift the state to their common parent and pass it down as props</button><button class="opt">Store it in a global variable</button>
+        <div class="why">One source of truth in the closest common parent; children get the value and a callback to change it.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (45 min)</h2>
+      <ol class="steps">
+        <li>Install Node.js (LTS). In VS Code's terminal run <code>npm create vite@latest todo-app -- --template react</code>, then <code>cd todo-app</code>, <code>npm install</code> and <code>npm run dev</code>. Open the local URL it prints.</li>
+        <li>Replace <code>App.jsx</code> with a todo list: a controlled input, an "Add" button, and a list rendered with <code>map</code> and <code>key={todo.id}</code> (use <code>crypto.randomUUID()</code> for IDs).</li>
+        <li>Add "mark done" and "delete" buttons. Update state immutably with <code>map</code> and <code>filter</code>. Show "3 of 5 done", calculated during render.</li>
+        <li>Split it into <code>TodoForm</code> and <code>TodoList</code> components with the state lifted into <code>App</code>.</li>
+        <li>Stretch: fetch the starting todos from a small FastAPI endpoint with <code>useEffect</code> and the CORS setup above. Push to GitHub with a README.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://react.dev/learn">react.dev – Quick Start</a></li>
+        <li><a href="https://react.dev/learn/creating-a-react-app">react.dev – Creating a React App</a></li>
+        <li><a href="https://react.dev/learn/build-a-react-app-from-scratch">react.dev – Build a React app from scratch</a></li>
+        <li><a href="https://react.dev/blog/2025/02/14/sunsetting-create-react-app">react.dev – Sunsetting Create React App</a></li>
+        <li><a href="https://react.dev/learn/sharing-state-between-components">react.dev – Sharing state between components</a></li>
+        <li><a href="https://react.dev/learn/you-might-not-need-an-effect">react.dev – You Might Not Need an Effect</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-26-typescript.html">← Day 26: JavaScript and TypeScript essentials</a>
+      <a href="day-28-system-design.html">Day 28: System design basics →</a>
+    </nav>
+  </main>
+  <footer>Software Engineering Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
