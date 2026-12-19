@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 5: Big-O and common interview algorithms · Software Engineering Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-05-big-o-algorithms">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Software Engineering <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 1 · Day 5</p>
+      <h1>Big-O and common interview algorithms</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">Algorithms</span><span class="badge">Interviews</span><span class="badge">Python</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p><strong>Big-O</strong> describes how the work an algorithm does grows as the input grows. O(n) means "double the data, roughly double the time"; O(n²) means "double the data, four times the time".</p>
+      <p>Most junior coding questions are solved with a handful of patterns: <strong>binary search</strong>, <strong>two pointers</strong>, <strong>sliding window</strong>, <strong>hashing</strong>, <strong>BFS/DFS</strong>, <strong>sorting</strong> and <strong>recursion</strong>. Learn to spot them, and always say the time and space cost of your answer.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: answering a coding question</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="Steps for answering an algorithm interview question">
+<defs><marker id="s5" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="43" r="15" fill="#0f7b6c"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Clarify the input</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">How big? Sorted? Duplicates?</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">What if it is empty?</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#s5)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="143" r="15" fill="#0f7b6c"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Say the brute force</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Often nested loops, O(n²).</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">It shows you understand it.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#s5)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="243" r="15" fill="#0f7b6c"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Spot the pattern</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Sorted: binary search, pointers.</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">"Seen before?": use a hash set.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#s5)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="343" r="15" fill="#0f7b6c"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Write the better version</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Talk while you type. Use clear</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">names, not i, j, k everywhere.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#s5)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="443" r="15" fill="#0f7b6c"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Test it by hand</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">A small example, then edge</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">cases: empty, one item, ties.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#s5)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">State time and space</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">"O(n) time, O(n) extra space</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">for the set."</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>What Big-O means</h2>
+      <ul>
+        <li>It describes <strong>growth</strong>, not exact seconds. Constants are dropped: O(2n) is just O(n).</li>
+        <li>Keep only the biggest term: O(n² + n) is O(n²).</li>
+        <li>Unless told otherwise, give the <strong>worst case</strong>.</li>
+        <li>Give both <strong>time</strong> (steps) and <strong>space</strong> (extra memory you allocate).</li>
+      </ul>
+      <h3>Common complexities</h3>
+      <table>
+        <tr><th>Big-O</th><th>Name</th><th>Example</th><th>Steps for n = 1,000</th></tr>
+        <tr><td>O(1)</td><td>Constant</td><td>Dict lookup, list index</td><td>1</td></tr>
+        <tr><td>O(log n)</td><td>Logarithmic</td><td>Binary search</td><td>about 10</td></tr>
+        <tr><td>O(n)</td><td>Linear</td><td>One loop over the data</td><td>1,000</td></tr>
+        <tr><td>O(n log n)</td><td>Linearithmic</td><td>Good sorting (merge sort, Python's sort)</td><td>about 10,000</td></tr>
+        <tr><td>O(n²)</td><td>Quadratic</td><td>Nested loops over the same data</td><td>1,000,000</td></tr>
+        <tr><td>O(2ⁿ)</td><td>Exponential</td><td>Naive recursive Fibonacci, all subsets</td><td>far too many</td></tr>
+      </table>
+      <h3>Reading Big-O from code</h3>
+<pre><code>def has_duplicates_slow(items):      # O(n²) time, O(1) space
+    for i in range(len(items)):
+        for j in range(i + 1, len(items)):
+            if items[i] == items[j]:
+                return True
+    return False
+
+def has_duplicates(items):           # O(n) time, O(n) space
+    return len(set(items)) != len(items)</code></pre>
+      <p class="small">One loop = O(n). A loop inside a loop over the same data = O(n²). Halving the problem each step = O(log n). Watch for hidden loops: <code>x in some_list</code>, <code>list.index()</code> and slicing are all O(n).</p>
+    </section>
+
+    <section class="card">
+      <h2>Binary search: O(log n)</h2>
+      <p>On <strong>sorted</strong> data, check the middle, then throw away the half that can't contain the target. A million items take about 20 steps.</p>
+<pre><code>def binary_search(items, target):
+    lo, hi = 0, len(items) - 1
+    while lo &lt;= hi:
+        mid = (lo + hi) // 2
+        if items[mid] == target:
+            return mid
+        if items[mid] &lt; target:
+            lo = mid + 1
+        else:
+            hi = mid - 1
+    return -1
+
+print(binary_search([1, 3, 5, 7, 9, 11], 7))   # 3
+print(binary_search([1, 3, 5, 7, 9, 11], 4))   # -1
+
+import bisect                                  # the standard library version
+print(bisect.bisect_left([1, 3, 5, 7], 5))     # 2</code></pre>
+      <p class="small">In C#: <code>Array.BinarySearch(sortedArray, 7)</code> or <code>list.BinarySearch(7)</code>. They return a negative number when the item is missing.</p>
+    </section>
+
+    <section class="card">
+      <h2>Two pointers: O(n)</h2>
+      <p>Put one pointer at each end (or both at the start) and move them towards each other based on what you see. Works on sorted arrays and strings.</p>
+<pre><code>def pair_with_sum(sorted_nums, target):
+    left, right = 0, len(sorted_nums) - 1
+    while left &lt; right:
+        total = sorted_nums[left] + sorted_nums[right]
+        if total == target:
+            return sorted_nums[left], sorted_nums[right]
+        if total &lt; target:
+            left += 1          # need a bigger sum
+        else:
+            right -= 1         # need a smaller sum
+    return None
+
+print(pair_with_sum([1, 2, 4, 7, 11, 15], 15))  # (4, 11)
+
+def is_palindrome(text):
+    chars = [c.lower() for c in text if c.isalnum()]
+    i, j = 0, len(chars) - 1
+    while i &lt; j:
+        if chars[i] != chars[j]:
+            return False
+        i += 1
+        j -= 1
+    return True
+
+print(is_palindrome("Never odd or even"))       # True</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Sliding window: O(n)</h2>
+      <p>For "best run of consecutive items" questions, keep a window and slide it: add the new item on the right, remove the old one on the left. No need to re-add the whole window each time.</p>
+<pre><code>def max_sum_window(nums, k):
+    window = sum(nums[:k])
+    best = window
+    for i in range(k, len(nums)):
+        window += nums[i] - nums[i - k]
+        best = max(best, window)
+    return best
+
+print(max_sum_window([2, 1, 5, 1, 3, 2], 3))    # 9
+
+def longest_unique(s):           # longest substring with no repeats
+    last_seen = {}
+    start = best = 0
+    for i, ch in enumerate(s):
+        if ch in last_seen and last_seen[ch] >= start:
+            start = last_seen[ch] + 1
+        last_seen[ch] = i
+        best = max(best, i - start + 1)
+    return best
+
+print(longest_unique("abcabcbb"))               # 3</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Hashing: trade memory for speed</h2>
+      <p>When the brute force asks "have I seen X before?", store what you've seen in a dict or set. This is the famous "two sum" answer: O(n) instead of O(n²).</p>
+<pre><code>def two_sum(nums, target):
+    seen = {}                        # value -> index
+    for i, n in enumerate(nums):
+        if target - n in seen:
+            return [seen[target - n], i]
+        seen[n] = i
+    return []
+
+print(two_sum([2, 7, 11, 15], 9))               # [0, 1]
+
+from collections import Counter
+print(Counter("mississippi").most_common(2))    # [('i', 4), ('s', 4)]</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>BFS and DFS: walking graphs and trees</h2>
+      <table>
+        <tr><th></th><th>BFS (breadth-first)</th><th>DFS (depth-first)</th></tr>
+        <tr><td>Uses</td><td>A queue (<code>deque</code>)</td><td>Recursion or a stack</td></tr>
+        <tr><td>Order</td><td>Level by level</td><td>One branch to the end, then back up</td></tr>
+        <tr><td>Best for</td><td>Shortest path in an unweighted graph</td><td>"Can I reach it?", all paths, cycles</td></tr>
+        <tr><td>Cost</td><td>O(V + E)</td><td>O(V + E)</td></tr>
+      </table>
+<pre><code>from collections import deque
+
+graph = {"A": ["B", "C"], "B": ["D"], "C": ["D", "E"],
+         "D": ["F"], "E": ["F"], "F": []}
+
+def bfs_shortest(graph, start, goal):
+    queue = deque([(start, 0)])
+    visited = {start}
+    while queue:
+        node, dist = queue.popleft()
+        if node == goal:
+            return dist
+        for nxt in graph[node]:
+            if nxt not in visited:
+                visited.add(nxt)
+                queue.append((nxt, dist + 1))
+    return -1
+
+def dfs(graph, node, visited=None):
+    if visited is None:
+        visited = set()
+    visited.add(node)
+    for nxt in graph[node]:
+        if nxt not in visited:
+            dfs(graph, nxt, visited)
+    return visited
+
+print(bfs_shortest(graph, "A", "F"))   # 3 hops
+print(sorted(dfs(graph, "C")))         # ['C', 'D', 'E', 'F']</code></pre>
+      <p class="small">V = number of nodes (vertices), E = number of edges. The <code>visited</code> set stops you looping forever when the graph has cycles.</p>
+    </section>
+
+    <section class="card">
+      <h2>Sorting</h2>
+      <p>In real code, use the built-in sort: O(n log n). Python's sort (Timsort) is <strong>stable</strong>: equal items keep their original order. Sort by several fields with a <code>key</code>.</p>
+<pre><code>people = [("Sara", 31), ("Ali", 25), ("Tom", 31)]
+print(sorted(people, key=lambda p: (-p[1], p[0])))
+# [('Sara', 31), ('Tom', 31), ('Ali', 25)]  oldest first, then by name</code></pre>
+<pre><code>// C#: LINQ OrderBy is stable; List&lt;T&gt;.Sort is not
+var byAge = people.OrderByDescending(p => p.Age)
+                  .ThenBy(p => p.Name)
+                  .ToList();</code></pre>
+      <p>Interviewers may ask you to write one. Merge sort is the easiest O(n log n) sort to explain: split in half, sort each half, merge.</p>
+<pre><code>def merge_sort(items):
+    if len(items) &lt;= 1:
+        return items
+    mid = len(items) // 2
+    left, right = merge_sort(items[:mid]), merge_sort(items[mid:])
+    merged, i, j = [], 0, 0
+    while i &lt; len(left) and j &lt; len(right):
+        if left[i] &lt;= right[j]:
+            merged.append(left[i]); i += 1
+        else:
+            merged.append(right[j]); j += 1
+    return merged + left[i:] + right[j:]
+
+print(merge_sort([5, 2, 9, 1, 5, 6]))           # [1, 2, 5, 5, 6, 9]</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Recursion</h2>
+      <p>A recursive function calls itself on a smaller problem. It needs a <strong>base case</strong> that stops it. Each call uses stack memory, so recursion depth counts as space.</p>
+<pre><code>def factorial(n):
+    if n &lt;= 1:          # base case
+        return 1
+    return n * factorial(n - 1)
+
+print(factorial(5))     # 120
+
+from functools import cache
+
+@cache                  # remembers answers: O(2ⁿ) becomes O(n)
+def fib(n):
+    return n if n &lt; 2 else fib(n - 1) + fib(n - 2)
+
+print(fib(50))          # 12586269025</code></pre>
+      <p class="small">CPython's default recursion limit is usually 1,000 (<code>sys.getrecursionlimit()</code>). For very deep data, rewrite the recursion as a loop with your own stack.</p>
+    </section>
+
+    <section class="card">
+      <h2>Pattern cheat sheet</h2>
+      <table>
+        <tr><th>If the question says...</th><th>Try</th><th>Typical cost</th></tr>
+        <tr><td>Sorted array, find an item</td><td>Binary search</td><td>O(log n)</td></tr>
+        <tr><td>Sorted array, find a pair</td><td>Two pointers</td><td>O(n)</td></tr>
+        <tr><td>Best consecutive run / substring</td><td>Sliding window</td><td>O(n)</td></tr>
+        <tr><td>Duplicates, counts, "seen before"</td><td>Hash set / dict</td><td>O(n)</td></tr>
+        <tr><td>Fewest steps, levels</td><td>BFS</td><td>O(V + E)</td></tr>
+        <tr><td>All paths, connected parts</td><td>DFS</td><td>O(V + E)</td></tr>
+        <tr><td>Top k / smallest k</td><td>Heap</td><td>O(n log k)</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Real tasks in a junior role</h2>
+      <h3>"The monthly report times out for big customers"</h3>
+      <p><strong>Cause:</strong> for each order the code loops through every customer to find its owner: O(orders × customers). <strong>Fix:</strong> build a dict <code>{customer_id: customer}</code> once, then look up each order in O(1). Total cost drops to O(orders + customers).</p>
+      <h3>"The dependency checker script never finishes"</h3>
+      <p><strong>Cause:</strong> it walks the service dependency graph with DFS but doesn't track visited nodes, and two services depend on each other, so it loops for ever. <strong>Fix:</strong> keep a <code>visited</code> set and skip nodes already seen.</p>
+      <h3>"RecursionError when importing a deeply nested JSON file"</h3>
+      <p><strong>Cause:</strong> a recursive function goes deeper than Python's recursion limit. <strong>Fix:</strong> rewrite it as a loop with an explicit stack (a list you <code>append</code>/<code>pop</code>), rather than just raising the limit.</p>
+      <h3>"Finding a timestamp in a huge sorted log is slow"</h3>
+      <p><strong>Cause:</strong> the code scans every line from the top: O(n). <strong>Fix:</strong> since the timestamps are sorted, use binary search (<code>bisect</code>) to jump to the right place in O(log n).</p>
+    </section>
+
+    <section class="card mistakes">
+      <h2>Common mistakes</h2>
+      <ul>
+        <li>Jumping straight into code without clarifying the input or saying the brute-force idea.</li>
+        <li>Forgetting hidden O(n) operations inside loops (<code>in list</code>, <code>list.index</code>, slicing, string concatenation in a loop).</li>
+        <li>Using binary search on data that isn't sorted.</li>
+        <li>Recursion without a base case, or BFS/DFS without a visited set.</li>
+        <li>Giving the time complexity but forgetting the space complexity.</li>
+        <li>Off-by-one errors: <code>&lt;</code> vs <code>&lt;=</code> in loops and window edges. Test with one and two items.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Big-O</dt><dd>An upper bound on how work grows with input size n, ignoring constants.</dd>
+        <dt>Time complexity</dt><dd>How the number of steps grows with n.</dd>
+        <dt>Space complexity</dt><dd>How much extra memory the algorithm needs as n grows.</dd>
+        <dt>Stable sort</dt><dd>A sort that keeps equal items in their original order.</dd>
+        <dt>Base case</dt><dd>The condition that stops a recursive function calling itself.</dd>
+        <dt>Memoisation</dt><dd>Caching the results of function calls so the same input isn't computed twice.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"I start by clarifying the input and saying the brute-force idea with its Big-O, then look for a better pattern: a hash set for 'have I seen this', two pointers or binary search on sorted data, and BFS when I need the fewest steps. I always finish by testing an edge case and stating the time and space cost. I've been practising these patterns in Python, the language I used for my MSc dissertation."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <dl class="iq">
+        <dt>What's the Big-O of looking up a key in a dictionary?</dt>
+        <dd>O(1) on average, because the key is hashed straight to its slot. The worst case is O(n) if many keys collide, but that's rare with a good hash function.</dd>
+        <dt>Find two numbers in an array that add up to a target.</dt>
+        <dd>Loop once, storing each number's index in a dict. For each number, check if <code>target - number</code> is already in the dict. O(n) time, O(n) space, versus O(n²) for nested loops.</dd>
+        <dt>When would you use BFS instead of DFS?</dt>
+        <dd>When I need the shortest path in an unweighted graph, because BFS explores level by level, so the first time it reaches the goal is with the fewest steps.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. What is the time complexity of binary search?</p>
+        <button class="opt">O(n)</button><button class="opt">O(1)</button><button class="opt" data-right>O(log n)</button>
+        <div class="why">Each step halves the remaining data.</div>
+      </div>
+      <div class="q">
+        <p>2. Two nested loops over the same list of n items. Complexity?</p>
+        <button class="opt" data-right>O(n²)</button><button class="opt">O(2n)</button><button class="opt">O(n log n)</button>
+        <div class="why">n iterations, each doing up to n more: n × n.</div>
+      </div>
+      <div class="q">
+        <p>3. You need the fewest hops between two nodes in an unweighted graph. Which algorithm?</p>
+        <button class="opt">DFS</button><button class="opt" data-right>BFS</button><button class="opt">Merge sort</button>
+        <div class="why">BFS visits nodes in order of distance from the start.</div>
+      </div>
+      <div class="q">
+        <p>4. Which Python line hides an O(n) cost inside a loop?</p>
+        <button class="opt" data-right>if item in my_list:</button><button class="opt">if key in my_dict:</button><button class="opt">x = my_list[5]</button>
+        <div class="why">Membership in a list scans it. Dict membership and indexing are O(1).</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (45 min)</h2>
+      <ol class="steps">
+        <li>In VS Code, create <code>algos.py</code> and type (don't paste) <code>binary_search</code>, <code>two_sum</code>, <code>max_sum_window</code> and <code>bfs_shortest</code> from this page.</li>
+        <li>Under each, add <code>assert</code> lines for normal and edge cases: empty list, one item, target missing, ties. Run <code>python algos.py</code>; no output means all passed.</li>
+        <li>Write a comment above each function stating its time and space complexity.</li>
+        <li>Time <code>has_duplicates_slow</code> against <code>has_duplicates</code> with <code>timeit</code> on 5,000 items and see O(n²) vs O(n) for real.</li>
+        <li>Explain one solution out loud in two minutes, as you would in an interview. Record yourself if that helps. Push the file to GitHub.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://docs.python.org/3/builtins/time-complexity.html">Python docs – Time complexity of operations on built-in types</a></li>
+        <li><a href="https://docs.python.org/3/library/bisect.html">Python docs – bisect</a></li>
+        <li><a href="https://docs.python.org/3/howto/sorting.html">Python docs – Sorting techniques</a></li>
+        <li><a href="https://docs.python.org/3/library/functools.html">Python docs – functools (cache)</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.list-1.sort?view=net-9.0">Microsoft Learn – List&lt;T&gt;.Sort</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-04-data-structures.html">← Day 4: Data structures you actually use</a>
+      <a href="day-06-oop-csharp-python.html">Day 6: Object-oriented programming in C# and Python →</a>
+    </nav>
+  </main>
+  <footer>Software Engineering Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
