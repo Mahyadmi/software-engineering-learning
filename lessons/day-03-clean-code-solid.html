@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 3: Clean code and SOLID · Software Engineering Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-03-clean-code-solid">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Software Engineering <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 1 · Day 3</p>
+      <h1>Clean code and SOLID</h1>
+      <div class="meta"><span class="badge">20 min read</span><span class="badge">Design</span><span class="badge">Python</span><span class="badge">C#</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>Code is read far more often than it is written. <strong>Clean code</strong> means clear names, small functions that do one thing, no copy-pasted logic, and comments that explain <em>why</em>, not <em>what</em>.</p>
+      <p><strong>SOLID</strong> is five design principles for classes: Single responsibility, Open/closed, Liskov substitution, Interface segregation and Dependency inversion. Together they keep code easy to test and safe to change. Interviewers love asking you to explain one with an example.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: cleaning up a messy function</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="Steps for turning messy code into clean code">
+<defs><marker id="s3" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="43" r="15" fill="#0f7b6c"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Add tests first</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">Pin down today's behaviour so</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">you notice if you break it.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#s3)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="143" r="15" fill="#0f7b6c"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Rename things</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">calc(l) becomes</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">invoice_total(lines).</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#s3)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="243" r="15" fill="#0f7b6c"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Extract small functions</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">One job each, with a name</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">that says what it does.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#s3)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="343" r="15" fill="#0f7b6c"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Remove duplication</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">One rule lives in one place</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">(DRY), kept simple (KISS).</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#s3)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="443" r="15" fill="#0f7b6c"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Apply SOLID to classes</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">One responsibility per class;</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">depend on interfaces.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#s3)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Tests still pass</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Same behaviour, but the code is</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">now easy to read and change.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Naming</h2>
+      <p>A good name removes the need for a comment. Name variables after what they hold, functions after what they do, and booleans as a yes/no question.</p>
+      <table>
+        <tr><th>Unclear</th><th>Clear</th><th>Why</th></tr>
+        <tr><td><code>d</code></td><td><code>days_overdue</code></td><td>Says what and the unit</td></tr>
+        <tr><td><code>data2</code></td><td><code>active_customers</code></td><td>Says which data</td></tr>
+        <tr><td><code>flag</code></td><td><code>is_paid</code></td><td>Reads as a question</td></tr>
+        <tr><td><code>process()</code></td><td><code>send_invoice_email()</code></td><td>Verb + object</td></tr>
+        <tr><td><code>0.2</code></td><td><code>VAT_RATE = 0.20</code></td><td>No "magic numbers"</td></tr>
+      </table>
+      <h3>Follow each language's conventions</h3>
+      <table>
+        <tr><th>Thing</th><th>Python (PEP 8)</th><th>C# (.NET)</th></tr>
+        <tr><td>Variable, parameter</td><td><code>order_total</code></td><td><code>orderTotal</code></td></tr>
+        <tr><td>Function / method</td><td><code>get_order()</code></td><td><code>GetOrder()</code></td></tr>
+        <tr><td>Class</td><td><code>OrderService</code></td><td><code>OrderService</code></td></tr>
+        <tr><td>Interface</td><td>(Protocol / ABC) <code>Repository</code></td><td><code>IRepository</code></td></tr>
+        <tr><td>Constant</td><td><code>MAX_RETRIES</code></td><td><code>MaxRetries</code></td></tr>
+        <tr><td>Private field</td><td><code>_balance</code></td><td><code>_balance</code></td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Small functions that do one thing</h2>
+      <p>If you need the word "and" to describe a function, it probably does too much. Small functions are easier to name, test and reuse. Here is a real-looking "before":</p>
+<pre><code>def calc(l):
+    t = 0
+    for i in l:
+        t = t + i[0] * i[1]
+    t = t * 1.2
+    return t</code></pre>
+      <p>And "after": same result, but each step has a name and the magic number is gone.</p>
+<pre><code>from dataclasses import dataclass
+
+VAT_RATE = 0.20
+
+@dataclass
+class Line:
+    price: float
+    qty: int
+
+def subtotal(lines: list[Line]) -> float:
+    return sum(line.price * line.qty for line in lines)
+
+def add_vat(amount: float) -> float:
+    return round(amount * (1 + VAT_RATE), 2)
+
+def invoice_total(lines: list[Line]) -> float:
+    return add_vat(subtotal(lines))
+
+print(invoice_total([Line(10.0, 2), Line(5.0, 1)]))  # 30.0</code></pre>
+      <ul>
+        <li>Keep one level of abstraction per function: <code>invoice_total</code> reads like a sentence.</li>
+        <li>Prefer few parameters. Four or more is a hint to group them into an object.</li>
+        <li>Return early for error cases instead of deep <code>if</code> nesting (guard clauses).</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>DRY, KISS and YAGNI</h2>
+      <table>
+        <tr><th>Principle</th><th>Meaning</th><th>Watch out for</th></tr>
+        <tr><td><strong>DRY</strong> – Don't Repeat Yourself</td><td>Each rule (VAT, password policy) lives in one place.</td><td>Merging code that only <em>looks</em> similar but changes for different reasons.</td></tr>
+        <tr><td><strong>KISS</strong> – Keep It Simple</td><td>Choose the plainest solution that works.</td><td>Clever one-liners nobody else can read.</td></tr>
+        <tr><td><strong>YAGNI</strong> – You Aren't Gonna Need It</td><td>Don't build features or "flexibility" for imagined future needs.</td><td>Plugin systems and config options nobody asked for.</td></tr>
+      </table>
+      <p class="small">A useful rule of thumb: the first time, write it; the second time, notice the copy; the third time, extract it.</p>
+    </section>
+
+    <section class="card">
+      <h2>Comments: explain why, not what</h2>
+<pre><code># Bad: repeats the code
+i += 1  # add one to i
+
+# Good: explains a decision the code can't show
+# The bank API rejects amounts with more than 2 decimals,
+# so round before sending.
+amount = round(amount, 2)</code></pre>
+      <ul>
+        <li>Use <strong>docstrings</strong> in Python and <strong>XML doc comments</strong> (<code>/// &lt;summary&gt;</code>) in C# for public functions and classes. Tools show them in the editor.</li>
+        <li>Delete commented-out code. Git already remembers it.</li>
+        <li>A <code>TODO</code> should say who or which ticket, or it will live for ever.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Refactoring safely</h2>
+      <p><strong>Refactoring</strong> means changing the structure of code without changing what it does. Do it in small steps and run the tests after each one.</p>
+      <table>
+        <tr><th>Code smell</th><th>Typical refactoring</th></tr>
+        <tr><td>Long function</td><td>Extract function / method</td></tr>
+        <tr><td>Duplicated code</td><td>Extract a shared function or class</td></tr>
+        <tr><td>Long <code>if</code>/<code>elif</code> or <code>switch</code> on a type</td><td>Replace with polymorphism (one class per case)</td></tr>
+        <tr><td>Many parameters</td><td>Introduce a parameter object (dataclass / record)</td></tr>
+        <tr><td>Unclear name</td><td>Rename (use the IDE's rename, not find-and-replace)</td></tr>
+        <tr><td>Magic number</td><td>Replace with a named constant</td></tr>
+      </table>
+      <p class="small">Keep refactoring and behaviour changes in separate commits. Reviewers can then check "nothing changed" quickly and focus on the real change.</p>
+    </section>
+
+    <section class="card">
+      <h2>SOLID at a glance</h2>
+      <table>
+        <tr><th>Letter</th><th>Principle</th><th>In plain words</th></tr>
+        <tr><td>S</td><td>Single responsibility</td><td>A class has one reason to change.</td></tr>
+        <tr><td>O</td><td>Open/closed</td><td>Add behaviour by adding code, not editing working code.</td></tr>
+        <tr><td>L</td><td>Liskov substitution</td><td>A subclass must work anywhere its parent is expected.</td></tr>
+        <tr><td>I</td><td>Interface segregation</td><td>Many small interfaces beat one huge one.</td></tr>
+        <tr><td>D</td><td>Dependency inversion</td><td>Depend on abstractions (interfaces), not concrete classes.</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>S – Single responsibility</h2>
+      <p>A <code>ReportService</code> that queries the database, builds a PDF <em>and</em> emails it has three reasons to change. Split it so each class owns one job.</p>
+<pre><code>class ReportRepository:      # knows SQL
+    def monthly_sales(self, month: str) -> list[dict]: ...
+
+class PdfReportBuilder:      # knows layout
+    def build(self, rows: list[dict]) -> bytes: ...
+
+class ReportMailer:          # knows email
+    def send(self, pdf: bytes, to: str) -> None: ...</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>O – Open/closed</h2>
+      <p>Instead of a growing <code>if discount_type == ...</code> chain, give each discount its own class. A new discount is a new class; <code>checkout</code> never changes.</p>
+<pre><code>from typing import Protocol
+
+class Discount(Protocol):
+    def apply(self, amount: float) -> float: ...
+
+class NoDiscount:
+    def apply(self, amount: float) -> float:
+        return amount
+
+class StudentDiscount:
+    def apply(self, amount: float) -> float:
+        return amount * 0.9
+
+def checkout(amount: float, discount: Discount) -> float:
+    return round(discount.apply(amount), 2)
+
+print(checkout(100, StudentDiscount()))  # 90.0</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>L – Liskov substitution</h2>
+      <p>If code works with a <code>Bird</code>, it must work with every subclass. A <code>Penguin</code> that throws on <code>fly()</code> breaks that promise.</p>
+<pre><code># Breaks LSP: callers of Bird.fly() now crash
+class Bird:
+    def fly(self) -> str: return "flying"
+
+class Penguin(Bird):
+    def fly(self) -> str:
+        raise NotImplementedError("Penguins can't fly")
+
+# Fix: only promise what every subclass can do
+class Bird:
+    def move(self) -> str: return "moves"
+
+class Sparrow(Bird):
+    def move(self) -> str: return "flies"
+
+class Penguin(Bird):
+    def move(self) -> str: return "swims"</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>I – Interface segregation</h2>
+      <p>Don't force a class to implement methods it can't support. Split fat interfaces into focused ones.</p>
+<pre><code>public interface IPrinter { void Print(string document); }
+public interface IScanner { void Scan(string document); }
+
+public class BasicPrinter : IPrinter
+{
+    public void Print(string document) { /* ... */ }
+}
+
+public class OfficeMachine : IPrinter, IScanner
+{
+    public void Print(string document) { /* ... */ }
+    public void Scan(string document) { /* ... */ }
+}</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>D – Dependency inversion</h2>
+      <p>High-level business logic should not create its own database or email objects. It asks for an <strong>interface</strong> in its constructor, and something else (a DI container, or your test) passes the real or fake version in.</p>
+<pre><code>public interface IOrderRepository
+{
+    void Save(Order order);
+}
+
+public class OrderService
+{
+    private readonly IOrderRepository _repo;
+
+    public OrderService(IOrderRepository repo) => _repo = repo;
+
+    public void Place(Order order)
+    {
+        if (order.Total &lt;= 0)
+            throw new ArgumentException("Total must be positive");
+        _repo.Save(order);
+    }
+}
+
+// Program.cs in ASP.NET Core: wire the real implementation once
+builder.Services.AddScoped&lt;IOrderRepository, SqlOrderRepository&gt;();</code></pre>
+      <p>The same idea in Python, with an in-memory fake that a unit test can use:</p>
+<pre><code>from typing import Protocol
+
+class OrderRepository(Protocol):
+    def save(self, order_id: int, total: float) -> None: ...
+
+class InMemoryOrderRepository:
+    def __init__(self) -> None:
+        self.rows: dict[int, float] = {}
+    def save(self, order_id: int, total: float) -> None:
+        self.rows[order_id] = total
+
+class OrderService:
+    def __init__(self, repo: OrderRepository) -> None:
+        self.repo = repo          # injected, not created here
+    def place(self, order_id: int, total: float) -> None:
+        if total &lt;= 0:
+            raise ValueError("total must be positive")
+        self.repo.save(order_id, total)
+
+repo = InMemoryOrderRepository()
+OrderService(repo).place(1, 25.0)
+print(repo.rows)   # {1: 25.0}</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Real tasks in a junior role</h2>
+      <h3>"Add Apple Pay without breaking card and PayPal payments"</h3>
+      <p><strong>Cause:</strong> all payment types live in one long <code>if</code>/<code>elif</code> function, so every change risks the others. <strong>Fix:</strong> create a <code>PaymentMethod</code> interface with one class per method (open/closed), add <code>ApplePayPayment</code> as a new class, and test it on its own.</p>
+      <h3>"We fixed the VAT bug, but some invoices are still wrong"</h3>
+      <p><strong>Cause:</strong> the VAT calculation was copy-pasted into three places and only one was fixed. <strong>Fix:</strong> extract one <code>add_vat()</code> function, cover it with tests, and replace every copy with a call to it (DRY).</p>
+      <h3>"The reviewer says this PR is hard to follow"</h3>
+      <p><strong>Cause:</strong> a 150-line function with names like <code>tmp</code> and <code>data2</code>, mixed with a behaviour change. <strong>Fix:</strong> split it into named functions, rename variables, and put the pure refactoring in its own commit before the real change.</p>
+      <h3>"We can't unit test OrderService without a real database"</h3>
+      <p><strong>Cause:</strong> the service creates its own SQL connection inside the method. <strong>Fix:</strong> depend on an <code>IOrderRepository</code> passed into the constructor (dependency inversion) and use a fake repository in tests.</p>
+    </section>
+
+    <section class="card mistakes">
+      <h2>Common mistakes</h2>
+      <ul>
+        <li>Over-engineering: interfaces and factories for code that has one implementation and no tests (YAGNI).</li>
+        <li>DRY taken too far: merging two functions that look alike but belong to different business rules.</li>
+        <li>Comments that describe the code line by line, and then go out of date.</li>
+        <li>Refactoring without tests, or mixing a refactor with a new feature in one commit.</li>
+        <li>Reciting what SOLID stands for in an interview without a concrete example.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Refactoring</dt><dd>Changing code structure without changing its behaviour.</dd>
+        <dt>Code smell</dt><dd>A surface sign of a deeper design problem, such as a very long method or duplicated code.</dd>
+        <dt>Magic number</dt><dd>An unexplained literal value in code. Replace it with a named constant.</dd>
+        <dt>Coupling</dt><dd>How much one part of the code depends on another. Lower is better.</dd>
+        <dt>Cohesion</dt><dd>How closely the parts of a class or module belong together. Higher is better.</dd>
+        <dt>Dependency injection</dt><dd>Passing an object's dependencies in (usually through the constructor) instead of creating them inside.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"I try to write code the next person can read: clear names, small functions, and one responsibility per class. My MSc dissertation was a tool that detects anti-patterns in microservice systems, so I spent a lot of time thinking about coupling and responsibilities, and I used SonarQube in that project, which flags code smells and duplication. When I refactor, I work in small steps with tests running and keep refactoring separate from behaviour changes."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <dl class="iq">
+        <dt>Explain one SOLID principle with an example.</dt>
+        <dd>Dependency inversion: an <code>OrderService</code> depends on an <code>IOrderRepository</code> interface, not a SQL class. In production the DI container injects the SQL version; in tests I pass a fake. The service is easy to test and the database can change.</dd>
+        <dt>What makes code "clean" to you?</dt>
+        <dd>It is easy to read and change: meaningful names, small focused functions, no duplicated rules, tests, and comments only where the "why" isn't obvious.</dd>
+        <dt>When would you not apply DRY?</dt>
+        <dd>When two pieces of code look the same by coincidence but belong to different rules that will change separately. Merging them couples things that should stay independent.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. Which principle says a class should have only one reason to change?</p>
+        <button class="opt" data-right>Single responsibility</button><button class="opt">Open/closed</button><button class="opt">Interface segregation</button>
+        <div class="why">S in SOLID: one responsibility, so one reason to change.</div>
+      </div>
+      <div class="q">
+        <p>2. A subclass overrides a method and throws "not supported". Which principle does it break?</p>
+        <button class="opt">DRY</button><button class="opt">Dependency inversion</button><button class="opt" data-right>Liskov substitution</button>
+        <div class="why">Code that works with the parent type now fails with the subclass, so it can't be substituted.</div>
+      </div>
+      <div class="q">
+        <p>3. Which comment is most useful?</p>
+        <button class="opt"># loop through the orders</button><button class="opt" data-right># Bank API rejects more than 2 decimals</button><button class="opt"># set x to 5</button>
+        <div class="why">Good comments explain a reason or constraint the code can't show by itself.</div>
+      </div>
+      <div class="q">
+        <p>4. What is refactoring?</p>
+        <button class="opt">Adding a new feature</button><button class="opt">Rewriting from scratch</button><button class="opt" data-right>Improving structure without changing behaviour</button>
+        <div class="why">Refactoring keeps behaviour the same. Tests prove it.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (30 min)</h2>
+      <ol class="steps">
+        <li>In VS Code, create <code>shop.py</code> with the <code>calc(l)</code> function above plus a second copy of the VAT maths in another function.</li>
+        <li>Install pytest (<code>pip install pytest</code>) and write two tests in <code>test_shop.py</code> that pin today's results. Run <code>pytest</code>: green.</li>
+        <li>Refactor in small steps: rename (F2 in VS Code), extract <code>subtotal</code> and <code>add_vat</code>, add a <code>VAT_RATE</code> constant, remove the duplicate. Run <code>pytest</code> after each step.</li>
+        <li>Add a <code>Discount</code> Protocol with two classes, and a test for each (open/closed).</li>
+        <li>Commit the refactor and the new feature as two separate commits and push to GitHub. Compare the two diffs.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://learn.microsoft.com/dotnet/architecture/modern-web-apps-azure/architectural-principles">Microsoft Learn – Architectural principles</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/coding-style/identifier-names">Microsoft Learn – C# identifier naming rules and conventions</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection/usage">Microsoft Learn – Use dependency injection in .NET</a></li>
+        <li><a href="https://peps.python.org/pep-0008/">PEP 8 – Style Guide for Python Code</a></li>
+        <li><a href="https://docs.python.org/3/library/typing.html">Python docs – typing (Protocol)</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-02-http-rest-apis.html">← Day 2: HTTP and REST API design</a>
+      <a href="day-04-data-structures.html">Day 4: Data structures you actually use →</a>
+    </nav>
+  </main>
+  <footer>Software Engineering Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
