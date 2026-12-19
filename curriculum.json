@@ -131,7 +131,7 @@
       "week": 3,
       "slug": "day-15-nosql-redis",
       "title": "NoSQL and caching with Redis",
-      "published": false
+      "published": true
     },
     {
       "day": 16,

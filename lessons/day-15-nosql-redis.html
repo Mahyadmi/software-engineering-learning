@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 15: NoSQL and caching with Redis · Software Engineering Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-15-nosql-redis">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Software Engineering <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 3 · Day 15</p>
+      <h1>NoSQL and caching with Redis</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">Databases</span><span class="badge">Redis</span><span class="badge">Python</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p><strong>NoSQL</strong> databases drop the fixed tables of SQL in exchange for a different shape of data: key-value, document, wide-column or graph. Each one is good at a narrower job, such as huge write volumes or flexible JSON records.</p>
+      <p><strong>Redis</strong> is an in-memory key-value store that is mostly used as a <strong>cache</strong>. With the <strong>cache-aside</strong> pattern, the app checks Redis first, falls back to the database on a miss, and stores the result with a <strong>TTL</strong> so it expires. The hard parts are keeping the cache fresh and surviving a rush of misses.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: one cached read</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="Cache-aside reads with Redis">
+<defs><marker id="s15" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="43" r="15" fill="#0f7b6c"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">A request needs product 42</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">GET /api/products/42</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">Cache key: product:42</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#s15)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="143" r="15" fill="#0f7b6c"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Check Redis first</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">GET product:42</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">Hit? Return it in about 1 ms.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#s15)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="243" r="15" fill="#0f7b6c"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Miss: read the database</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">SELECT ... WHERE id = 42</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">The slower source of truth.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#s15)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="343" r="15" fill="#0f7b6c"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Fill the cache with a TTL</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">SET product:42 {json} EX 300</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">TTL limits how stale it can get.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#s15)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="443" r="15" fill="#0f7b6c"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">On update: write, then DEL</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">UPDATE the row, DEL the key.</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">The next read reloads fresh data.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#s15)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Fast, fresh-enough reads</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Most requests never touch</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">the database at all.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>The four NoSQL families</h2>
+      <p>"NoSQL" just means "not only SQL". There is no single NoSQL database; there are families, each with a different data model.</p>
+      <table>
+        <tr><th>Family</th><th>Data shape</th><th>Examples</th><th>Good for</th></tr>
+        <tr><td>Key-value</td><td>A key points to a value (string, hash, list…)</td><td>Redis, Amazon DynamoDB</td><td>Caches, sessions, counters, rate limits</td></tr>
+        <tr><td>Document</td><td>JSON-like documents, fields can vary</td><td>MongoDB, Amazon DocumentDB</td><td>Product catalogues, user profiles, content</td></tr>
+        <tr><td>Wide-column</td><td>Rows with many columns, grouped by a partition key</td><td>Apache Cassandra, Amazon Keyspaces</td><td>Very high write volumes, time series, IoT data</td></tr>
+        <tr><td>Graph</td><td>Nodes and relationships</td><td>Neo4j, Amazon Neptune</td><td>Social networks, recommendations, fraud links</td></tr>
+      </table>
+      <p class="small">DynamoDB is often described as both key-value and document, because each item is looked up by key but can hold nested attributes.</p>
+      <h3>SQL or NoSQL?</h3>
+      <ul>
+        <li>Choose <strong>SQL</strong> (PostgreSQL, SQL Server) when you need joins, transactions across tables and a fixed schema. This is still the default for most business apps.</li>
+        <li>Choose a <strong>NoSQL</strong> store when you know your access patterns, need to scale writes across many machines, or your data is naturally a document or a graph.</li>
+        <li>Many real systems use both: PostgreSQL as the source of truth and Redis in front of it as a cache.</li>
+      </ul>
+      <h3>CAP in two minutes</h3>
+      <p>The <strong>CAP theorem</strong> says that when a distributed database suffers a <strong>network partition</strong> (nodes can't talk to each other), it must choose between <strong>consistency</strong> (every read sees the latest write, or gets an error) and <strong>availability</strong> (every request gets an answer, maybe a stale one). Partitions happen, so the real choice is C or A while one lasts. Many NoSQL stores lean towards availability and offer <strong>eventual consistency</strong>; DynamoDB, for example, gives eventually consistent reads by default and strongly consistent reads if you ask for them.</p>
+    </section>
+
+    <section class="card">
+      <h2>Redis data types and core commands</h2>
+      <p>Redis keeps data in memory, so reads and writes usually take well under a millisecond. Every key has a type. Commands run one at a time, so a single command like <code>INCR</code> is atomic.</p>
+      <table>
+        <tr><th>Type</th><th>Commands</th><th>Typical use</th></tr>
+        <tr><td>String</td><td><code>SET</code>, <code>GET</code>, <code>INCR</code></td><td>Cached JSON, counters, flags</td></tr>
+        <tr><td>Hash</td><td><code>HSET</code>, <code>HGET</code>, <code>HGETALL</code></td><td>An object with fields (a user, a basket)</td></tr>
+        <tr><td>List</td><td><code>LPUSH</code>, <code>RPUSH</code>, <code>LRANGE</code></td><td>Recent items, simple queues</td></tr>
+        <tr><td>Set</td><td><code>SADD</code>, <code>SISMEMBER</code></td><td>Unique tags, who is online</td></tr>
+        <tr><td>Sorted set</td><td><code>ZADD</code>, <code>ZRANGE</code></td><td>Leaderboards, rankings by score</td></tr>
+      </table>
+<pre><code># redis-cli
+SET session:abc "user:7" EX 1800     # value with a 30-minute expiry
+GET session:abc                      # "user:7"
+TTL session:abc                      # seconds left (-1 = no expiry, -2 = no key)
+SET lock:report worker-1 NX EX 30    # only set if the key does NOT exist
+INCR page:home:views                 # atomic counter: 1, 2, 3...
+EXPIRE page:home:views 86400         # add a TTL to an existing key
+HSET user:7 name Sara plan pro       # hash with two fields
+LPUSH recent:7 order:1 order:2       # push to the head of a list
+ZADD leaderboard 120 amy 95 ben      # sorted set: score then member</code></pre>
+      <p><code>SET ... NX</code> returns <code>OK</code> if it set the key and nil if the key already existed. That makes it a simple lock: only the first worker wins. Name keys with colons (<code>product:42</code>, <code>user:7:basket</code>) so they are easy to read and scan.</p>
+      <p class="small">Redis can also save to disk (RDB snapshots and an append-only file), but treat a cache as disposable: the app must still work if every key disappears.</p>
+    </section>
+
+    <section class="card">
+      <h2>Cache-aside in Python</h2>
+      <p>Install the client with <code>pip install redis</code>. To practise without a server, <code>pip install fakeredis</code> gives you an in-memory stand-in with the same API.</p>
+<pre><code>import json
+import redis            # or: import fakeredis; r = fakeredis.FakeRedis(decode_responses=True)
+
+r = redis.Redis(host="localhost", port=6379, decode_responses=True)
+
+def get_product(pid: int):
+    key = f"product:{pid}"
+    cached = r.get(key)
+    if cached is not None:
+        return json.loads(cached)              # cache hit
+    product = load_product_from_db(pid)        # cache miss: ask the database
+    if product is not None:
+        r.set(key, json.dumps(product), ex=300)   # keep it for 5 minutes
+    return product
+
+def update_price(pid: int, price: float):
+    save_price_to_db(pid, price)               # 1. write the source of truth
+    r.delete(f"product:{pid}")                 # 2. invalidate the cached copy</code></pre>
+      <p>Calling <code>get_product(42)</code> twice hits the database once. After <code>update_price</code>, the next read misses and reloads the new price. <code>decode_responses=True</code> makes redis-py return <code>str</code> instead of <code>bytes</code>.</p>
+      <h3>The same idea in C#</h3>
+<pre><code>// NuGet: StackExchange.Redis
+using StackExchange.Redis;
+
+var redis = ConnectionMultiplexer.Connect("localhost:6379");   // create once, reuse
+IDatabase db = redis.GetDatabase();
+
+await db.StringSetAsync("product:42", json, TimeSpan.FromMinutes(5));
+string? cached = await db.StringGetAsync("product:42");        // null on a miss</code></pre>
+      <p class="small">In ASP.NET Core you would usually reach for <code>IDistributedCache</code> with the Redis provider, or the newer <code>HybridCache</code>, rather than calling Redis by hand everywhere.</p>
+    </section>
+
+    <section class="card">
+      <h2>TTL, invalidation, stampedes and eviction</h2>
+      <h3>TTL and invalidation</h3>
+      <ul>
+        <li>A <strong>TTL</strong> is your safety net: even if you forget to invalidate, stale data disappears after N seconds. Pick it from the business view: "prices may be 5 minutes old" is a decision, not a guess.</li>
+        <li>On writes, <strong>update the database, then delete the key</strong>. Deleting is safer than writing the new value into the cache, because two concurrent writers can otherwise leave the older value cached.</li>
+        <li>Version keys when the shape changes (<code>product:v2:42</code>) so old code and new code don't read each other's JSON during a deployment.</li>
+      </ul>
+      <h3>Cache stampede</h3>
+      <p>A popular key expires and hundreds of requests miss at the same moment. All of them hit the database together, and it falls over. Fixes:</p>
+      <ul>
+        <li><strong>Single-flight lock</strong>: the first request takes a lock with <code>SET lock:product:42 token NX PX 5000</code> and reloads; the others wait briefly and read the cache again.</li>
+        <li><strong>TTL jitter</strong>: add a few random seconds to each TTL so keys don't all expire together.</li>
+        <li><strong>Refresh early</strong>: rebuild hot keys in the background before they expire.</li>
+      </ul>
+      <h3>Eviction policies</h3>
+      <p>When Redis reaches <code>maxmemory</code>, the <code>maxmemory-policy</code> decides what happens.</p>
+      <table>
+        <tr><th>Policy</th><th>What it does</th></tr>
+        <tr><td><code>noeviction</code></td><td>Evicts nothing; writes that need memory return an error</td></tr>
+        <tr><td><code>allkeys-lru</code></td><td>Removes the least recently used keys. A common choice for a pure cache</td></tr>
+        <tr><td><code>allkeys-lfu</code></td><td>Removes the least frequently used keys</td></tr>
+        <tr><td><code>volatile-lru</code> / <code>volatile-lfu</code></td><td>Same, but only among keys that have a TTL</td></tr>
+        <tr><td><code>volatile-ttl</code></td><td>Removes keys with the shortest time left to live</td></tr>
+        <tr><td><code>allkeys-random</code> / <code>volatile-random</code></td><td>Removes keys at random</td></tr>
+      </table>
+      <p class="small">The <code>volatile-*</code> policies behave like <code>noeviction</code> if no keys have a TTL.</p>
+      <h3>Licence note</h3>
+      <p>According to redis.io, Redis 7.2 and earlier were BSD-licensed, 7.4 moved to RSALv2 or SSPLv1, and from Redis 8 you can choose AGPLv3, RSALv2 or SSPLv1. Valkey is a community fork of the older BSD code. For learning and most app use this makes no difference, but legal teams may ask.</p>
+    </section>
+
+    <section class="card">
+      <h2>Real tasks in a junior role</h2>
+      <h3>"Customers still see the old price after we changed it"</h3>
+      <p><strong>Cause:</strong> the product page is cached in Redis with a long TTL and nothing removes the key when the price is saved. <strong>Fix:</strong> delete <code>product:{id}</code> right after the database update, and shorten the TTL as a safety net.</p>
+      <h3>"The database spikes to 100% CPU every hour on the hour"</h3>
+      <p><strong>Cause:</strong> a big batch of hot keys was cached at the same time with the same one-hour TTL, so they all expire together (a stampede). <strong>Fix:</strong> add random jitter to the TTL and use a <code>SET NX</code> lock so only one request rebuilds each key.</p>
+      <h3>"Redis returns OOM errors and writes fail"</h3>
+      <p><strong>Cause:</strong> <code>maxmemory</code> was reached with the <code>noeviction</code> policy, often because keys were written without a TTL. <strong>Fix:</strong> give cache keys a TTL and set <code>maxmemory-policy allkeys-lru</code> for a cache-only instance.</p>
+      <h3>"Our page-view counter is lower than the real number"</h3>
+      <p><strong>Cause:</strong> the code does <code>GET</code>, adds one in Python, then <code>SET</code>, so two requests overwrite each other. <strong>Fix:</strong> use <code>INCR</code>, which is atomic in Redis.</p>
+    </section>
+
+    <section class="card mistakes">
+      <h2>Common mistakes</h2>
+      <ul>
+        <li>Caching without a TTL, so stale data and memory use grow for ever.</li>
+        <li>Treating Redis as the only copy of important data. A cache can be emptied at any time.</li>
+        <li>Updating the cache before the database write succeeds, or forgetting to invalidate at all.</li>
+        <li>Read-modify-write in application code instead of atomic commands like <code>INCR</code> or <code>SET NX</code>.</li>
+        <li>Picking NoSQL "because it scales" when the data is relational and needs joins and transactions.</li>
+        <li>Running <code>KEYS *</code> on a production server; it blocks Redis while it scans. Use <code>SCAN</code>.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Key-value store</dt><dd>A database where each value is fetched by a unique key.</dd>
+        <dt>Cache hit / miss</dt><dd>The data was / was not already in the cache.</dd>
+        <dt>Cache-aside</dt><dd>The app reads the cache first and loads from the database on a miss, then fills the cache.</dd>
+        <dt>TTL</dt><dd>Time to live: seconds until Redis deletes the key automatically.</dd>
+        <dt>Invalidation</dt><dd>Removing or replacing cached data when the source changes.</dd>
+        <dt>Cache stampede</dt><dd>Many requests miss the same key at once and overload the database.</dd>
+        <dt>Eviction</dt><dd>Redis removing keys to free memory, following <code>maxmemory-policy</code>.</dd>
+        <dt>Eventual consistency</dt><dd>Replicas may disagree for a short time but converge on the same value.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"I keep PostgreSQL as the source of truth and use Redis as a cache in front of it with the cache-aside pattern: read Redis, fall back to the database on a miss, store the result with a TTL, and delete the key whenever the data is updated. Redis ran alongside PostgreSQL in the Docker Compose stack for my MSc dissertation, so I'm comfortable running it locally and working with it from Python. I'd also think about stampedes and the eviction policy before going live."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <dl class="iq">
+        <dt>When would you choose a NoSQL database over SQL?</dt>
+        <dd>When the access patterns are simple and known (lookups by key), the data is naturally a document or graph, or writes must scale across many nodes. For relational data with joins and transactions, I'd stay with SQL.</dd>
+        <dt>How do you keep a cache consistent with the database?</dt>
+        <dd>Write to the database first, then delete the cache key so the next read reloads it. Use a TTL as a safety net, and accept that a cache is "fresh enough", not perfectly consistent.</dd>
+        <dt>What is a cache stampede and how do you prevent it?</dt>
+        <dd>Lots of requests miss a hot key at the same moment and all hit the database. Prevent it with a lock (<code>SET NX</code>) so one request rebuilds, random TTL jitter, or refreshing hot keys early.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. You need a leaderboard ordered by score. Which Redis type fits best?</p>
+        <button class="opt">List</button><button class="opt">Hash</button><button class="opt" data-right>Sorted set</button>
+        <div class="why">A sorted set keeps members ordered by score; <code>ZADD</code> adds and <code>ZRANGE</code> reads the ranking.</div>
+      </div>
+      <div class="q">
+        <p>2. What does <code>TTL mykey</code> return if the key exists but has no expiry?</p>
+        <button class="opt" data-right>-1</button><button class="opt">-2</button><button class="opt">0</button>
+        <div class="why">-1 means the key exists with no expiry; -2 means the key does not exist.</div>
+      </div>
+      <div class="q">
+        <p>3. A product is updated. What should cache-aside code do?</p>
+        <button class="opt">Delete the key, then update the database</button><button class="opt" data-right>Update the database, then delete the key</button><button class="opt">Nothing; the TTL will handle it</button>
+        <div class="why">Deleting after the write means the next read loads the new value. Deleting first lets a read re-cache the old value before the write lands.</div>
+      </div>
+      <div class="q">
+        <p>4. Which store is a graph database?</p>
+        <button class="opt">Cassandra</button><button class="opt" data-right>Neo4j</button><button class="opt">MongoDB</button>
+        <div class="why">Neo4j stores nodes and relationships. Cassandra is wide-column and MongoDB is a document database.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (35 min)</h2>
+      <ol class="steps">
+        <li>Start Redis in Docker Desktop: <code>docker run -d --name redis -p 6379:6379 redis:8</code>, then open the CLI with <code>docker exec -it redis redis-cli</code>.</li>
+        <li>Try each command from this lesson: <code>SET</code> with <code>EX</code> and <code>NX</code>, <code>TTL</code>, <code>INCR</code>, <code>HSET</code>, <code>LPUSH</code>, <code>ZADD</code>. Watch a key vanish when its TTL reaches zero.</li>
+        <li>In a Python virtual environment run <code>pip install redis</code> and write the <code>get_product</code> cache-aside function with a fake "database" dictionary and a <code>time.sleep(1)</code> to make misses slow.</li>
+        <li>Time the first and second calls. Then update the price, delete the key and check the new price appears.</li>
+        <li>No Docker? Use <code>pip install fakeredis</code> and <code>fakeredis.FakeRedis(decode_responses=True)</code> instead; the code is the same.</li>
+        <li>Clean up with <code>docker rm -f redis</code>.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://redis.io/docs/latest/develop/data-types/">Redis – Data types</a></li>
+        <li><a href="https://redis.io/docs/latest/commands/set/">Redis – SET command</a></li>
+        <li><a href="https://redis.io/docs/latest/develop/reference/eviction/">Redis – Key eviction</a></li>
+        <li><a href="https://redis.io/docs/latest/develop/use-cases/cache-aside/redis-py/">Redis – Cache-aside with redis-py</a></li>
+        <li><a href="https://redis.io/legal/licenses/">Redis – Licenses</a></li>
+        <li><a href="https://docs.aws.amazon.com/whitepapers/latest/choosing-an-aws-nosql-database/types-of-nosql-databases.html">AWS – Types of NoSQL databases</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-14-orms.html">← Day 14: ORMs: Entity Framework Core and SQLAlchemy</a>
+      <a href="day-16-unit-testing.html">Day 16: Unit testing with pytest and xUnit →</a>
+    </nav>
+  </main>
+  <footer>Software Engineering Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
