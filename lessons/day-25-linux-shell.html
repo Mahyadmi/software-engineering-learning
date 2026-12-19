@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 25: Linux and the shell for developers · Software Engineering Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-25-linux-shell">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Software Engineering <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 5 · Day 25</p>
+      <h1>Linux and the shell for developers</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">Linux</span><span class="badge">Bash</span><span class="badge">DevOps</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>Almost every server, container and CI runner you deploy to runs <strong>Linux</strong>, and you drive it through a <strong>shell</strong> such as Bash. The core skills are: moving around the filesystem, reading and searching files, understanding <strong>permissions</strong>, joining small tools with <strong>pipes</strong>, managing <strong>processes</strong> and <strong>services</strong>, and connecting with <strong>SSH</strong>.</p>
+      <p>You don't need to memorise every flag. You need to know which tool fits the job, and how to read <code>man</code> pages and error messages.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: what happens when you press Enter</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="What the shell does when you run a command">
+<defs><marker id="s25" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="43" r="15" fill="#0f7b6c"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">You type a command</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">grep -c ERROR *.log | sort</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">and press Enter in Bash.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#s25)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="143" r="15" fill="#0f7b6c"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">The shell expands it</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">$VARIABLES and *.log globs are</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">replaced before anything runs.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#s25)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="243" r="15" fill="#0f7b6c"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">PATH finds the program</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Searches each folder in $PATH:</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">grep is found in /usr/bin.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#s25)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="343" r="15" fill="#0f7b6c"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">A process starts</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">It gets a PID, your permissions,</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">and stdin, stdout and stderr.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#s25)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="443" r="15" fill="#0f7b6c"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Pipes join the steps</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">grep's stdout becomes the input</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">of sort; errors go to stderr.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#s25)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">An exit code comes back</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">0 means success; any other value</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">is a failure. Check with $?</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>The filesystem layout</h2>
+      <p>Linux has one tree starting at <code>/</code> (root). There are no drive letters; disks are <em>mounted</em> into the tree.</p>
+      <table>
+        <tr><th>Path</th><th>What lives there</th></tr>
+        <tr><td><code>/home/&lt;user&gt;</code> (<code>~</code>)</td><td>Your files and dotfiles such as <code>.bashrc</code> and <code>.ssh/</code></td></tr>
+        <tr><td><code>/etc</code></td><td>System-wide configuration (nginx, SSH, systemd units)</td></tr>
+        <tr><td><code>/var/log</code></td><td>Log files</td></tr>
+        <tr><td><code>/usr/bin</code>, <code>/usr/local/bin</code></td><td>Installed programs</td></tr>
+        <tr><td><code>/opt</code>, <code>/srv</code></td><td>Optional software; data served by this machine</td></tr>
+        <tr><td><code>/tmp</code></td><td>Temporary files, often cleared on reboot</td></tr>
+        <tr><td><code>/proc</code>, <code>/dev</code></td><td>Virtual files for processes and devices</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Navigation and file commands</h2>
+<pre><code>pwd                      # where am I?
+ls -la                   # list all files, long format, including hidden
+cd /var/log              # absolute path
+cd ..                    # up one level;  cd ~  home;  cd -  previous dir
+mkdir -p app/src/utils   # create nested folders
+touch notes.txt          # create an empty file (or update its time)
+cp -r app app-backup     # copy a folder recursively
+mv old.txt new.txt       # move or rename
+rm -r app-backup         # delete a folder: there is no recycle bin
+cat app.log              # print a file;  less app.log  to page through it
+ln -s app.log latest.log # symbolic link (a shortcut)
+man grep                 # the manual;  grep --help  for a summary</code></pre>
+      <p class="small">Paths starting with <code>/</code> are absolute; others are relative to the current directory. Press Tab to auto-complete, and the up arrow or Ctrl+R to search history.</p>
+    </section>
+
+    <section class="card">
+      <h2>Permissions: chmod and chown</h2>
+<pre><code>$ ls -l deploy.sh
+-rwxr-x--- 1 mahyad devs 812 Dec 18 09:00 deploy.sh
+
+-     type: - file, d directory, l link
+rwx   owner (mahyad): read, write, execute
+r-x   group (devs): read, execute
+---   others: nothing</code></pre>
+      <table>
+        <tr><th>Letter</th><th>Number</th><th>On a file</th><th>On a directory</th></tr>
+        <tr><td>r</td><td>4</td><td>Read it</td><td>List its contents</td></tr>
+        <tr><td>w</td><td>2</td><td>Change it</td><td>Create or delete files inside</td></tr>
+        <tr><td>x</td><td>1</td><td>Run it</td><td>Enter it (<code>cd</code>)</td></tr>
+      </table>
+<pre><code>chmod 644 index.html      # rw-r--r--  normal file
+chmod 600 ~/.ssh/id_ed25519   # rw-------  private: only you
+chmod 755 deploy.sh       # rwxr-xr-x  script others may run
+chmod u+x deploy.sh       # symbolic: add execute for the owner
+chmod go-w config.yml     # remove write from group and others
+sudo chown -R www-data:www-data /srv/site   # change owner and group</code></pre>
+      <p>Add the numbers per group: 7 = 4+2+1 (rwx), 6 = rw-, 5 = r-x, 4 = r--. <code>sudo</code> runs one command as root. Use it only when you need it, and never <code>chmod 777</code> to "fix" an error.</p>
+    </section>
+
+    <section class="card">
+      <h2>Pipes and redirection</h2>
+      <p>Every process has three streams: <strong>stdin</strong> (0), <strong>stdout</strong> (1) and <strong>stderr</strong> (2). A pipe <code>|</code> sends one command's stdout into the next command's stdin.</p>
+      <table>
+        <tr><th>Syntax</th><th>Meaning</th></tr>
+        <tr><td><code>cmd &gt; out.txt</code></td><td>Write stdout to a file (overwrite)</td></tr>
+        <tr><td><code>cmd &gt;&gt; out.txt</code></td><td>Append stdout</td></tr>
+        <tr><td><code>cmd 2&gt; err.txt</code></td><td>Write errors to a file</td></tr>
+        <tr><td><code>cmd &gt; all.txt 2&gt;&amp;1</code></td><td>Both stdout and stderr to one file</td></tr>
+        <tr><td><code>cmd &lt; in.txt</code></td><td>Read stdin from a file</td></tr>
+        <tr><td><code>cmd1 | cmd2</code></td><td>Pipe output into the next command</td></tr>
+        <tr><td><code>cmd | tee out.txt</code></td><td>Show output and save it</td></tr>
+        <tr><td><code>cmd &gt; /dev/null</code></td><td>Throw output away</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Searching and slicing text</h2>
+      <p>Given an <code>app.log</code> with lines like <code>2026-12-18 09:00:02 ERROR GET /api/orders/42 500 30ms</code>:</p>
+<pre><code>grep ERROR app.log                 # lines containing ERROR
+grep -in "error" app.log           # ignore case, show line numbers
+grep -c ERROR app.log              # count matching lines → 2
+grep -v INFO app.log               # lines NOT matching
+grep -E "WARN|ERROR" app.log       # extended regex
+grep -rn "TODO" --include="*.py" . # search a whole project
+
+find . -name "*.log" -mtime +7     # .log files older than 7 days
+find . -type f -name "*.sh"        # files only, by name
+
+sed 's/WARN/WARNING/' app.log      # replace (prints result)
+sed -i.bak 's/WARN/WARNING/' app.log  # edit in place, keep a .bak
+sed -n '2,3p' app.log              # print lines 2 to 3
+
+awk '{print $6}' app.log           # 6th space-separated field (status)
+awk '{print $6}' app.log | sort | uniq -c | sort -rn   # count by status
+      2 500
+      2 200
+      1 404
+      1 201
+
+wc -l app.log                      # number of lines
+head -n 20 app.log                 # first 20 lines
+tail -n 50 app.log                 # last 50 lines
+tail -f /var/log/nginx/access.log  # follow new lines live (Ctrl+C to stop)</code></pre>
+      <p class="small"><code>uniq</code> only merges <em>adjacent</em> duplicates, which is why you <code>sort</code> first.</p>
+    </section>
+
+    <section class="card">
+      <h2>Processes and signals</h2>
+<pre><code>ps aux | grep python      # every process, filtered
+pgrep -a gunicorn         # PIDs and command lines by name
+top                       # live CPU and memory (q to quit); htop if installed
+sleep 300 &amp;               # run in the background;  jobs, fg, bg
+kill 4321                 # polite stop: SIGTERM (15)
+kill -9 4321              # force stop: SIGKILL, cannot be caught
+pkill -f "http.server"    # kill by matching the command line
+sudo lsof -i :8000        # which process is using port 8000?</code></pre>
+      <table>
+        <tr><th>Signal</th><th>Number</th><th>Sent by</th><th>Can the app clean up?</th></tr>
+        <tr><td>SIGINT</td><td>2</td><td>Ctrl+C</td><td>Yes</td></tr>
+        <tr><td>SIGTERM</td><td>15</td><td><code>kill</code>, <code>docker stop</code>, systemd</td><td>Yes: close connections, finish work</td></tr>
+        <tr><td>SIGKILL</td><td>9</td><td><code>kill -9</code>, out-of-memory killer</td><td>No</td></tr>
+        <tr><td>SIGHUP</td><td>1</td><td>Terminal closed; some daemons reload config</td><td>Yes</td></tr>
+      </table>
+      <p>Every command returns an <strong>exit code</strong>: 0 means success, anything else is failure. <code>echo $?</code> shows the last one. A process killed by a signal reports 128 + the signal number, so 137 means SIGKILL, often out of memory in a container.</p>
+    </section>
+
+    <section class="card">
+      <h2>Environment variables and PATH</h2>
+<pre><code>export APP_ENV=staging          # set for this shell and its children
+echo "$APP_ENV"
+APP_ENV=test python3 app.py     # set for one command only
+env | sort                      # list all variables
+echo "$PATH" | tr ':' '\n'      # folders searched for commands, in order
+command -v python3              # which python3 will run?
+# Make it permanent: add the export line to ~/.bashrc, then  source ~/.bashrc</code></pre>
+      <p>Reading the same variable from code:</p>
+<pre><code># Python
+import os
+env = os.environ.get("APP_ENV", "development")
+
+// C#
+var env = Environment.GetEnvironmentVariable("APP_ENV") ?? "development";</code></pre>
+      <p class="small">"command not found" usually means the program isn't installed, or its folder isn't on <code>PATH</code>.</p>
+    </section>
+
+    <section class="card">
+      <h2>SSH, keys and curl</h2>
+<pre><code>ssh-keygen -t ed25519 -C "you@example.com"   # creates ~/.ssh/id_ed25519 and .pub
+ssh-copy-id deploy@203.0.113.10               # put your PUBLIC key on the server
+ssh deploy@203.0.113.10                       # log in
+scp build.zip deploy@203.0.113.10:/srv/app/   # copy a file over SSH
+chmod 700 ~/.ssh &amp;&amp; chmod 600 ~/.ssh/id_ed25519  # SSH refuses keys others can read</code></pre>
+      <p>The <strong>private key</strong> never leaves your machine; the <strong>public key</strong> goes in the server's <code>~/.ssh/authorized_keys</code> (and in GitHub settings for Git over SSH).</p>
+<pre><code>curl -i https://api.example.com/health          # show status line and headers
+curl -I https://example.com                     # headers only (HEAD request)
+curl -fsS -o /dev/null -w "%{http_code}\n" URL  # just the status code; -f fails on 4xx/5xx
+curl -X POST -H "Content-Type: application/json" \
+     -d '{"name":"test"}' https://api.example.com/items
+curl -L -o tool.tar.gz https://example.com/download   # follow redirects, save to file</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Packages, services and logs</h2>
+<pre><code># Debian / Ubuntu packages
+sudo apt update                 # refresh the package list
+sudo apt install nginx          # install
+sudo apt upgrade                # upgrade installed packages
+apt search redis                # find a package
+sudo apt remove nginx           # uninstall
+
+# systemd services
+systemctl status nginx          # running? recent log lines?
+sudo systemctl restart nginx    # also: start, stop, reload
+sudo systemctl enable nginx     # start automatically at boot
+journalctl -u nginx -f          # follow one service's logs
+journalctl -u myapi --since "1 hour ago" -p err   # errors in the last hour
+
+# Disk space
+df -h                           # free space per filesystem
+du -sh /var/log/* | sort -h     # what is using the space?</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>A safe Bash script</h2>
+<pre><code>#!/usr/bin/env bash
+# Summarise errors in a log file.
+# Usage: ./error_report.sh app.log [min_count]
+set -euo pipefail
+
+log_file="${1:?Usage: $0 LOG_FILE [MIN_COUNT]}"
+min_count="${2:-1}"
+
+if [[ ! -f "$log_file" ]]; then
+  echo "No such file: $log_file" &gt;&amp;2
+  exit 1
+fi
+
+total=$(grep -c "ERROR" "$log_file" || true)
+echo "Errors in $log_file: $total"
+
+if (( total &gt;= min_count )); then
+  echo "Top failing endpoints:"
+  grep "ERROR" "$log_file" | awk '{print $4, $5}' | sort | uniq -c | sort -rn | head -5
+fi</code></pre>
+      <table>
+        <tr><th>Option</th><th>Effect</th></tr>
+        <tr><td><code>set -e</code></td><td>Stop when a command fails, instead of carrying on with bad state</td></tr>
+        <tr><td><code>set -u</code></td><td>Treat an unset variable as an error (catches typos like <code>$LOGFLIE</code>)</td></tr>
+        <tr><td><code>set -o pipefail</code></td><td>A pipeline fails if <em>any</em> command in it fails, not only the last</td></tr>
+      </table>
+      <p class="small"><code>grep -c</code> exits with 1 when there are no matches, so <code>|| true</code> stops <code>set -e</code> treating "zero errors" as a failure. Always quote variables (<code>"$log_file"</code>) so spaces in names don't break things. Run <code>chmod +x error_report.sh</code>, then <code>./error_report.sh app.log</code>.</p>
+    </section>
+
+    <section class="card">
+      <h2>Real tasks in a junior role</h2>
+      <h3>"./deploy.sh: Permission denied"</h3>
+      <p><strong>Cause:</strong> the script has no execute bit (common after copying it, or on a new clone). <strong>Fix:</strong> <code>chmod +x deploy.sh</code>. In Git, <code>git update-index --chmod=+x deploy.sh</code> records it so CI gets it too.</p>
+      <h3>"The server says No space left on device"</h3>
+      <p><strong>Cause:</strong> logs or old Docker images filled the disk. <strong>Fix:</strong> <code>df -h</code> to find the full filesystem, <code>du -sh /var/log/* | sort -h</code> to find the culprit, then clean up (for example <code>sudo journalctl --vacuum-size=500M</code>) and set up log rotation.</p>
+      <h3>"The API won't start: address already in use"</h3>
+      <p><strong>Cause:</strong> an old copy of the app is still holding port 8000. <strong>Fix:</strong> <code>sudo lsof -i :8000</code> to find the PID, stop it with <code>kill</code> (SIGTERM) and only use <code>kill -9</code> if it ignores that.</p>
+      <h3>"The service crashed after the deploy"</h3>
+      <p><strong>Cause:</strong> often a missing environment variable or a wrong file permission. <strong>Fix:</strong> <code>systemctl status myapi</code> for the summary, then <code>journalctl -u myapi --since "10 min ago"</code> for the full error, fix it, and <code>sudo systemctl restart myapi</code>.</p>
+    </section>
+
+    <section class="card mistakes">
+      <h2>Common mistakes</h2>
+      <ul>
+        <li><code>chmod -R 777</code> to make an error go away. It opens the files to everyone.</li>
+        <li><code>rm -rf</code> with a variable that might be empty, such as <code>rm -rf "$DIR/"</code>. <code>set -u</code> and checks help.</li>
+        <li>Unquoted variables, which break on spaces in file names.</li>
+        <li>Using <code>kill -9</code> first, so the app cannot close connections or flush data.</li>
+        <li>Using <code>&gt;</code> when you meant <code>&gt;&gt;</code>, wiping a file.</li>
+        <li>Sharing or committing a private SSH key, or loose permissions on <code>~/.ssh</code>.</li>
+        <li>Working as root all the time instead of using <code>sudo</code> for single commands.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Shell</dt><dd>The program that reads your commands, such as Bash or Zsh.</dd>
+        <dt>stdin / stdout / stderr</dt><dd>The input, output and error streams of a process (0, 1, 2).</dd>
+        <dt>Pipe</dt><dd><code>|</code>: connects one command's output to the next one's input.</dd>
+        <dt>PID</dt><dd>Process ID, used with <code>kill</code>.</dd>
+        <dt>Signal</dt><dd>A message to a process, such as SIGTERM (please stop) or SIGKILL (stop now).</dd>
+        <dt>Exit code</dt><dd>0 for success, non-zero for failure.</dd>
+        <dt>PATH</dt><dd>The list of folders searched for commands.</dd>
+        <dt>systemd unit</dt><dd>A service definition managed with <code>systemctl</code>; its logs are read with <code>journalctl</code>.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"I'm comfortable on the Linux command line: searching logs with grep and awk, checking processes and ports, and working with Docker. My MSc dissertation stack, with FastAPI, PostgreSQL, Redis and Nginx, ran as Linux containers under Docker Compose, so I worked with container logs and shells as part of that. When I write a Bash script I start with set -euo pipefail and quote every variable."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <dl class="iq">
+        <dt>What does chmod 755 mean?</dt>
+        <dd>The owner can read, write and execute (7); the group and others can read and execute (5). It's typical for scripts and directories.</dd>
+        <dt>How would you find which process is using a port and stop it?</dt>
+        <dd><code>sudo lsof -i :8000</code> (or <code>ss -ltnp</code>) to get the PID, then <code>kill PID</code> to send SIGTERM so it shuts down cleanly. I'd use <code>kill -9</code> only if it doesn't respond.</dd>
+        <dt>How do you count the most common errors in a log file?</dt>
+        <dd>Pipe tools together: <code>grep ERROR app.log | awk '{print $5}' | sort | uniq -c | sort -rn | head</code>.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. Which command makes a private key readable and writable by its owner only?</p>
+        <button class="opt">chmod 644</button><button class="opt">chmod 755</button><button class="opt" data-right>chmod 600</button>
+        <div class="why">6 = read + write for the owner; 0 for group and others.</div>
+      </div>
+      <div class="q">
+        <p>2. How do you send both normal output and errors to one file?</p>
+        <button class="opt" data-right>cmd &gt; all.txt 2&gt;&amp;1</button><button class="opt">cmd 2&gt; all.txt</button><button class="opt">cmd | all.txt</button>
+        <div class="why">Redirect stdout to the file, then point stderr (2) at wherever stdout (1) goes.</div>
+      </div>
+      <div class="q">
+        <p>3. A container exits with code 137. What is the likely cause?</p>
+        <button class="opt">A syntax error</button><button class="opt" data-right>It was killed with SIGKILL, often out of memory</button><button class="opt">It finished successfully</button>
+        <div class="why">137 = 128 + 9 (SIGKILL). Check memory limits.</div>
+      </div>
+      <div class="q">
+        <p>4. What does <code>set -o pipefail</code> change?</p>
+        <button class="opt">It makes pipes run faster</button><button class="opt">It hides errors in pipes</button><button class="opt" data-right>A pipeline fails if any command in it fails</button>
+        <div class="why">Without it, only the last command's exit code counts.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (35 min)</h2>
+      <ol class="steps">
+        <li>Open a Linux shell: WSL on Windows, Terminal on macOS (mostly the same commands), or <code>docker run -it --rm ubuntu bash</code>.</li>
+        <li>Create a project folder with <code>mkdir -p</code>, then paste six lines like the example above into <code>app.log</code>.</li>
+        <li>Practise <code>grep -c</code>, <code>awk '{print $6}' | sort | uniq -c</code>, <code>sed -n</code> and <code>tail -f</code>. Append lines from a second terminal and watch them appear.</li>
+        <li>Write <code>error_report.sh</code> from this lesson, <code>chmod +x</code> it, and run it with a good file, a missing file and no argument. Check <code>echo $?</code> each time.</li>
+        <li>Start <code>python3 -m http.server 8000 &amp;</code>, find it with <code>pgrep -a python3</code>, call it with <code>curl -i localhost:8000</code>, then stop it with <code>kill</code>.</li>
+        <li>Generate an Ed25519 key with <code>ssh-keygen</code> and add the public key to your GitHub account. Test it with <code>ssh -T git@github.com</code>.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://www.gnu.org/software/bash/manual/bash.html">GNU – Bash Reference Manual</a></li>
+        <li><a href="https://www.gnu.org/software/bash/manual/html_node/The-Set-Builtin.html">GNU – The Set Builtin (set -e, -u, pipefail)</a></li>
+        <li><a href="https://www.freedesktop.org/software/systemd/man/latest/systemctl.html">systemd – systemctl manual</a></li>
+        <li><a href="https://www.freedesktop.org/software/systemd/man/latest/journalctl.html">systemd – journalctl manual</a></li>
+        <li><a href="https://ubuntu.com/os/docs/latest/how-to/system-management/system-services/system-logging/">Ubuntu – System logging</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-24-serverless-lambda.html">← Day 24: Serverless with AWS Lambda</a>
+      <a href="day-26-typescript.html">Day 26: JavaScript and TypeScript essentials →</a>
+    </nav>
+  </main>
+  <footer>Software Engineering Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
