@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 20: Debugging like a professional · Software Engineering Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-20-debugging">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Software Engineering <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 4 · Day 20</p>
+      <h1>Debugging like a professional</h1>
+      <div class="meta"><span class="badge">22 min read</span><span class="badge">Debugging</span><span class="badge">VS Code</span><span class="badge">Python</span><span class="badge">C#</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>Professional debugging is a <strong>method</strong>, not luck: reproduce the bug, narrow down where it happens, make one guess at a time, test it, fix the cause and add a <strong>regression test</strong> so it never comes back.</p>
+      <p>Your tools are the stack trace, a debugger with breakpoints, good logging, <code>git bisect</code> to find the commit that broke things, and halving the input until the problem is obvious. In containers and production you mostly debug through logs.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: a repeatable debugging loop</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="A six-step debugging loop from reproducing the bug to adding a regression test">
+<defs><marker id="s20" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="43" r="15" fill="#0f7b6c"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Reproduce it</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">Same input, version, environment.</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">Write the exact steps down.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#s20)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="143" r="15" fill="#0f7b6c"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Isolate it</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Stack trace, smaller input,</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">git bisect for the bad commit.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#s20)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="243" r="15" fill="#0f7b6c"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Form one hypothesis</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">&quot;The price string is empty</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">for some rows.&quot;</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#s20)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="343" r="15" fill="#0f7b6c"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Test the hypothesis</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Breakpoint, log line or a test.</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">Wrong? Go back to step 3.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#s20)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="443" r="15" fill="#0f7b6c"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Fix the cause</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Not the symptom. Keep the</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">change small and reviewable.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#s20)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Add a regression test</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Fails before the fix, passes</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">after. Now it can&#x27;t come back.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>The method, step by step</h2>
+      <table>
+        <tr><th>Step</th><th>What you do</th><th>Useful tools</th></tr>
+        <tr><td>1. Reproduce</td><td>Get the exact input, environment and steps. If you can't make it fail, you can't prove you fixed it.</td><td>Ticket details, logs, same version / container</td></tr>
+        <tr><td>2. Isolate</td><td>Shrink the problem: which layer, which function, which commit, which input row?</td><td>Stack trace, <code>git bisect</code>, halving the input</td></tr>
+        <tr><td>3. Hypothesise</td><td>One specific, testable guess: "the price string is empty for some rows".</td><td>Your head, a rubber duck</td></tr>
+        <tr><td>4. Test</td><td>Prove or disprove the guess. Change one thing at a time.</td><td>Breakpoints, watch, a log line, a failing test</td></tr>
+        <tr><td>5. Fix</td><td>Fix the cause, not the symptom. Keep the change small.</td><td>Code review</td></tr>
+        <tr><td>6. Protect</td><td>Add a test that fails before the fix and passes after.</td><td>pytest, xUnit, CI</td></tr>
+      </table>
+      <p class="small">Write notes as you go: what you tried and what happened. It stops you going in circles and makes a great PR description.</p>
+    </section>
+
+    <section class="card">
+      <h2>Reading a Python traceback</h2>
+<pre><code>def parse_price(text: str) -> float:
+    return float(text.strip().removeprefix("£"))
+
+
+def basket_total(lines: list[str]) -> float:
+    total = 0.0
+    for line in lines:
+        name, price = line.split(",")
+        total += parse_price(price)
+    return round(total, 2)
+
+
+if __name__ == "__main__":
+    print(basket_total(["tea,£2.50", "milk,£1.20", "bread,£"]))</code></pre>
+<pre><code>Traceback (most recent call last):
+  File "prices.py", line 14, in &lt;module&gt;
+    print(basket_total(["tea,£2.50", "milk,£1.20", "bread,£"]))
+  File "prices.py", line 9, in basket_total
+    total += parse_price(price)
+  File "prices.py", line 2, in parse_price
+    return float(text.strip().removeprefix("£"))
+ValueError: could not convert string to float: ''</code></pre>
+      <ul>
+        <li><strong>Start at the bottom.</strong> The last line is the exception type and message.</li>
+        <li>"Most recent call last" means the line just above it is where it failed, and each frame above that is the caller.</li>
+        <li>Find the <strong>first frame in your own code</strong>. Library frames are rarely the culprit.</li>
+        <li>Recent Python versions also underline the exact expression with <code>~~~^^^</code> markers.</li>
+        <li>"During handling of the above exception, another exception occurred" means two errors: read both.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Reading a C# stack trace</h2>
+<pre><code>Unhandled exception. System.FormatException: The input string '' was not in a correct format.
+   at System.Number.ThrowFormatException...       (framework frames, trimmed)
+   at Shop.PriceParser.Parse(String text) in /src/Shop/PriceParser.cs:line 9
+   at Shop.Basket.Total(IEnumerable`1 lines) in /src/Shop/Basket.cs:line 14
+   at Program.&lt;Main&gt;$(String[] args) in /src/Shop/Program.cs:line 3</code></pre>
+      <table>
+        <tr><th></th><th>Python</th><th>C# / .NET</th></tr>
+        <tr><td>Exception line</td><td>Bottom</td><td>Top</td></tr>
+        <tr><td>Where it failed</td><td>Last frame (just above the message)</td><td>First frame after the message</td></tr>
+        <tr><td>Chained errors</td><td>"The above exception was the direct cause…"</td><td><code>---&gt; InnerException</code> and "End of inner exception stack trace"</td></tr>
+        <tr><td>Line numbers</td><td>Always</td><td>Need the symbol files (.pdb) deployed next to the app</td></tr>
+      </table>
+      <p class="small">When you log an exception in .NET, log the whole object (<code>_logger.LogError(ex, "...")</code>), not just <code>ex.Message</code>, or the stack trace and inner exceptions are lost.</p>
+    </section>
+
+    <section class="card">
+      <h2>Using a debugger in VS Code</h2>
+      <table>
+        <tr><th>Feature</th><th>What it does</th><th>Default key</th></tr>
+        <tr><td>Breakpoint</td><td>Pause before this line runs</td><td>F9 (or click the gutter)</td></tr>
+        <tr><td>Conditional breakpoint</td><td>Pause only if an expression is true, e.g. <code>price.strip() == "£"</code>, or after a hit count</td><td>Right-click the gutter</td></tr>
+        <tr><td>Logpoint</td><td>Print a message without stopping or editing code</td><td>Right-click the gutter</td></tr>
+        <tr><td>Continue</td><td>Run to the next breakpoint</td><td>F5</td></tr>
+        <tr><td>Step over</td><td>Run this line, don't go inside calls</td><td>F10</td></tr>
+        <tr><td>Step into</td><td>Go inside the function on this line</td><td>F11</td></tr>
+        <tr><td>Step out</td><td>Finish this function, return to the caller</td><td>Shift+F11</td></tr>
+        <tr><td>Watch / Variables</td><td>See values change as you step</td><td>Run and Debug view</td></tr>
+        <tr><td>Call stack</td><td>Click a frame to see its local variables</td><td>Run and Debug view</td></tr>
+      </table>
+      <h3>launch.json for Python (debugpy)</h3>
+<pre><code>{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Python: current file",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${file}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "FastAPI app",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "args": ["app.main:app", "--port", "8000"],
+      "env": { "LOG_LEVEL": "DEBUG" },
+      "justMyCode": true
+    }
+  ]
+}</code></pre>
+      <p class="small">Set <code>"justMyCode": false</code> to step into library code. For C#, install the C# Dev Kit extension; breakpoints and stepping work the same way.</p>
+    </section>
+
+    <section class="card">
+      <h2>pdb and breakpoint() in the terminal</h2>
+      <p>Put <code>breakpoint()</code> on a line, or start the script under the debugger. Here we stop only on the bad row with a conditional breakpoint:</p>
+<pre><code>$ python -m pdb prices.py
+(Pdb) b prices.py:9, price.strip() == "£"
+Breakpoint 1 at prices.py:9
+(Pdb) c
+> prices.py(9)basket_total()
+-> total += parse_price(price)
+(Pdb) p line, price
+('bread,£', '£')</code></pre>
+      <table>
+        <tr><th>Command</th><th>Meaning</th></tr>
+        <tr><td><code>n</code> / <code>s</code> / <code>r</code></td><td>Next line, step into, run until return</td></tr>
+        <tr><td><code>c</code></td><td>Continue to the next breakpoint</td></tr>
+        <tr><td><code>p expr</code> / <code>pp expr</code></td><td>Print (pretty-print) a value</td></tr>
+        <tr><td><code>l</code> / <code>ll</code></td><td>Show code around here / the whole function</td></tr>
+        <tr><td><code>w</code>, <code>u</code>, <code>d</code></td><td>Where am I (stack), move up / down a frame</td></tr>
+        <tr><td><code>b file:line, cond</code></td><td>Set a (conditional) breakpoint</td></tr>
+        <tr><td><code>q</code></td><td>Quit</td></tr>
+      </table>
+      <p class="small">Setting the environment variable <code>PYTHONBREAKPOINT=0</code> makes <code>breakpoint()</code> calls do nothing. Even so, never commit them. After a crash in the REPL, <code>import pdb; pdb.pm()</code> opens the debugger at the failing frame.</p>
+    </section>
+
+    <section class="card">
+      <h2>Logging, not print</h2>
+      <table>
+        <tr><th><code>print()</code></th><th><code>logging</code> / <code>ILogger</code></th></tr>
+        <tr><td>No time, level or source</td><td>Timestamp, level, logger name, can add request IDs</td></tr>
+        <tr><td>Must be deleted later</td><td>Stays in; switch DEBUG on or off by config</td></tr>
+        <tr><td>Goes to stdout only</td><td>Console, files, CloudWatch, Seq and so on</td></tr>
+      </table>
+<pre><code>import logging
+
+logger = logging.getLogger(__name__)
+
+
+def basket_total(lines: list[str]) -> float:
+    total = 0.0
+    for line in lines:
+        name, price = line.split(",")
+        logger.debug("line=%r name=%r price=%r", line, name, price)
+        total += parse_price(price)
+    return round(total, 2)
+
+
+if __name__ == "__main__":
+    logging.basicConfig(
+        level=logging.DEBUG,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )</code></pre>
+<pre><code>2026-12-19 08:31:42,026 DEBUG __main__: line='tea,£2.50' name='tea' price='£2.50'</code></pre>
+<pre><code>// C#: structured logging with a message template
+_logger.LogWarning("Order {OrderId} not found for user {UserId}", orderId, userId);</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>git bisect: which commit broke it?</h2>
+      <p>If it worked last week and fails today, <code>git bisect</code> does a binary search through the commits. With 100 commits you need about 7 tests, not 100.</p>
+<pre><code>git bisect start
+git bisect bad                 # the current commit is broken
+git bisect good v1.4.0         # this tag (or commit) worked
+# git checks out a commit in the middle: test it, then
+git bisect good                # or: git bisect bad
+# ...repeat until it prints "&lt;sha&gt; is the first bad commit"
+git bisect reset               # go back to where you started</code></pre>
+      <p>Automate it with a test. Exit code 0 means good, 125 means "skip this commit", and 1–127 (except 125) means bad:</p>
+<pre><code>git bisect run python -m pytest -q tests/test_prices.py</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>More techniques that work</h2>
+      <ul>
+        <li><strong>Rubber duck:</strong> explain the code line by line to a duck (or a colleague). Saying "and then this returns the total…" out loud often reveals the wrong assumption.</li>
+        <li><strong>Binary search on input:</strong> a 50,000-row file fails? Try the first half. Still fails? Halve again. In about 16 rounds you have the single bad row.</li>
+        <li><strong>Read the error literally:</strong> "could not convert string to float: ''" tells you the string was empty.</li>
+        <li><strong>Compare working vs broken:</strong> versions, config, environment variables, data. What changed?</li>
+        <li><strong>Check your assumptions:</strong> print the type and value you "know" you have.</li>
+        <li><strong>Take a break:</strong> after 30–60 minutes stuck, write up what you know and ask for help.</li>
+      </ul>
+<pre><code># find the bad rows quickly
+rows = ["£2.50", "£1.20", " £3.10 ", "£", "£0.99"]
+for i, row in enumerate(rows):
+    try:
+        parse_price(row)
+    except ValueError as exc:
+        print(f"row {i}: {row!r} -> {exc}")
+# row 3: '£' -> could not convert string to float: ''</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Debugging in containers and production</h2>
+      <p>In production you can't pause the app with a breakpoint, because real users are waiting. You debug from <strong>logs, metrics and traces</strong>, then reproduce locally.</p>
+<pre><code>docker ps                          # is the container running or restarting?
+docker logs -f --tail 100 api      # follow the last 100 log lines
+docker compose logs -f api         # same, for a Compose service
+docker exec -it api sh             # shell inside the container
+docker inspect api                 # env vars, mounts, exit code</code></pre>
+      <ul>
+        <li>Log to stdout/stderr in containers, so the platform (Docker, CloudWatch Logs) collects it.</li>
+        <li>Add a <strong>correlation ID</strong> to every log line of a request, so you can follow one user's request across services.</li>
+        <li>Reproduce with the <strong>same image tag</strong> and config locally.</li>
+        <li>For a local container you can attach VS Code: start the app with <code>python -m debugpy --listen 0.0.0.0:5678 -m uvicorn app.main:app --host 0.0.0.0</code> and publish the port only to your machine with <code>-p 127.0.0.1:5678:5678</code>.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Real tasks in a junior role</h2>
+      <h3>"The tests pass on my laptop but fail in CI"</h3>
+      <p><strong>Cause:</strong> a difference in environment: Python or .NET version, a missing environment variable, time zone, or tests that depend on run order. <strong>Fix:</strong> print the versions in CI, run the same command locally in the same container image, pin versions, and make each test set up its own data.</p>
+      <h3>"Users get a 500 error on checkout, but only sometimes"</h3>
+      <p><strong>Cause:</strong> a specific input (an empty field, a special character) triggers an unhandled exception. <strong>Fix:</strong> find the error in the logs by time or correlation ID, read the stack trace, reproduce with that input, fix it and add a regression test with exactly that input.</p>
+      <h3>"The report worked last month and now the totals are wrong"</h3>
+      <p><strong>Cause:</strong> a recent commit changed the calculation. <strong>Fix:</strong> write a small test with a known correct total, then <code>git bisect run</code> to find the commit that broke it, and review that diff.</p>
+      <h3>"The nightly import crashes on one of 50,000 rows"</h3>
+      <p><strong>Cause:</strong> one malformed row. <strong>Fix:</strong> halve the file until one row fails, or loop with try/except and log the row number. Then decide with the team: reject that row with a clear error, or fix the parser.</p>
+    </section>
+
+    <section class="card mistakes">
+      <h2>Common mistakes</h2>
+      <ul>
+        <li>Changing code at random until the error goes away, without understanding why.</li>
+        <li>Changing several things at once, so you don't know which one fixed it.</li>
+        <li>Reading only the top line of a Python traceback (the answer is at the bottom).</li>
+        <li>Catching all exceptions and hiding them: <code>except Exception: pass</code>.</li>
+        <li>Fixing the bug but not adding a regression test.</li>
+        <li>Committing <code>print()</code> calls, <code>breakpoint()</code> or a debug-only config.</li>
+        <li>Logging passwords, tokens or personal data while debugging.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Stack trace / traceback</dt><dd>The chain of function calls active when an exception happened.</dd>
+        <dt>Breakpoint</dt><dd>A marker that pauses the program before a line runs.</dd>
+        <dt>Conditional breakpoint</dt><dd>A breakpoint that pauses only when an expression is true or after N hits.</dd>
+        <dt>Step over / into / out</dt><dd>Run the next line / enter the called function / finish the current function.</dd>
+        <dt>Regression test</dt><dd>A test that reproduces a fixed bug so it can't silently return.</dd>
+        <dt>git bisect</dt><dd>Binary search through history to find the commit that introduced a change.</dd>
+        <dt>Correlation ID</dt><dd>An ID attached to every log line of one request, across services.</dd>
+        <dt>debugpy</dt><dd>The Python debugger VS Code uses; it can also listen for remote attach.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"I debug with a method: reproduce it, narrow it down, form one hypothesis at a time, and test it with a breakpoint, a log line or a failing test. Once it's fixed, I add a regression test. My MSc dissertation project ran several services with Docker Compose, so container logs are the first place I look when one of them misbehaves. If something used to work, I'd use git bisect to find the commit that changed it."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <dl class="iq">
+        <dt>Tell me how you'd approach a bug you can't reproduce.</dt>
+        <dd>Collect more evidence first: logs around the time, the exact input, user, version and environment. Add targeted logging with a correlation ID if needed. Compare with a working case. Once I can reproduce it, I write a failing test and fix it.</dd>
+        <dt>What's the difference between step over and step into?</dt>
+        <dd>Step over runs the current line, including any function calls, and stops on the next line. Step into goes inside the function being called so you can follow it line by line.</dd>
+        <dt>Why use logging instead of print?</dt>
+        <dd>Logs have levels, timestamps and source, can be switched on or off by config, and are collected centrally in production. Print statements have none of that and have to be removed.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. Where is the exception message in a Python traceback?</p>
+        <button class="opt">The first line</button><button class="opt">The middle frame</button><button class="opt" data-right>The last line</button>
+        <div class="why">Python prints "most recent call last", so the exception type and message are at the bottom.</div>
+      </div>
+      <div class="q">
+        <p>2. A loop runs 10,000 times and fails only when <code>id == 7342</code>. Best tool?</p>
+        <button class="opt" data-right>A conditional breakpoint</button><button class="opt">Pressing F10 10,000 times</button><button class="opt">git bisect</button>
+        <div class="why">Set the condition <code>id == 7342</code> and the debugger stops only on that iteration.</div>
+      </div>
+      <div class="q">
+        <p>3. In <code>git bisect run</code>, what does exit code 125 from your script mean?</p>
+        <button class="opt">This commit is bad</button><button class="opt" data-right>Skip this commit, it can't be tested</button><button class="opt">This commit is good</button>
+        <div class="why">0 is good, 125 is skip, and other codes from 1 to 127 mean bad.</div>
+      </div>
+      <div class="q">
+        <p>4. What should you do right after fixing a bug?</p>
+        <button class="opt">Delete the logs</button><button class="opt">Close the ticket immediately</button><button class="opt" data-right>Add a regression test that fails without the fix</button>
+        <div class="why">The test proves the fix works and stops the bug from coming back.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (40 min)</h2>
+      <ol class="steps">
+        <li>Save the <code>prices.py</code> example from this lesson and run it. Read the traceback from the bottom up and find the first frame in your code.</li>
+        <li>Open the folder in VS Code with the Python extension. Set a breakpoint on line 9, right-click it, choose <em>Edit Breakpoint</em> and add the condition <code>price.strip() == "£"</code>. Press F5 and inspect <code>line</code> and <code>price</code>.</li>
+        <li>Try F10, F11 and Shift+F11, and add <code>total</code> to the Watch panel.</li>
+        <li>Do the same in the terminal with <code>python -m pdb prices.py</code>.</li>
+        <li>Fix <code>parse_price</code> so an empty price raises <code>ValueError("missing price: ...")</code>, and add a pytest test using <code>pytest.raises(ValueError, match="missing price")</code>.</li>
+        <li>Practise bisect: in a new git repo make 6 commits, break the code in commit 4, then run <code>git bisect start</code>, <code>git bisect bad</code>, <code>git bisect good HEAD~5</code> and <code>git bisect run python -m pytest -q</code>. Finish with <code>git bisect reset</code>.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://code.visualstudio.com/docs/python/debugging">VS Code – Python debugging in VS Code</a></li>
+        <li><a href="https://code.visualstudio.com/docs/debugtest/debugging">VS Code – Debug code with Visual Studio Code</a></li>
+        <li><a href="https://docs.python.org/3/library/pdb.html">Python docs – pdb, the Python debugger</a></li>
+        <li><a href="https://git-scm.com/docs/git-bisect">Git – git-bisect documentation</a></li>
+        <li><a href="https://docs.python.org/3/library/functions.html?highlight=breakpoint">Python docs – Built-in functions (breakpoint)</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-19-code-review-static-analysis.html">← Day 19: Code review and static analysis</a>
+      <a href="day-21-docker.html">Day 21: Docker and Docker Compose →</a>
+    </nav>
+  </main>
+  <footer>Software Engineering Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
