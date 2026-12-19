@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 12: Joins, indexes and query performance · Software Engineering Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-12-joins-indexes">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Software Engineering <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 3 · Day 12</p>
+      <h1>Joins, indexes and query performance</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">SQL</span><span class="badge">PostgreSQL</span><span class="badge">Performance</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>A <strong>join</strong> combines rows from two tables using a matching column, usually a foreign key. <strong>INNER</strong> keeps only matches; <strong>LEFT</strong> keeps every row from the left table even with no match.</p>
+      <p>An <strong>index</strong> is a sorted lookup structure (a B-tree by default) that lets the database find rows without reading the whole table. <code>EXPLAIN ANALYZE</code> shows how a query really ran, so you can see whether an index was used. Finally, <strong>transactions</strong> make a group of changes all-or-nothing.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: fixing a slow query</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="Steps to find and fix a slow SQL query">
+<defs><marker id="s12" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="43" r="15" fill="#0f7b6c"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Find the slow query</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">Logs, APM or pg_stat_statements</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">show where the time goes.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#s12)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="143" r="15" fill="#0f7b6c"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Run EXPLAIN ANALYZE</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">See the real plan, row counts</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">and time for each step.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#s12)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="243" r="15" fill="#0f7b6c"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Read the plan</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Seq Scan on a big table? Row</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">estimates far from actual?</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#s12)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="343" r="15" fill="#0f7b6c"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Add the right index</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Match WHERE, JOIN, ORDER BY</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">columns, in the right order.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#s12)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="443" r="15" fill="#0f7b6c"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">ANALYZE and re-check</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Refresh statistics, run EXPLAIN</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">ANALYZE again and compare.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#s12)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Ship it and keep watching</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Add the index in a migration;</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">watch write speed and disk.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>The sample tables</h2>
+<pre><code>CREATE TABLE customers (
+    id   integer PRIMARY KEY,
+    name text NOT NULL,
+    city text
+);
+CREATE TABLE orders (
+    id          integer PRIMARY KEY,
+    customer_id integer REFERENCES customers (id),   -- may be NULL (guest order)
+    total       numeric(10,2) NOT NULL,
+    created_at  date NOT NULL
+);
+INSERT INTO customers VALUES (1,'Asha','Leeds'), (2,'Ben','York'), (3,'Chloe','Hull');
+INSERT INTO orders VALUES
+ (10, 1, 120, '2026-12-01'), (11, 1, 15, '2026-12-03'),
+ (12, 2,  40, '2026-12-02'), (13, NULL, 9, '2026-12-04');</code></pre>
+      <p class="small">Chloe has no orders. Order 13 has no customer. Those two rows show the difference between the join types.</p>
+    </section>
+
+    <section class="card">
+      <h2>Join types</h2>
+      <table>
+        <tr><th>Join</th><th>Keeps</th><th>Rows here</th></tr>
+        <tr><td><code>INNER JOIN</code> (or <code>JOIN</code>)</td><td>Only rows that match on both sides</td><td>10, 11, 12</td></tr>
+        <tr><td><code>LEFT JOIN</code></td><td>All left rows; NULLs where no match</td><td>10, 11, 12 + Chloe with NULL</td></tr>
+        <tr><td><code>RIGHT JOIN</code></td><td>All right rows; NULLs where no match</td><td>10, 11, 12 + order 13 with NULL name</td></tr>
+        <tr><td><code>FULL JOIN</code></td><td>Everything from both sides</td><td>10, 11, 12, Chloe, order 13</td></tr>
+        <tr><td><code>CROSS JOIN</code></td><td>Every combination (no ON)</td><td>3 × 4 = 12 rows</td></tr>
+      </table>
+<pre><code>-- INNER: orders with their customer's name
+SELECT c.name, o.id, o.total
+FROM customers AS c
+JOIN orders AS o ON o.customer_id = c.id;
+
+-- LEFT: every customer, with order count (Chloe shows 0)
+SELECT c.name, COUNT(o.id) AS orders, COALESCE(SUM(o.total), 0) AS spent
+FROM customers AS c
+LEFT JOIN orders AS o ON o.customer_id = c.id
+GROUP BY c.id, c.name;
+
+-- "Anti-join": customers who have never ordered
+SELECT c.name
+FROM customers AS c
+LEFT JOIN orders AS o ON o.customer_id = c.id
+WHERE o.id IS NULL;                          -- Chloe</code></pre>
+      <ul>
+        <li>Use <code>COUNT(o.id)</code>, not <code>COUNT(*)</code>, after a LEFT JOIN. <code>COUNT(*)</code> would count Chloe's NULL row as 1.</li>
+        <li><strong>ON vs WHERE trap:</strong> <code>LEFT JOIN orders o ON ... WHERE o.total &gt; 50</code> throws away the NULL rows, so it behaves like an INNER JOIN. Put the condition in the ON clause (<code>ON o.customer_id = c.id AND o.total &gt; 50</code>) to keep every customer.</li>
+        <li>RIGHT JOIN is a LEFT JOIN with the tables swapped. Most teams write only LEFT JOINs.</li>
+        <li>A join on a one-to-many relationship <strong>multiplies rows</strong>. If totals look doubled, you probably joined two "many" tables at once.</li>
+      </ul>
+      <h3>Self-join: a table joined to itself</h3>
+<pre><code>CREATE TABLE employees (
+    id         integer PRIMARY KEY,
+    name       text NOT NULL,
+    manager_id integer REFERENCES employees (id)
+);
+-- Each employee with their manager's name (the boss has none)
+SELECT e.name AS employee, m.name AS manager
+FROM employees AS e
+LEFT JOIN employees AS m ON m.id = e.manager_id;</code></pre>
+      <p class="small">Aliases (<code>e</code> and <code>m</code>) are required here, because the same table appears twice.</p>
+    </section>
+
+    <section class="card">
+      <h2>Indexes: how the database finds rows fast</h2>
+      <p>Without an index, <code>WHERE customer_id = 42</code> means reading every row: a <strong>sequential scan</strong>. A <strong>B-tree index</strong> keeps the column's values sorted with pointers to the rows, so the database can jump straight to 42, like the index at the back of a book. B-tree is the default type for <code>CREATE INDEX</code> in PostgreSQL.</p>
+<pre><code>CREATE INDEX ix_orders_customer_id ON orders (customer_id);
+
+-- On a busy production table, avoid blocking writes while it builds:
+CREATE INDEX CONCURRENTLY ix_orders_customer_id ON orders (customer_id);</code></pre>
+      <table>
+        <tr><th>B-tree helps with</th><th>B-tree does not help with</th></tr>
+        <tr><td><code>=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>BETWEEN</code>, <code>IN</code>, <code>IS NULL</code></td><td><code>LIKE '%bar'</code> (leading wildcard)</td></tr>
+        <tr><td><code>ORDER BY</code> on the indexed columns</td><td>Wrapping the column in a function: <code>WHERE lower(email) = ...</code> (needs an index on <code>lower(email)</code>)</td></tr>
+        <tr><td><code>LIKE 'foo%'</code> (with the right operator class, or C locale)</td><td>Columns with few distinct values on most rows, e.g. a boolean</td></tr>
+      </table>
+      <ul>
+        <li>PRIMARY KEY and UNIQUE constraints create an index automatically.</li>
+        <li><strong>Foreign keys do not.</strong> PostgreSQL does not index the referencing column (<code>orders.customer_id</code>) for you. Add one: joins and deletes on the parent table need it.</li>
+        <li>Indexes are not free. Every INSERT, UPDATE and DELETE must update every index, and each one uses disk. Index for the queries you actually run.</li>
+        <li>Other PostgreSQL index types exist for special cases: GIN (JSONB, arrays, full-text search), GiST, BRIN (huge time-ordered tables) and Hash.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Composite indexes: column order matters</h2>
+<pre><code>CREATE INDEX ix_orders_customer_created ON orders (customer_id, created_at);</code></pre>
+      <p>Think of a phone book sorted by surname, then first name. It is great for "Smith" or "Smith, John", but useless for "everyone called John".</p>
+      <table>
+        <tr><th>Query</th><th>Uses the index well?</th></tr>
+        <tr><td><code>WHERE customer_id = 1</code></td><td>Yes: leading column</td></tr>
+        <tr><td><code>WHERE customer_id = 1 ORDER BY created_at DESC</code></td><td>Yes: finds and sorts in one go</td></tr>
+        <tr><td><code>WHERE customer_id = 1 AND created_at &gt;= '2026-12-01'</code></td><td>Yes</td></tr>
+        <tr><td><code>WHERE created_at &gt;= '2026-12-01'</code></td><td>Usually not: the leading column is missing</td></tr>
+      </table>
+      <p class="small">Rule of thumb: columns tested with <code>=</code> first, then the range or sort column. PostgreSQL 18 added "skip scan", which can sometimes use an index without its leading column, but only pays off when that leading column has few distinct values. Don't rely on it.</p>
+    </section>
+
+    <section class="card">
+      <h2>EXPLAIN and EXPLAIN ANALYZE</h2>
+      <p><code>EXPLAIN</code> shows the plan the database <em>intends</em> to use, with estimated costs. <code>EXPLAIN ANALYZE</code> <strong>actually runs</strong> the query and adds real times and row counts. In PostgreSQL 18 it also shows buffer (memory/disk page) use automatically.</p>
+<pre><code>EXPLAIN ANALYZE SELECT * FROM orders WHERE customer_id = 42;
+
+-- Before the index (illustrative; your numbers will differ):
+Seq Scan on orders  (cost=0.00..1887.00 rows=98 width=27)
+                    (actual time=0.03..9.84 rows=103.00 loops=1)
+  Filter: (customer_id = 42)
+  Rows Removed by Filter: 99897
+Execution Time: 9.90 ms
+
+-- After CREATE INDEX ... (customer_id):
+Bitmap Heap Scan on orders ... (actual time=0.05..0.21 rows=103.00 loops=1)
+  -> Bitmap Index Scan on ix_orders_customer_id
+Execution Time: 0.25 ms</code></pre>
+      <table>
+        <tr><th>Plan node</th><th>Meaning</th></tr>
+        <tr><td>Seq Scan</td><td>Reads the whole table. Fine for small tables; a warning sign on big ones.</td></tr>
+        <tr><td>Index Scan</td><td>Walks the index, then fetches each matching row.</td></tr>
+        <tr><td>Index Only Scan</td><td>Answers from the index alone. Fastest.</td></tr>
+        <tr><td>Bitmap Heap Scan</td><td>Collects matches from the index, then reads table pages in order. Good for "some" rows.</td></tr>
+        <tr><td>Nested Loop / Hash Join / Merge Join</td><td>The three ways PostgreSQL joins two inputs.</td></tr>
+      </table>
+      <ul>
+        <li>Compare <strong>estimated rows</strong> with <strong>actual rows</strong>. A big gap means stale statistics: run <code>ANALYZE orders;</code>.</li>
+        <li>Because EXPLAIN ANALYZE executes the statement, wrap an UPDATE or DELETE in <code>BEGIN; ... ROLLBACK;</code>.</li>
+        <li>SQLite has a simpler version: <code>EXPLAIN QUERY PLAN SELECT ...</code> prints <code>SCAN orders</code> or <code>SEARCH orders USING INDEX ...</code>.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>The N+1 query problem</h2>
+      <p>The most common performance bug in web apps: one query for a list, then one more query for <em>each</em> item.</p>
+<pre><code># N+1: 1 query for customers + 1 per customer (1,000 customers = 1,001 queries)
+customers = con.execute("SELECT id, name FROM customers").fetchall()
+for cid, name in customers:
+    count = con.execute(
+        "SELECT COUNT(*) FROM orders WHERE customer_id = ?", (cid,)
+    ).fetchone()[0]
+
+# Fixed: one query with a join and GROUP BY
+rows = con.execute("""
+    SELECT c.id, c.name, COUNT(o.id)
+    FROM customers c LEFT JOIN orders o ON o.customer_id = c.id
+    GROUP BY c.id, c.name
+""").fetchall()</code></pre>
+      <p class="small">Each query is fast alone, so this hides in testing and hurts in production. Day 14 covers the ORM fixes.</p>
+    </section>
+
+    <section class="card">
+      <h2>Transactions, ACID and isolation</h2>
+      <p>A <strong>transaction</strong> groups statements so they succeed or fail together. A bank transfer must debit one account <em>and</em> credit the other, or do neither.</p>
+      <table>
+        <tr><th>Letter</th><th>Means</th></tr>
+        <tr><td>A – Atomicity</td><td>All or nothing. An error rolls everything back.</td></tr>
+        <tr><td>C – Consistency</td><td>Constraints (keys, CHECKs) hold before and after.</td></tr>
+        <tr><td>I – Isolation</td><td>Concurrent transactions don't see each other's half-done work.</td></tr>
+        <tr><td>D – Durability</td><td>Once committed, it survives a crash.</td></tr>
+      </table>
+<pre><code># Python, psycopg 3: commits at the end of the block, rolls back on an exception
+with psycopg.connect(DSN) as conn:
+    with conn.transaction():
+        conn.execute("UPDATE accounts SET balance = balance - %s WHERE id = %s", (50, 1))
+        conn.execute("UPDATE accounts SET balance = balance + %s WHERE id = %s", (50, 2))</code></pre>
+<pre><code>// C#, Npgsql
+await using var tx = await conn.BeginTransactionAsync();
+// ... run both UPDATE commands on conn ...
+await tx.CommitAsync();   // disposing without commit rolls back</code></pre>
+      <table>
+        <tr><th>Isolation level (PostgreSQL)</th><th>What it protects against</th></tr>
+        <tr><td>Read Committed (<strong>default</strong>)</td><td>Never sees uncommitted data, but two reads in one transaction can differ</td></tr>
+        <tr><td>Repeatable Read</td><td>The whole transaction sees one snapshot</td></tr>
+        <tr><td>Serializable</td><td>Behaves as if transactions ran one at a time; the app must retry on serialization failure (SQLSTATE 40001)</td></tr>
+      </table>
+      <p class="small">PostgreSQL accepts Read Uncommitted but treats it as Read Committed: dirty reads never happen. Keep transactions short; long ones hold locks and block other users.</p>
+    </section>
+
+    <section class="card">
+      <h2>Real tasks in a junior role</h2>
+      <h3>"The customer list page takes 8 seconds"</h3>
+      <p><strong>Cause:</strong> an N+1 pattern: the page loads 500 customers, then runs a query per customer for their order count. <strong>Fix:</strong> replace the loop with one LEFT JOIN and GROUP BY (or eager loading in the ORM), and confirm the query count in the logs.</p>
+      <h3>"Customers with no orders are missing from the report"</h3>
+      <p><strong>Cause:</strong> the query uses an INNER JOIN, or a LEFT JOIN with a filter on the orders table in WHERE. <strong>Fix:</strong> use LEFT JOIN, move order filters into the ON clause, and use <code>COUNT(o.id)</code> with <code>COALESCE</code> for zeros.</p>
+      <h3>"Searching orders by customer is slow on production but fine locally"</h3>
+      <p><strong>Cause:</strong> no index on <code>orders.customer_id</code>; the local table has 50 rows, production has 5 million, and EXPLAIN shows a Seq Scan. <strong>Fix:</strong> add the index through a migration (with <code>CONCURRENTLY</code> on a live table) and re-check with EXPLAIN ANALYZE.</p>
+      <h3>"Money went out of one account but never arrived in the other"</h3>
+      <p><strong>Cause:</strong> the two UPDATEs ran as separate auto-committed statements and the app crashed between them. <strong>Fix:</strong> wrap both in one transaction so a failure rolls back both.</p>
+    </section>
+
+    <section class="card mistakes">
+      <h2>Common mistakes</h2>
+      <ul>
+        <li>Filtering the right-hand table of a LEFT JOIN in WHERE and losing the unmatched rows.</li>
+        <li>Joining two one-to-many tables at once and getting inflated SUMs.</li>
+        <li>Assuming foreign keys are indexed automatically in PostgreSQL.</li>
+        <li>Adding an index on every column "just in case", which slows down writes.</li>
+        <li>Putting the range column first in a composite index (<code>(created_at, customer_id)</code>) when queries filter by customer.</li>
+        <li>Running EXPLAIN ANALYZE on a DELETE outside a transaction: it really deletes.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Join</dt><dd>Combining rows from two tables using a condition, usually key = foreign key.</dd>
+        <dt>Self-join</dt><dd>Joining a table to itself with two aliases, e.g. employee and manager.</dd>
+        <dt>B-tree index</dt><dd>A sorted tree of column values pointing to rows. The default index type.</dd>
+        <dt>Composite index</dt><dd>An index on several columns; most useful when queries filter on the leading ones.</dd>
+        <dt>Query plan</dt><dd>The steps the database chooses to run a query, shown by EXPLAIN.</dd>
+        <dt>Sequential scan</dt><dd>Reading every row of a table.</dd>
+        <dt>N+1 queries</dt><dd>One query for a list plus one per item, instead of one or two queries in total.</dd>
+        <dt>ACID</dt><dd>Atomicity, Consistency, Isolation, Durability: the guarantees of a transaction.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"When a query is slow, I don't guess: I run EXPLAIN ANALYZE, look for sequential scans on large tables and big gaps between estimated and actual rows, then add an index that matches the WHERE and ORDER BY columns, equality columns first. I also look for N+1 patterns in the application code. My dissertation project stored its data in PostgreSQL, and I've been learning to read query plans on generated test data."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <dl class="iq">
+        <dt>What is the difference between INNER and LEFT JOIN?</dt>
+        <dd>INNER JOIN returns only rows with a match in both tables. LEFT JOIN returns every row from the left table, with NULLs for the right side where there is no match.</dd>
+        <dt>Why not index every column?</dt>
+        <dd>Each index slows down inserts, updates and deletes and uses storage. The planner may not even use it. Index the columns your real queries filter, join and sort on.</dd>
+        <dt>What is the N+1 problem and how do you fix it?</dt>
+        <dd>Loading a list with one query and then running a query per item. Fix it with a join, a single <code>WHERE id IN (...)</code> query, or eager loading in the ORM.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. You need every customer, including those with no orders. Which join?</p>
+        <button class="opt">INNER JOIN orders</button><button class="opt">CROSS JOIN orders</button><button class="opt" data-right>customers LEFT JOIN orders</button>
+        <div class="why">LEFT JOIN keeps every row from the left table (customers) and fills order columns with NULL.</div>
+      </div>
+      <div class="q">
+        <p>2. Index on <code>(customer_id, created_at)</code>. Which query benefits least?</p>
+        <button class="opt" data-right>WHERE created_at &gt; '2026-12-01'</button><button class="opt">WHERE customer_id = 7</button><button class="opt">WHERE customer_id = 7 ORDER BY created_at</button>
+        <div class="why">A B-tree is sorted by its first column. Without customer_id in the filter, it can't narrow the search well.</div>
+      </div>
+      <div class="q">
+        <p>3. What does EXPLAIN ANALYZE do that EXPLAIN doesn't?</p>
+        <button class="opt">Creates missing indexes</button><button class="opt" data-right>Runs the query and shows real times</button><button class="opt">Refreshes table statistics</button>
+        <div class="why">It executes the statement and reports actual rows and timings. ANALYZE (on its own) refreshes statistics.</div>
+      </div>
+      <div class="q">
+        <p>4. What is PostgreSQL's default isolation level?</p>
+        <button class="opt">Serializable</button><button class="opt">Read Uncommitted</button><button class="opt" data-right>Read Committed</button>
+        <div class="why">Each statement sees data committed before it started. Dirty reads never happen in PostgreSQL.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (40 min)</h2>
+      <ol class="steps">
+        <li>Start PostgreSQL: <code>docker run --name pg -e POSTGRES_PASSWORD=secret -p 5432:5432 -d postgres:18</code>, then <code>docker exec -it pg psql -U postgres</code>.</li>
+        <li>Create the two sample tables, then add 100,000 fake orders: <code>INSERT INTO customers SELECT g, 'C' || g, 'Leeds' FROM generate_series(4, 1000) g;</code> and <code>INSERT INTO orders SELECT g, 1 + (random()*999)::int, round((random()*100)::numeric, 2), date '2026-01-01' + (random()*340)::int FROM generate_series(100, 100099) g;</code></li>
+        <li>Run <code>ANALYZE;</code> then <code>EXPLAIN ANALYZE SELECT * FROM orders WHERE customer_id = 42;</code>. Note the Seq Scan and the execution time.</li>
+        <li>Create <code>ix_orders_customer_created</code> on <code>(customer_id, created_at)</code>. Re-run, and also try <code>... ORDER BY created_at DESC LIMIT 5</code>. Compare plans and times.</li>
+        <li>Try a filter on <code>created_at</code> alone and see whether the index is used.</li>
+        <li>Write the four join types from this page and check row counts match the table above.</li>
+        <li>Clean up: <code>docker rm -f pg</code>.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://postgresql.org/docs/18/tutorial-join.html">PostgreSQL 18 – Joins between tables</a></li>
+        <li><a href="https://www.postgresql.org/docs/18/indexes-types.html">PostgreSQL 18 – Index types</a></li>
+        <li><a href="https://www.postgresql.org/docs/18/indexes-multicolumn.html">PostgreSQL 18 – Multicolumn indexes</a></li>
+        <li><a href="https://www.postgresql.org/docs/18/using-explain.html">PostgreSQL 18 – Using EXPLAIN</a></li>
+        <li><a href="https://www.postgresql.org/docs/16/transaction-iso.html">PostgreSQL – Transaction isolation</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-11-sql-basics.html">← Day 11: SQL basics: SELECT, WHERE, GROUP BY</a>
+      <a href="day-13-database-design.html">Day 13: Database design and normalisation →</a>
+    </nav>
+  </main>
+  <footer>Software Engineering Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
