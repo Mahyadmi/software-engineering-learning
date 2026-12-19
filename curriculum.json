@@ -82,7 +82,7 @@
       "week": 2,
       "slug": "day-08-aspnet-core",
       "title": "Building an API with ASP.NET Core",
-      "published": false
+      "published": true
     },
     {
       "day": 9,

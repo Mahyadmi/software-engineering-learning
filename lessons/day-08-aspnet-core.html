@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 8: Building an API with ASP.NET Core · Software Engineering Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-08-aspnet-core">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Software Engineering <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 2 · Day 8</p>
+      <h1>Building an API with ASP.NET Core</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">C#</span><span class="badge">.NET</span><span class="badge">APIs</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p><strong>ASP.NET Core</strong> is Microsoft's framework for web apps and APIs in C#. You build endpoints either as <strong>minimal APIs</strong> (<code>app.MapGet(...)</code> in <code>Program.cs</code>) or as <strong>controllers</strong> (classes with <code>[HttpGet]</code> methods).</p>
+      <p>Three ideas carry most of the weight: <strong>dependency injection</strong> (the framework creates your services), the <strong>middleware pipeline</strong> (each request passes through ordered steps), and <strong>configuration</strong> (settings from <code>appsettings.json</code>, environment variables and secrets). UK job adverts asking for ".NET" usually mean exactly this.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: one request through ASP.NET Core</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="How ASP.NET Core handles one request">
+<defs><marker id="s8" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="43" r="15" fill="#0f7b6c"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Kestrel receives it</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">The built-in web server gets</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">POST /api/v1/products</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#s8)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="143" r="15" fill="#0f7b6c"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Middleware, in order</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Errors → HTTPS → CORS →</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">authentication → authorisation</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#s8)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="243" r="15" fill="#0f7b6c"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Routing finds endpoint</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">A MapPost handler or a</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">controller action method.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#s8)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="343" r="15" fill="#0f7b6c"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Bind and validate</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Route, query, JSON → C# types.</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">Invalid → 400 problem details.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#s8)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="443" r="15" fill="#0f7b6c"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">DI supplies services</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">e.g. a scoped DbContext, made</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">fresh for this one request.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#s8)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Result is returned</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">TypedResults.Created → 201 +</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">JSON back through middleware.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Versions and getting started</h2>
+      <p>.NET ships a new major version every November. <strong>Even numbers are LTS</strong> (long-term support, at least three years); <strong>odd numbers are STS</strong> (standard-term support, two years).</p>
+      <table>
+        <tr><th>Version</th><th>Type</th><th>Released</th><th>Supported until</th></tr>
+        <tr><td>.NET 10</td><td>LTS</td><td>November 2025</td><td>November 2028</td></tr>
+        <tr><td>.NET 11</td><td>STS</td><td>November 2026</td><td>November 2028</td></tr>
+      </table>
+      <p class="small">.NET 8 and .NET 9 reached end of support in November 2026. Most companies build on the LTS release, so learn on .NET 10 or 11; the code below works on both.</p>
+<pre><code>dotnet --version                       # which SDK you have
+dotnet new webapi -n ShopApi           # minimal API project (the default)
+dotnet new webapi -n ShopApi --use-controllers   # controller-based project
+cd ShopApi
+dotnet run                             # build and start
+dotnet watch                           # restart on save while developing</code></pre>
+      <table>
+        <tr><th>File</th><th>What it is</th></tr>
+        <tr><td><code>Program.cs</code></td><td>Start-up: register services, build the pipeline, map endpoints</td></tr>
+        <tr><td><code>ShopApi.csproj</code></td><td>Target framework (e.g. <code>net10.0</code>) and NuGet packages</td></tr>
+        <tr><td><code>appsettings.json</code></td><td>Settings for all environments</td></tr>
+        <tr><td><code>appsettings.Development.json</code></td><td>Overrides used on your machine</td></tr>
+        <tr><td><code>Properties/launchSettings.json</code></td><td>Local ports and <code>ASPNETCORE_ENVIRONMENT</code></td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>A minimal API</h2>
+<pre><code>using Microsoft.AspNetCore.Http.HttpResults;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddOpenApi();
+builder.Services.AddValidation();       // .NET 10+: validate DataAnnotations
+builder.Services.AddSingleton&lt;IProductRepository, InMemoryProductRepository&gt;();
+
+var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();                   // serves /openapi/v1.json
+}
+
+app.UseHttpsRedirection();
+
+var products = app.MapGroup("/api/v1/products").WithTags("Products");
+
+products.MapGet("/", (IProductRepository repo) =&gt; TypedResults.Ok(repo.GetAll()));
+
+products.MapGet("/{id:int}", Results&lt;Ok&lt;Product&gt;, NotFound&gt; (int id, IProductRepository repo) =&gt;
+    repo.Find(id) is { } p ? TypedResults.Ok(p) : TypedResults.NotFound());
+
+products.MapPost("/", (CreateProductRequest req, IProductRepository repo) =&gt;
+{
+    var p = repo.Add(req.Name, req.Price);
+    return TypedResults.Created($"/api/v1/products/{p.Id}", p);
+});
+
+app.Run();
+
+public record Product(int Id, string Name, decimal Price);</code></pre>
+      <ul>
+        <li>Parameters are <strong>bound</strong> automatically: <code>id</code> from the route, a complex type like <code>CreateProductRequest</code> from the JSON body, and registered services (<code>IProductRepository</code>) from DI.</li>
+        <li><code>{id:int}</code> is a <strong>route constraint</strong>: <code>/products/abc</code> doesn't match, so it returns 404.</li>
+        <li><code>TypedResults</code> makes the status codes part of the method's type, so they appear in the OpenAPI document and are easy to unit test.</li>
+        <li><code>MapGroup</code> shares a prefix (and things like auth or tags) across endpoints, like a router in FastAPI.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>The same thing with a controller</h2>
+<pre><code>[ApiController]
+[Route("api/v1/[controller]")]          // → api/v1/products
+public class ProductsController(IProductRepository repo) : ControllerBase
+{
+    [HttpGet("{id:int}")]
+    public ActionResult&lt;Product&gt; Get(int id)
+    {
+        var product = repo.Find(id);
+        return product is null ? NotFound() : Ok(product);
+    }
+
+    [HttpPost]
+    public ActionResult&lt;Product&gt; Create(CreateProductRequest req)
+    {
+        var p = repo.Add(req.Name, req.Price);
+        return CreatedAtAction(nameof(Get), new { id = p.Id }, p);
+    }
+}
+
+// Program.cs
+builder.Services.AddControllers();
+// ...
+app.MapControllers();</code></pre>
+      <table>
+        <tr><th></th><th>Minimal APIs</th><th>Controllers</th></tr>
+        <tr><td>Style</td><td>Lambdas or methods mapped in code</td><td>Classes, attributes, action methods</td></tr>
+        <tr><td>Template default</td><td>Yes (<code>dotnet new webapi</code>)</td><td><code>--use-controllers</code></td></tr>
+        <tr><td>Validation</td><td><code>AddValidation()</code> (.NET 10+)</td><td>Automatic with <code>[ApiController]</code></td></tr>
+        <tr><td>Where you'll see it</td><td>New services and microservices</td><td>Most existing company code</td></tr>
+      </table>
+      <p class="small">Learn both: many existing codebases are controller-based.</p>
+    </section>
+
+    <section class="card">
+      <h2>Dependency injection and lifetimes</h2>
+      <p>You <strong>register</strong> services once in <code>Program.cs</code>. ASP.NET Core then <strong>creates and passes</strong> them to your endpoints, controllers and other services through their constructors or parameters. Code depends on interfaces, so tests can swap in fakes.</p>
+<pre><code>builder.Services.AddSingleton&lt;IClock, SystemClock&gt;();         // one for the whole app
+builder.Services.AddScoped&lt;IOrderService, OrderService&gt;();    // one per HTTP request
+builder.Services.AddTransient&lt;IPriceFormatter, PriceFormatter&gt;(); // new each time
+builder.Services.AddDbContext&lt;ShopDb&gt;(o =&gt;                    // DbContext is scoped
+    o.UseNpgsql(builder.Configuration.GetConnectionString("Shop")));</code></pre>
+      <table>
+        <tr><th>Lifetime</th><th>Instances</th><th>Good for</th></tr>
+        <tr><td>Singleton</td><td>One for the app's lifetime</td><td>Caches, config wrappers, stateless helpers. Must be thread-safe.</td></tr>
+        <tr><td>Scoped</td><td>One per request</td><td>EF Core <code>DbContext</code>, unit-of-work, per-request user info</td></tr>
+        <tr><td>Transient</td><td>New every time it's requested</td><td>Small, lightweight, stateless services</td></tr>
+      </table>
+      <p class="small"><strong>Captive dependency:</strong> a singleton that takes a scoped service keeps that one instance forever (for example one <code>DbContext</code> shared by all requests). In the Development environment ASP.NET Core validates scopes and throws an error at start-up. Never inject a shorter-lived service into a longer-lived one.</p>
+    </section>
+
+    <section class="card">
+      <h2>The middleware pipeline</h2>
+      <p>Each piece of middleware can act on the request, call <code>next</code>, then act on the response on the way back. <strong>Order matters</strong>: it is the order you write them in <code>Program.cs</code>.</p>
+<pre><code>app.UseExceptionHandler();     // first, so it catches errors from everything after it
+app.UseHttpsRedirection();
+app.UseCors();
+app.UseAuthentication();       // who are you?
+app.UseAuthorization();        // are you allowed? (must come after authentication)
+
+app.Use(async (context, next) =&gt;              // custom inline middleware
+{
+    var sw = System.Diagnostics.Stopwatch.StartNew();
+    await next(context);                       // run the rest of the pipeline
+    app.Logger.LogInformation("{Method} {Path} took {Ms} ms",
+        context.Request.Method, context.Request.Path, sw.ElapsedMilliseconds);
+});
+
+app.MapControllers();          // endpoints run at the end</code></pre>
+      <p class="small"><code>Use</code> passes on to the next step. <code>Run</code> ends the pipeline (terminal middleware). <code>Map</code> branches by path. If a middleware doesn't call <code>next</code>, it short-circuits the request, which is how the HTTPS redirect and auth return early.</p>
+    </section>
+
+    <section class="card">
+      <h2>Configuration and appsettings</h2>
+<pre><code>{
+  "ConnectionStrings": { "Shop": "Host=localhost;Database=shop;Username=app" },
+  "Payment": { "BaseUrl": "https://sandbox.pay.example", "TimeoutSeconds": 10 },
+  "Logging": { "LogLevel": { "Default": "Information" } }
+}</code></pre>
+      <p>Settings are layered. A later source overrides an earlier one:</p>
+      <ol>
+        <li><code>appsettings.json</code></li>
+        <li><code>appsettings.{Environment}.json</code> (environment from <code>ASPNETCORE_ENVIRONMENT</code>)</li>
+        <li>User secrets (Development only): <code>dotnet user-secrets set "Payment:ApiKey" "..."</code></li>
+        <li>Environment variables: <code>Payment__TimeoutSeconds=5</code> (double underscore = <code>:</code>)</li>
+        <li>Command-line arguments</li>
+      </ol>
+      <p>Read a section into a typed class with the <strong>options pattern</strong>:</p>
+<pre><code>public class PaymentOptions
+{
+    public string BaseUrl { get; set; } = "";
+    public int TimeoutSeconds { get; set; }
+}
+
+builder.Services.Configure&lt;PaymentOptions&gt;(builder.Configuration.GetSection("Payment"));
+
+// then inject IOptions&lt;PaymentOptions&gt; and read options.Value.TimeoutSeconds</code></pre>
+      <p class="small">Never commit real passwords or API keys in <code>appsettings.json</code>. Use user secrets locally and environment variables or a secret store (such as AWS Secrets Manager or Azure Key Vault) in production.</p>
+    </section>
+
+    <section class="card">
+      <h2>Model validation and OpenAPI</h2>
+<pre><code>using System.ComponentModel.DataAnnotations;
+
+public class CreateProductRequest
+{
+    [Required, StringLength(80, MinimumLength = 2)]
+    public string Name { get; set; } = "";
+
+    [Range(0.01, 10000)]
+    public decimal Price { get; set; }
+}</code></pre>
+      <ul>
+        <li><strong>Controllers</strong> with <code>[ApiController]</code> check these rules automatically and return <strong>400</strong> with a <code>ValidationProblemDetails</code> body listing each failing field.</li>
+        <li><strong>Minimal APIs</strong> in .NET 10+ do the same after <code>builder.Services.AddValidation()</code>. Turn it off for one endpoint with <code>.DisableValidation()</code>.</li>
+        <li>Validation checks the <em>shape</em> of input. Business rules (is the product name already taken?) still belong in your service code.</li>
+      </ul>
+      <p><strong>OpenAPI:</strong> the template uses the <code>Microsoft.AspNetCore.OpenApi</code> package. <code>AddOpenApi()</code> plus <code>MapOpenApi()</code> serves the document at <code>/openapi/v1.json</code>, and since .NET 10 it is <strong>OpenAPI 3.1</strong> by default. The template no longer includes Swashbuckle, so it has no UI by default; add one (such as Swagger UI or Scalar) if you want to click through the endpoints, or use the <code>.http</code> file the template creates.</p>
+    </section>
+
+    <section class="card">
+      <h2>Real tasks in a junior role</h2>
+      <h3>"Orders from different users are getting mixed up"</h3>
+      <p><strong>Cause:</strong> a service registered as a <strong>singleton</strong> stores per-request data (the current user or a <code>DbContext</code>) in a field, so all requests share it. <strong>Fix:</strong> register it as <strong>scoped</strong>, keep singletons stateless and thread-safe, and check the other registrations for the same problem.</p>
+      <h3>"Every request returns 401 even with a valid token"</h3>
+      <p><strong>Cause:</strong> <code>UseAuthorization()</code> runs before <code>UseAuthentication()</code>, or authentication was never added, so no user is set when the check runs. <strong>Fix:</strong> put <code>UseAuthentication()</code> before <code>UseAuthorization()</code> and confirm the scheme is registered in <code>AddAuthentication()</code>.</p>
+      <h3>"It works on my machine but production can't reach the database"</h3>
+      <p><strong>Cause:</strong> the connection string lives in <code>appsettings.Development.json</code> or user secrets, which aren't used in Production. <strong>Fix:</strong> set <code>ConnectionStrings__Shop</code> as an environment variable or secret in the hosting platform, and read it with <code>GetConnectionString("Shop")</code>.</p>
+      <h3>"The API accepts products with an empty name"</h3>
+      <p><strong>Cause:</strong> a minimal API project with no validation turned on, or a request class with no attributes. <strong>Fix:</strong> add <code>[Required]</code> and <code>[StringLength]</code>, call <code>AddValidation()</code> (or use <code>[ApiController]</code>), and add a test that posts an empty name and expects 400.</p>
+    </section>
+
+    <section class="card mistakes">
+      <h2>Common mistakes</h2>
+      <ul>
+        <li>Injecting a scoped service (like <code>DbContext</code>) into a singleton.</li>
+        <li>Wrong middleware order, especially exception handling not first or authorisation before authentication.</li>
+        <li>Secrets committed to <code>appsettings.json</code> in Git.</li>
+        <li>Returning EF Core entities straight from endpoints instead of DTOs, which leaks columns and causes loops in JSON.</li>
+        <li>Blocking on async code with <code>.Result</code> or <code>.Wait()</code> instead of <code>await</code>.</li>
+        <li>Following a .NET 6 tutorial that uses <code>Startup.cs</code> and Swashbuckle, then being confused by the new template.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Kestrel</dt><dd>The cross-platform web server built into ASP.NET Core.</dd>
+        <dt>Minimal API</dt><dd>Endpoints mapped with <code>MapGet</code>, <code>MapPost</code> and so on, without controller classes.</dd>
+        <dt>Controller</dt><dd>A class deriving from <code>ControllerBase</code> whose action methods handle requests.</dd>
+        <dt>Middleware</dt><dd>A step in the request pipeline that can handle, change or short-circuit a request.</dd>
+        <dt>Service lifetime</dt><dd>How long DI keeps an instance: singleton, scoped (per request) or transient.</dd>
+        <dt>Options pattern</dt><dd>Binding a configuration section to a typed class, injected as <code>IOptions&lt;T&gt;</code>.</dd>
+        <dt>LTS / STS</dt><dd>Long-term support (even versions, 3 years) and standard-term support (odd versions, 2 years).</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"For my MSc I built a banking app in C# with .NET MAUI, so I'm comfortable with C#, async/await and dependency injection. My dissertation API was in FastAPI, and I've been learning ASP.NET Core to do the same in .NET: minimal APIs and controllers, DI lifetimes, the middleware pipeline and configuration. I'd keep endpoints thin, put logic in scoped services behind interfaces, and validate input with DTOs."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <dl class="iq">
+        <dt>Explain singleton, scoped and transient.</dt>
+        <dd>Singleton is one instance for the app's lifetime. Scoped is one per HTTP request, which suits a DbContext. Transient is a new instance every time it is resolved. Don't inject a scoped service into a singleton.</dd>
+        <dt>What is middleware, and why does order matter?</dt>
+        <dd>Middleware is a chain of components each request passes through. Each can act before and after calling the next one, or stop the request. Order matters because, for example, the exception handler must wrap everything, and authentication must run before authorisation.</dd>
+        <dt>Minimal APIs or controllers?</dt>
+        <dd>Both run on the same framework. Minimal APIs are lighter and the template default; controllers suit large APIs with many filters and conventions. I'd follow the existing codebase.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. Which lifetime gives one instance per HTTP request?</p>
+        <button class="opt">Singleton</button><button class="opt">Transient</button><button class="opt" data-right>Scoped</button>
+        <div class="why">Scoped services live for one request. EF Core's <code>DbContext</code> is registered as scoped by default.</div>
+      </div>
+      <div class="q">
+        <p>2. Which line should come first in the pipeline?</p>
+        <button class="opt" data-right>app.UseExceptionHandler()</button><button class="opt">app.UseAuthorization()</button><button class="opt">app.MapControllers()</button>
+        <div class="why">The exception handler must wrap all later middleware so it can catch their errors.</div>
+      </div>
+      <div class="q">
+        <p>3. How do you override <code>Payment:TimeoutSeconds</code> with an environment variable?</p>
+        <button class="opt">PAYMENT.TIMEOUTSECONDS=5</button><button class="opt" data-right>Payment__TimeoutSeconds=5</button><button class="opt">Payment:TimeoutSeconds=5 only in appsettings</button>
+        <div class="why">A double underscore stands for the <code>:</code> separator and works on every operating system.</div>
+      </div>
+      <div class="q">
+        <p>4. What does <code>dotnet new webapi</code> create by default?</p>
+        <button class="opt">A controller-based API with Swashbuckle</button><button class="opt">A Razor Pages site</button><button class="opt" data-right>A minimal API project with OpenAPI support</button>
+        <div class="why">Minimal APIs are the default. Add <code>--use-controllers</code> for controllers.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (45 min)</h2>
+      <ol class="steps">
+        <li>Install the free .NET 10 SDK and the C# Dev Kit extension for VS Code. Check with <code>dotnet --version</code>.</li>
+        <li>Run <code>dotnet new webapi -n ShopApi</code>, then <code>dotnet run</code>. Open <code>/openapi/v1.json</code> on the port shown in the terminal.</li>
+        <li>Replace the sample with the products API above: an <code>IProductRepository</code> interface, an in-memory class, and <code>MapGroup("/api/v1/products")</code> with GET, GET by id and POST.</li>
+        <li>Add <code>CreateProductRequest</code> with <code>[Required]</code> and <code>[Range]</code>, call <code>AddValidation()</code>, and send an empty name from the <code>.http</code> file. You should get 400 with field errors.</li>
+        <li>Add the timing middleware, put a <code>Payment</code> section in <code>appsettings.json</code>, bind it with <code>Configure&lt;PaymentOptions&gt;</code>, and override it with an environment variable.</li>
+        <li>Make a second project with <code>--use-controllers</code> and compare the two. Push both to GitHub.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://learn.microsoft.com/en-us/aspnet/core/tutorials/min-web-api?view=aspnetcore-10.0">Microsoft Learn – Tutorial: Create a minimal API with ASP.NET Core</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/aspnet/core/fundamentals/dependency-injection?view=aspnetcore-10.0">Microsoft Learn – Dependency injection in ASP.NET Core</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/aspnet/core/fundamentals/middleware/?view=aspnetcore-10.0">Microsoft Learn – ASP.NET Core middleware</a></li>
+        <li><a href="https://learn.microsoft.com/aspnet/core/release-notes/aspnetcore-10.0">Microsoft Learn – What's new in ASP.NET Core in .NET 10</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-new-sdk-templates">Microsoft Learn – .NET default templates for dotnet new</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/dotnet/core/releases-and-support">Microsoft Learn – .NET releases, patches and support</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-07-fastapi.html">← Day 7: Building an API with Python and FastAPI</a>
+      <a href="day-09-auth-jwt-oauth.html">Day 9: Authentication: sessions, JWT and OAuth 2.0 →</a>
+    </nav>
+  </main>
+  <footer>Software Engineering Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
