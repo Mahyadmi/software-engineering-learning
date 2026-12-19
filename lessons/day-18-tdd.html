@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 18: Test-driven development · Software Engineering Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-18-tdd">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Software Engineering <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 4 · Day 18</p>
+      <h1>Test-driven development</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">Testing</span><span class="badge">pytest</span><span class="badge">Interviews</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p><strong>Test-driven development (TDD)</strong> means writing a failing test <em>before</em> the code that makes it pass. You work in tiny loops: <strong>red</strong> (a failing test), <strong>green</strong> (the simplest code that passes), <strong>refactor</strong> (tidy up while the tests stay green).</p>
+      <p>The result is code that is tested by design and built in small, safe steps. Today you will follow a full kata in Python with pytest, seeing every failure before every fix.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: red, green, refactor</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="The red-green-refactor cycle">
+<defs><marker id="s18" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="43" r="15" fill="#0f7b6c"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Pick the next small behaviour</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">Name it as a test:</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">test_empty_string_returns_zero</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#s18)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="143" r="15" fill="#0f7b6c"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Red: write a failing test</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Run it and watch it fail</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">for the reason you expect.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#s18)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="243" r="15" fill="#0f7b6c"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Green: simplest code</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Just enough to pass.</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">Hard-coding is fine for now.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#s18)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="343" r="15" fill="#0f7b6c"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Refactor</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Rename, remove duplication.</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">The tests must stay green.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#s18)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="443" r="15" fill="#0f7b6c"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Repeat</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Next case: edge, error, then</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">the next small feature.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#s18)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Working, tested design</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Every line exists because a</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">test asked for it.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>The three rules of the loop</h2>
+      <table>
+        <tr><th>Step</th><th>You do</th><th>You don't</th></tr>
+        <tr><td>Red</td><td>Write one small test for the next behaviour. Run it and see it fail for the expected reason.</td><td>Write several tests at once, or skip running it</td></tr>
+        <tr><td>Green</td><td>Write the simplest code that makes all tests pass. Faking it is allowed.</td><td>Add features no test asked for</td></tr>
+        <tr><td>Refactor</td><td>Rename, extract functions, remove duplication in code and tests. Re-run after each change.</td><td>Change behaviour; that needs a new red test</td></tr>
+      </table>
+      <p>Why watch it fail? A test that has never been red might be passing for the wrong reason (wrong import, a typo, no assert). The red step proves the test can catch a bug.</p>
+    </section>
+
+    <section class="card">
+      <h2>Worked kata: a string calculator</h2>
+      <p>The task: write <code>add(numbers: str) -> int</code>. An empty string gives 0; numbers are separated by commas or new lines; negative numbers raise an error listing them. Install pytest, create an empty folder, and follow along. Every output below is trimmed from a real run.</p>
+
+      <h3>Step 1 · Red: empty string returns 0</h3>
+<pre><code># test_calculator.py
+from calculator import add
+
+def test_empty_string_returns_zero():
+    assert add("") == 0</code></pre>
+<pre><code>$ pytest -q
+E   ModuleNotFoundError: No module named 'calculator'
+1 error in 0.06s</code></pre>
+      <p>That is a valid red: the code doesn't exist yet.</p>
+      <h3>Step 1 · Green: the simplest thing</h3>
+<pre><code># calculator.py
+def add(numbers: str) -> int:
+    return 0</code></pre>
+<pre><code>$ pytest -q
+1 passed</code></pre>
+      <p>Returning a constant feels like cheating. It isn't: the next test will force real logic, and you only write logic a test demands.</p>
+
+      <h3>Step 2 · Red: a single number</h3>
+<pre><code>def test_single_number_returns_its_value():
+    assert add("4") == 4</code></pre>
+<pre><code>>       assert add("4") == 4
+E       AssertionError: assert 0 == 4
+E        +  where 0 = add('4')
+1 failed, 1 passed</code></pre>
+      <h3>Step 2 · Green</h3>
+<pre><code>def add(numbers: str) -> int:
+    if numbers == "":
+        return 0
+    return int(numbers)</code></pre>
+<pre><code>2 passed</code></pre>
+
+      <h3>Step 3 · Red: two numbers</h3>
+<pre><code>def test_two_numbers_are_summed():
+    assert add("1,2") == 3</code></pre>
+<pre><code>E       ValueError: invalid literal for int() with base 10: '1,2'
+1 failed, 2 passed</code></pre>
+      <h3>Step 3 · Green</h3>
+<pre><code>def add(numbers: str) -> int:
+    if numbers == "":
+        return 0
+    return sum(int(n) for n in numbers.split(","))</code></pre>
+<pre><code>3 passed</code></pre>
+
+      <h3>Step 4 · Red, then green: new lines as separators</h3>
+<pre><code>def test_newline_also_separates_numbers():
+    assert add("1\n2,3") == 6</code></pre>
+<pre><code>FAILED test_calculator.py::test_newline_also_separates_numbers - ValueError: ...
+1 failed, 3 passed</code></pre>
+<pre><code>def add(numbers: str) -> int:
+    if numbers == "":
+        return 0
+    return sum(int(n) for n in numbers.replace("\n", ",").split(","))</code></pre>
+<pre><code>4 passed</code></pre>
+
+      <h3>Step 5 · Red: negatives are rejected</h3>
+<pre><code>import pytest
+
+def test_negative_numbers_are_rejected_and_listed():
+    with pytest.raises(ValueError, match="negatives not allowed: -2, -5"):
+        add("1,-2,3,-5")</code></pre>
+<pre><code>E       Failed: DID NOT RAISE ValueError
+1 failed, 4 passed</code></pre>
+      <h3>Step 5 · Green and refactor</h3>
+      <p>Now the function does two jobs (parsing and checking), so we extract the parsing while making the test pass:</p>
+<pre><code># calculator.py
+def _parse(numbers: str) -> list[int]:
+    if numbers == "":
+        return []
+    return [int(n) for n in numbers.replace("\n", ",").split(",")]
+
+
+def add(numbers: str) -> int:
+    values = _parse(numbers)
+    negatives = [n for n in values if n &lt; 0]
+    if negatives:
+        raise ValueError("negatives not allowed: " + ", ".join(map(str, negatives)))
+    return sum(values)</code></pre>
+      <p>Refactoring applies to tests too. Four tests have the same shape, so they become one parametrized test:</p>
+<pre><code># test_calculator.py
+import pytest
+from calculator import add
+
+@pytest.mark.parametrize(
+    "numbers, expected",
+    [("", 0), ("4", 4), ("1,2", 3), ("1\n2,3", 6)],
+)
+def test_add_sums_numbers(numbers, expected):
+    assert add(numbers) == expected
+
+def test_negative_numbers_are_rejected_and_listed():
+    with pytest.raises(ValueError, match="negatives not allowed: -2, -5"):
+        add("1,-2,3,-5")</code></pre>
+<pre><code>$ pytest -v
+test_calculator.py::test_add_sums_numbers[-0] PASSED
+test_calculator.py::test_add_sums_numbers[4-4] PASSED
+test_calculator.py::test_add_sums_numbers[1,2-3] PASSED
+test_calculator.py::test_add_sums_numbers[1\n2,3-6] PASSED
+test_calculator.py::test_negative_numbers_are_rejected_and_listed PASSED
+5 passed</code></pre>
+      <p class="small">Next steps if you want to continue: ignore numbers over 1000, then support a custom separator such as <code>"//;\n1;2"</code>. One red test at a time.</p>
+    </section>
+
+    <section class="card">
+      <h2>TDD in C#</h2>
+      <p>The loop is identical with xUnit. Microsoft Learn's own xUnit tutorial uses TDD: it writes a failing <code>IsPrime</code> test before the method does anything.</p>
+<pre><code>[Fact]
+public void Add_EmptyString_ReturnsZero()
+{
+    Assert.Equal(0, StringCalculator.Add(""));
+}
+
+[Theory]
+[InlineData("4", 4)]
+[InlineData("1,2", 3)]
+public void Add_Numbers_ReturnsSum(string numbers, int expected)
+{
+    Assert.Equal(expected, StringCalculator.Add(numbers));
+}</code></pre>
+      <p>Run <code>dotnet test</code> after every small change, exactly as you ran <code>pytest</code>.</p>
+    </section>
+
+    <section class="card">
+      <h2>Benefits and trade-offs</h2>
+      <table>
+        <tr><th>Benefits</th><th>Costs and limits</th></tr>
+        <tr><td>Every behaviour has a test from day one</td><td>Feels slower at first, especially while learning</td></tr>
+        <tr><td>Forces small, decoupled, testable designs</td><td>Hard for UI layout, exploratory spikes or unclear requirements</td></tr>
+        <tr><td>Safe refactoring: green tests mean nothing broke</td><td>Tests coupled to internals make refactoring harder, not easier</td></tr>
+        <tr><td>Tests document how the code is meant to be used</td><td>Doesn't replace integration tests or thinking about design</td></tr>
+        <tr><td>Short loops mean bugs are found within minutes</td><td>Needs discipline to keep steps small under deadline pressure</td></tr>
+      </table>
+      <h3>TDD versus writing tests afterwards</h3>
+      <ul>
+        <li><strong>Test-first</strong>: you design the API from the caller's side and only write code a test needs. You always see each test fail.</li>
+        <li><strong>Test-after</strong>: quicker when exploring, but tests tend to confirm what the code already does (including its bugs), and awkward code is harder to test.</li>
+        <li>In practice many teams mix them: TDD for business logic and bug fixes, tests-after for thin glue code. For a <strong>bug fix</strong>, always start with a test that reproduces the bug and fails.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>BDD in brief: Given / When / Then</h2>
+      <p><strong>Behaviour-driven development</strong> grew out of TDD. It describes behaviour in language the business can read, usually in Gherkin:</p>
+<pre><code>Feature: Member discount
+  Scenario: Members get 10% off
+    Given a basket worth £50
+    And the customer is a member
+    When they check out
+    Then the total is £45</code></pre>
+      <p>Each line is linked to a step function in code. Tools include behave and pytest-bdd for Python, and Reqnroll for .NET (the community successor to SpecFlow, which reached end of life). Even without these tools, you can write normal unit tests in Given/When/Then style; it is the same idea as Arrange/Act/Assert.</p>
+    </section>
+
+    <section class="card">
+      <h2>TDD in interviews</h2>
+      <ul>
+        <li>In a live coding round, say "I'll start with a test for the simplest case", then write it. This shows a habit, not just knowledge.</li>
+        <li>Pick tiny steps: empty input, one item, two items, then the edge cases and errors.</li>
+        <li>Think aloud at each stage: "It's red because the function doesn't exist; now the simplest code; now I'll refactor".</li>
+        <li>If there's no test framework in the online editor, plain <code>assert</code> statements at the bottom of the file still work.</li>
+        <li>For take-home tasks, commit in red/green steps so reviewers can see the process in the Git history.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Real tasks in a junior role</h2>
+      <h3>"Fix the bug where an order total ignores the delivery fee"</h3>
+      <p><strong>Cause:</strong> a code path for one delivery option skips adding the fee, and no test covered that path. <strong>Fix:</strong> first write a test that reproduces the bug and watch it fail, then fix the code. The test stays as a guard against the same regression.</p>
+      <h3>"Add a new rule: no discount on gift cards"</h3>
+      <p><strong>Cause:</strong> a new requirement in existing, tested code. <strong>Fix:</strong> write the red test "gift card in basket gets no discount", make it pass with the smallest change, run the full suite, then refactor the discount rules if they have become messy.</p>
+      <h3>"The tests I wrote first all pass straight away"</h3>
+      <p><strong>Cause:</strong> the tests weren't run before the code was written, or they test the wrong thing (no assert, wrong function imported). <strong>Fix:</strong> always run the new test and see it fail with the expected message before writing any code.</p>
+      <h3>"TDD is slowing my ticket down"</h3>
+      <p><strong>Cause:</strong> steps are too large, or the code under test calls the database and network directly. <strong>Fix:</strong> take smaller steps, inject dependencies so tests use fakes, and keep TDD for the logic while testing glue code with a few integration tests.</p>
+    </section>
+
+    <section class="card mistakes">
+      <h2>Common mistakes</h2>
+      <ul>
+        <li>Writing all the tests first, then all the code. TDD is one test at a time.</li>
+        <li>Skipping the red step, so you never know the test can fail.</li>
+        <li>Writing much more code than the current test needs in the green step.</li>
+        <li>Skipping refactor, so the code works but grows messy.</li>
+        <li>Refactoring while a test is red; get to green first.</li>
+        <li>Testing private helpers like <code>_parse</code> directly; test through the public behaviour instead.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>TDD</dt><dd>Test-driven development: write a failing test, make it pass, refactor, repeat.</dd>
+        <dt>Red-green-refactor</dt><dd>The three-step cycle at the heart of TDD.</dd>
+        <dt>Kata</dt><dd>A small practice exercise repeated to build a habit.</dd>
+        <dt>Refactoring</dt><dd>Changing the structure of code without changing its behaviour.</dd>
+        <dt>Regression test</dt><dd>A test written for a fixed bug so it can't silently return.</dd>
+        <dt>BDD</dt><dd>Behaviour-driven development: specifying behaviour as Given/When/Then scenarios.</dd>
+        <dt>Gherkin</dt><dd>The plain-text format for BDD scenarios (Feature, Scenario, Given, When, Then).</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"I've been practising TDD with katas in Python and pytest: I write one small failing test, make it pass with the simplest code, then refactor while it stays green. I find it most useful for business rules and for bug fixes, where I start with a test that reproduces the bug. For quick spikes I'm pragmatic and add tests once the design settles."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <dl class="iq">
+        <dt>What is red-green-refactor?</dt>
+        <dd>Red: write a small test and see it fail. Green: write the simplest code that passes. Refactor: improve the code and tests without changing behaviour, keeping everything green. Then repeat with the next behaviour.</dd>
+        <dt>When would you not use TDD?</dt>
+        <dd>For throwaway spikes when I'm still exploring, or for visual UI layout. I'd still add tests once the approach is clear, and I'd always start a bug fix with a failing test.</dd>
+        <dt>How is BDD different from TDD?</dt>
+        <dd>BDD uses the same test-first idea but describes behaviour in business language with Given/When/Then, so testers and product owners can read and agree the scenarios.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. What is the first step of the TDD loop?</p>
+        <button class="opt">Write the production code</button><button class="opt" data-right>Write a failing test</button><button class="opt">Refactor existing code</button>
+        <div class="why">Red comes first: a small test that fails for the expected reason.</div>
+      </div>
+      <div class="q">
+        <p>2. In the green step, what code should you write?</p>
+        <button class="opt" data-right>The simplest code that makes the tests pass</button><button class="opt">The complete, final design</button><button class="opt">Code for the next three features too</button>
+        <div class="why">Just enough to pass. Design improvements happen in refactor, driven by the next tests.</div>
+      </div>
+      <div class="q">
+        <p>3. You must fix a reported bug. A good TDD start is…</p>
+        <button class="opt">Fix it, then check by hand</button><button class="opt">Delete the related tests</button><button class="opt" data-right>Write a test that reproduces the bug and fails</button>
+        <div class="why">The failing test proves the bug exists, proves your fix works, and stops it coming back.</div>
+      </div>
+      <div class="q">
+        <p>4. During refactoring, the tests should…</p>
+        <button class="opt">Be switched off temporarily</button><button class="opt" data-right>Stay green after every small change</button><button class="opt">Go red to show progress</button>
+        <div class="why">Refactoring changes structure, not behaviour, so the tests must keep passing.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (40 min)</h2>
+      <ol class="steps">
+        <li>Create a folder and virtual environment, then <code>pip install pytest</code>. Open it in VS Code with the Python extension's Testing panel.</li>
+        <li>Repeat the string calculator kata from this lesson without copying: one test, run it, see red, make it green, refactor.</li>
+        <li>Extend it with two new rules, test first: numbers over 1000 are ignored, and <code>"//;\n1;2"</code> sets a custom separator.</li>
+        <li>Commit after every green step (<code>git commit -m "green: ignore numbers over 1000"</code>) so the history shows the cycle.</li>
+        <li>Optional with the .NET SDK: do the first four steps again in C# with xUnit and <code>dotnet test</code>.</li>
+        <li>Push to a free GitHub repository; it's a small but real example of how you work.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://learn.microsoft.com/en-us/dotnet/core/testing/unit-testing-csharp-with-xunit">Microsoft Learn – Unit testing C# with xUnit (TDD approach)</a></li>
+        <li><a href="https://docs.pytest.org/en/stable/getting-started.html">pytest – Get started</a></li>
+        <li><a href="https://docs.pytest.org/en/stable/example/parametrize.html">pytest – Parametrizing tests</a></li>
+        <li><a href="https://cucumber.io/docs/gherkin/reference/">Cucumber – Gherkin reference</a></li>
+        <li><a href="https://xunit.net/docs/getting-started/v3/getting-started">xUnit.net – Getting started with v3</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-17-mocks-integration-tests.html">← Day 17: Mocks and integration tests</a>
+      <a href="day-19-code-review-static-analysis.html">Day 19: Code review and static analysis →</a>
+    </nav>
+  </main>
+  <footer>Software Engineering Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
