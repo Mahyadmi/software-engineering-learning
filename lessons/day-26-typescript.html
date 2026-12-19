@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 26: JavaScript and TypeScript essentials · Software Engineering Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-26-typescript">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Software Engineering <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 6 · Day 26</p>
+      <h1>JavaScript and TypeScript essentials</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">JavaScript</span><span class="badge">TypeScript</span><span class="badge">Front end</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p><strong>JavaScript</strong> runs in every browser and, through <strong>Node.js</strong>, on servers and build tools. Modern JS means <code>const</code>/<code>let</code>, arrow functions, destructuring, array methods such as <code>map</code> and <code>filter</code>, and <code>async</code>/<code>await</code> for anything that waits on the network.</p>
+      <p><strong>TypeScript</strong> is JavaScript plus types. The compiler, <code>tsc</code>, checks your code before it runs, then removes the types to produce plain JS. Many React, Angular and Node jobs expect it.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: from TypeScript to running code</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="From TypeScript source to running JavaScript">
+<defs><marker id="s26" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="43" r="15" fill="#0f7b6c"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Write TypeScript</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">orders.ts: code plus types such</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">as interface Order and Status.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#s26)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="143" r="15" fill="#0f7b6c"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">The editor checks it live</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">VS Code underlines mistakes and</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">auto-completes known fields.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#s26)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="243" r="15" fill="#0f7b6c"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">tsc type-checks the project</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Rules come from tsconfig.json;</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">strict is on by default.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#s26)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="343" r="15" fill="#0f7b6c"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Types are erased</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">tsc writes plain JavaScript to</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">dist/. Nothing is checked later.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#s26)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="443" r="15" fill="#0f7b6c"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">JavaScript runs</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">In the browser or in Node.js;</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">async code waits on Promises.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#s26)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Fewer bugs reach users</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Typos and undefined values are</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">caught before the code ships.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Variables, types and equality</h2>
+<pre><code>const taxRate = 0.2;   // can't be reassigned: use by default
+let total = 0;         // can be reassigned
+total += 10;
+// var: old, function-scoped. Avoid it in new code.</code></pre>
+      <table>
+        <tr><th>Type</th><th>Example</th><th><code>typeof</code></th></tr>
+        <tr><td>string</td><td><code>"Ana"</code>, <code>`Hi ${name}`</code></td><td>"string"</td></tr>
+        <tr><td>number</td><td><code>42</code>, <code>0.1</code> (all numbers are 64-bit floats)</td><td>"number"</td></tr>
+        <tr><td>bigint</td><td><code>10n</code></td><td>"bigint"</td></tr>
+        <tr><td>boolean</td><td><code>true</code></td><td>"boolean"</td></tr>
+        <tr><td>undefined</td><td>A variable with no value yet</td><td>"undefined"</td></tr>
+        <tr><td>null</td><td>"Deliberately empty"</td><td>"object" (a famous quirk)</td></tr>
+        <tr><td>object</td><td><code>{}</code>, <code>[]</code>, functions, dates</td><td>"object" / "function"</td></tr>
+      </table>
+<pre><code>0 == "0"          // true : == converts types first
+0 === "0"         // false: === compares type and value. Always use ===
+0.1 + 0.2         // 0.30000000000000004 : use integer pence for money
+
+// Falsy values: false, 0, "", null, undefined, NaN. Everything else is truthy,
+// including "0", [] and {}.
+const qty = 0;
+qty || 5          // 5  : || replaces ANY falsy value
+qty ?? 5          // 0  : ?? replaces only null or undefined</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Functions, objects and arrays</h2>
+<pre><code>function addVat(price) {
+  return price * (1 + taxRate);
+}
+const addVatArrow = (price) =&gt; price * (1 + taxRate);   // arrow function
+
+const order = {
+  id: 42,
+  customer: "Ana",
+  items: [
+    { sku: "A1", qty: 2, price: 5 },
+    { sku: "B2", qty: 1, price: 20 },
+  ],
+};
+
+// Destructuring, with a default value
+const { id, customer, status = "new" } = order;
+const [first, ...rest] = order.items;
+
+// Spread: copy and override (the original is unchanged)
+const paid = { ...order, status: "paid" };
+const moreItems = [...order.items, { sku: "C3", qty: 3, price: 1 }];
+
+// Optional chaining: no crash if address is missing
+order.address?.postcode;   // undefined</code></pre>
+      <p class="small">Arrow functions don't have their own <code>this</code>; they use the surrounding one. That makes them ideal for callbacks, but don't use them as object methods that rely on <code>this</code>.</p>
+      <h3>map, filter and reduce</h3>
+<pre><code>const lineTotals = order.items.map(i =&gt; i.qty * i.price);         // [10, 20]
+const expensive  = order.items.filter(i =&gt; i.price &gt; 10)
+                              .map(i =&gt; i.sku);                     // ["B2"]
+const sum = order.items.reduce((acc, i) =&gt; acc + i.qty * i.price, 0); // 30
+
+[5, 1, 10].sort();                  // [1, 10, 5]  sorts as strings!
+[5, 1, 10].sort((a, b) =&gt; a - b);   // [1, 5, 10]</code></pre>
+      <table>
+        <tr><th>Task</th><th>JavaScript</th><th>Python</th><th>C#</th></tr>
+        <tr><td>Transform</td><td><code>xs.map(x =&gt; x * 2)</code></td><td><code>[x * 2 for x in xs]</code></td><td><code>xs.Select(x =&gt; x * 2)</code></td></tr>
+        <tr><td>Filter</td><td><code>xs.filter(x =&gt; x &gt; 0)</code></td><td><code>[x for x in xs if x &gt; 0]</code></td><td><code>xs.Where(x =&gt; x &gt; 0)</code></td></tr>
+        <tr><td>Total</td><td><code>xs.reduce((a, x) =&gt; a + x, 0)</code></td><td><code>sum(xs)</code></td><td><code>xs.Sum()</code></td></tr>
+        <tr><td>Default if null</td><td><code>a ?? b</code></td><td><code>b if a is None else a</code></td><td><code>a ?? b</code></td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Promises, async/await and fetch</h2>
+      <p>JavaScript runs your code on one thread. Slow work (network, timers, files) returns a <strong>Promise</strong>: a value that will arrive later. <code>await</code> pauses the async function until it does, without blocking anything else.</p>
+<pre><code>async function loadOrder(id) {
+  const res = await fetch(`/api/orders/${id}`);
+  if (!res.ok) {                          // fetch does NOT throw on 404 or 500
+    throw new Error(`HTTP ${res.status}`);
+  }
+  return res.json();                      // also returns a Promise
+}
+
+async function main() {
+  try {
+    const order = await loadOrder(42);
+    // Two independent calls in parallel, not one after the other
+    const [a, b] = await Promise.all([loadOrder(1), loadOrder(2)]);
+    console.log(order, a, b);
+  } catch (err) {
+    console.error("Could not load:", err.message);
+  }
+}
+
+// The older style, still common:
+loadOrder(42).then(o =&gt; console.log(o)).catch(e =&gt; console.error(e));</code></pre>
+      <p class="small">This is the same idea as <code>async</code>/<code>await</code> in Python (asyncio) and C# (<code>Task</code>).</p>
+    </section>
+
+    <section class="card">
+      <h2>Modules</h2>
+<pre><code>// prices.js
+export const VAT = 0.2;
+export function withVat(p) { return p * (1 + VAT); }
+export default function formatGBP(p) { return `£${p.toFixed(2)}`; }
+
+// main.js
+import formatGBP, { withVat, VAT } from "./prices.js";
+console.log(formatGBP(withVat(10)));   // £12.00</code></pre>
+      <p>These are <strong>ES modules</strong>, the standard. In Node, use the <code>.mjs</code> extension or <code>"type": "module"</code> in <code>package.json</code>. Older Node code uses CommonJS: <code>require()</code> and <code>module.exports</code>.</p>
+    </section>
+
+    <section class="card">
+      <h2>Why TypeScript?</h2>
+      <ul>
+        <li>Catches typos, wrong argument types and possible <code>undefined</code> values <strong>before</strong> the code runs.</li>
+        <li>Better auto-complete and safe "rename symbol" in VS Code.</li>
+        <li>Types document the shape of your data, especially API responses.</li>
+        <li>Types are erased at compile time: there is no runtime cost, and <strong>no runtime checking</strong>. Data from an API still needs validation.</li>
+      </ul>
+      <p>The current major version is <strong>TypeScript 7</strong> (7.1 in December 2026). Released in July 2026, it is a native port of the compiler written in Go and is much faster. Since TypeScript 6, <code>strict</code> mode is on by default.</p>
+    </section>
+
+    <section class="card">
+      <h2>TypeScript types in practice</h2>
+<pre><code>// Basic types
+let count: number = 3;
+const tags: string[] = ["paid", "urgent"];
+const pair: [string, number] = ["A1", 2];      // tuple
+
+// An interface describes the shape of an object
+interface Customer {
+  id: number;
+  name: string;
+  email?: string;              // optional
+  readonly createdAt: Date;
+}
+interface VipCustomer extends Customer {
+  discount: number;
+}
+
+// A type alias can name anything, including unions
+type Status = "new" | "paid" | "shipped";
+type Order = { id: number; customer: Customer; status: Status; total: number };
+
+// Narrowing: TypeScript follows your checks
+function formatId(id: string | number): string {
+  if (typeof id === "number") {
+    return id.toFixed(0);      // id is a number here
+  }
+  return id.toUpperCase();     // and a string here
+}
+
+// Discriminated union: a common way to model results
+type Result =
+  | { ok: true; value: Order }
+  | { ok: false; error: string };
+
+function show(r: Result): string {
+  return r.ok ? `#${r.value.id}` : `Error: ${r.error}`;
+}
+
+// Generics: one function, many types
+function firstOrNull&lt;T&gt;(items: T[]): T | null {
+  return items[0] ?? null;
+}
+interface ApiResponse&lt;T&gt; {
+  data: T;
+  status: number;
+}
+const res: ApiResponse&lt;Order[]&gt; = { data: [], status: 200 };</code></pre>
+      <table>
+        <tr><th></th><th><code>interface</code></th><th><code>type</code> alias</th></tr>
+        <tr><td>Object shapes</td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>Unions, tuples, primitives</td><td>No</td><td>Yes</td></tr>
+        <tr><td>Extend</td><td><code>extends</code>; can be re-opened to add fields</td><td>Intersections with <code>&amp;</code>; can't be re-opened</td></tr>
+        <tr><td>Rule of thumb</td><td>Public object shapes and classes</td><td>Unions and everything else</td></tr>
+      </table>
+      <p class="small">If you know C#, generics and interfaces will feel familiar. One difference: TypeScript is <strong>structural</strong>. Any object with the right fields fits the type; it doesn't have to "implement" it by name.</p>
+    </section>
+
+    <section class="card">
+      <h2>Strict mode, tsconfig and tsc</h2>
+<pre><code>npm install -D typescript      # per project, so everyone uses the same version
+npx tsc --version              # Version 7.1.2
+npx tsc --init                 # creates tsconfig.json
+npx tsc                        # type-check and compile to JS
+npx tsc --noEmit               # type-check only (good in CI)</code></pre>
+<pre><code>{
+  "compilerOptions": {
+    "target": "es2022",
+    "module": "nodenext",
+    "rootDir": "src",
+    "outDir": "dist",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "sourceMap": true
+  },
+  "include": ["src"]
+}</code></pre>
+      <p><code>strict</code> switches on a group of checks, most importantly <strong>strictNullChecks</strong>: a value that might be <code>null</code> or <code>undefined</code> must be checked before use. What the errors look like:</p>
+<pre><code>let s: Status = "cancelled";
+// error TS2322: Type '"cancelled"' is not assignable to type 'Status'.
+function len(x: string | undefined) { return x.length; }
+// error TS18048: 'x' is possibly 'undefined'.</code></pre>
+      <p class="small">Recent Node.js versions can run a <code>.ts</code> file directly by stripping the types, but that does <strong>not</strong> type-check. Still run <code>tsc --noEmit</code>.</p>
+    </section>
+
+    <section class="card">
+      <h2>Real tasks in a junior role</h2>
+      <h3>"The page crashes with: Cannot read properties of undefined (reading 'name')"</h3>
+      <p><strong>Cause:</strong> the code reads <code>user.profile.name</code> before the API data has loaded, or for a user without a profile. <strong>Fix:</strong> use <code>user?.profile?.name ?? "Guest"</code>, and in TypeScript mark the field optional so <code>strict</code> forces the check everywhere.</p>
+      <h3>"When the API fails, the screen is blank with no error message"</h3>
+      <p><strong>Cause:</strong> <code>fetch</code> only rejects on network failure, so a 500 response went straight into <code>res.json()</code>. <strong>Fix:</strong> check <code>res.ok</code>, throw on errors, and catch them to show a message.</p>
+      <h3>"A quantity of 0 shows as 1 on the basket page"</h3>
+      <p><strong>Cause:</strong> <code>qty || 1</code> treats 0 as falsy. <strong>Fix:</strong> use <code>qty ?? 1</code>, which only replaces <code>null</code> or <code>undefined</code>.</p>
+      <h3>"After upgrading TypeScript, the build says: Cannot find name 'process'"</h3>
+      <p><strong>Cause:</strong> since TypeScript 6, <code>types</code> defaults to an empty list, so Node's types are no longer loaded automatically. <strong>Fix:</strong> install <code>@types/node</code> as a dev dependency and add <code>"types": ["node"]</code> to <code>tsconfig.json</code>.</p>
+    </section>
+
+    <section class="card mistakes">
+      <h2>Common mistakes</h2>
+      <ul>
+        <li>Using <code>==</code> instead of <code>===</code>.</li>
+        <li>Forgetting <code>await</code>, so you get a Promise instead of the data.</li>
+        <li>Awaiting independent calls one by one in a loop when <code>Promise.all</code> would run them together.</li>
+        <li>Mutating objects and arrays shared with other code, instead of copying with spread.</li>
+        <li>Using <code>any</code> or <code>as SomeType</code> to silence errors. Use <code>unknown</code> and narrow it instead.</li>
+        <li>Trusting TypeScript types for data from an API. Validate it at the boundary.</li>
+        <li>Turning <code>strict</code> off in a new project.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Truthy / falsy</dt><dd>How a value behaves in an <code>if</code>. The falsy values are <code>false</code>, 0, "", null, undefined and NaN.</dd>
+        <dt>Promise</dt><dd>An object for a value that arrives later; it is fulfilled or rejected.</dd>
+        <dt>Destructuring</dt><dd>Unpacking fields or items into variables: <code>const { id } = order</code>.</dd>
+        <dt>ES module</dt><dd>A file using <code>import</code>/<code>export</code>.</dd>
+        <dt>Union type</dt><dd>A value that can be one of several types: <code>string | number</code>.</dd>
+        <dt>Narrowing</dt><dd>TypeScript working out a more specific type after a check.</dd>
+        <dt>Generic</dt><dd>A type parameter, such as <code>T</code>, so code works with many types safely.</dd>
+        <dt>tsc</dt><dd>The TypeScript compiler; type-checks and emits JavaScript.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"JavaScript has been part of my work for years, from building company websites to WordPress development, so I'm comfortable with the DOM, fetch and async/await. I've been learning TypeScript seriously, with strict mode on, interfaces for API responses and union types for states, because it catches undefined errors before they ever reach the browser. Coming from Python and C#, the type system felt natural, especially generics."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <dl class="iq">
+        <dt>What's the difference between == and ===?</dt>
+        <dd><code>==</code> converts types before comparing, so <code>0 == "0"</code> is true. <code>===</code> compares type and value with no conversion. I always use <code>===</code>.</dd>
+        <dt>Interface or type alias?</dt>
+        <dd>Both describe object shapes. Interfaces can be extended and merged, which suits public object shapes. Type aliases can also name unions, tuples and primitives. I use interfaces for objects and types for unions.</dd>
+        <dt>How would you run three API calls at once and wait for all of them?</dt>
+        <dd><code>const [a, b, c] = await Promise.all([f1(), f2(), f3()])</code> inside try/catch. It rejects if any call fails; <code>Promise.allSettled</code> gives every result if I need partial success.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. What does <code>0 ?? 5</code> return?</p>
+        <button class="opt">5</button><button class="opt" data-right>0</button><button class="opt">undefined</button>
+        <div class="why"><code>??</code> only replaces null or undefined. <code>0 || 5</code> would return 5.</div>
+      </div>
+      <div class="q">
+        <p>2. A <code>fetch</code> call gets a 404 response. What happens?</p>
+        <button class="opt">The Promise rejects automatically</button><button class="opt">It returns null</button><button class="opt" data-right>It resolves; you must check <code>res.ok</code></button>
+        <div class="why">fetch rejects only on network errors. HTTP errors are normal responses with <code>ok</code> set to false.</div>
+      </div>
+      <div class="q">
+        <p>3. What happens to TypeScript types when the code runs?</p>
+        <button class="opt" data-right>They are removed; there are no runtime checks</button><button class="opt">The browser checks them</button><button class="opt">They slow the code down</button>
+        <div class="why">tsc erases types. Validate external data yourself.</div>
+      </div>
+      <div class="q">
+        <p>4. Which can a type alias do that an interface cannot?</p>
+        <button class="opt">Describe an object</button><button class="opt">Have optional fields</button><button class="opt" data-right>Name a union such as "new" | "paid"</button>
+        <div class="why">Interfaces describe object shapes; union types need a type alias.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (40 min)</h2>
+      <ol class="steps">
+        <li>Install Node.js (LTS) and check <code>node --version</code>. Create a folder and run <code>npm init -y</code>.</li>
+        <li>In <code>basics.mjs</code>, practise destructuring, spread, <code>map</code>/<code>filter</code>/<code>reduce</code> and <code>??</code> on an <code>orders</code> array. Run it with <code>node basics.mjs</code>.</li>
+        <li>Write an async function that uses <code>fetch</code> to call a public API, such as <code>https://api.github.com/users/&lt;your-username&gt;</code>. Check <code>res.ok</code> and print two fields.</li>
+        <li>Run <code>npm install -D typescript</code> and <code>npx tsc --init</code>. Move the code to <code>src/index.ts</code> and add an interface for the API response.</li>
+        <li>Run <code>npx tsc</code>. Break something on purpose (wrong field name, possible <code>undefined</code>) and read the error. Then run <code>node dist/index.js</code>.</li>
+        <li>Push it to GitHub with a README. It's a small TypeScript portfolio piece.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Language_overview">MDN – JavaScript language overview</a></li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function">MDN – async function</a></li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Destructuring_assignment">MDN – Destructuring</a></li>
+        <li><a href="https://www.typescriptlang.org/docs/handbook/2/everyday-types.html">TypeScript Handbook – Everyday Types</a></li>
+        <li><a href="https://www.typescriptlang.org/docs/handbook/2/narrowing.html">TypeScript Handbook – Narrowing</a></li>
+        <li><a href="https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/">Microsoft – Announcing TypeScript 7.0</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-25-linux-shell.html">← Day 25: Linux and the shell for developers</a>
+      <a href="day-27-react.html">Day 27: React fundamentals →</a>
+    </nav>
+  </main>
+  <footer>Software Engineering Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
