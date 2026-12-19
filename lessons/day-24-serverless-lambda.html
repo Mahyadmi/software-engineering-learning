@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 24: Serverless with AWS Lambda · Software Engineering Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-24-serverless-lambda">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Software Engineering <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 5 · Day 24</p>
+      <h1>Serverless with AWS Lambda</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">AWS</span><span class="badge">Serverless</span><span class="badge">Python</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p><strong>AWS Lambda</strong> runs a function when an <strong>event</strong> happens: an HTTP request, a file landing in S3, a message on a queue or a schedule. You upload code; AWS provides the servers, scales from zero to thousands of copies, and bills you per request and per millisecond of run time.</p>
+      <p>You write a <strong>handler</strong>, give it an <strong>IAM role</strong>, set memory and timeout, and read its output in <strong>CloudWatch Logs</strong>. For multi-step jobs, <strong>Step Functions</strong> chains functions together with retries.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: an S3-triggered pipeline</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="An S3 upload triggering a Lambda function">
+<defs><marker id="s24" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="43" r="15" fill="#0f7b6c"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">A file lands in S3</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">sales.csv is uploaded to the</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">input bucket by a user or app.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#s24)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="143" r="15" fill="#0f7b6c"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">S3 sends an event</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">ObjectCreated event with bucket</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">name and key goes to Lambda.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#s24)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="243" r="15" fill="#0f7b6c"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Lambda finds a sandbox</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Warm one ready? Reuse it. If not,</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">cold start: load code and init.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#s24)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="343" r="15" fill="#0f7b6c"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Your handler runs</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">lambda_handler(event, context)</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">with the function's IAM role.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#s24)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="443" r="15" fill="#0f7b6c"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Result saved and logged</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Summary JSON to the output bucket;</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">logs go to CloudWatch Logs.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#s24)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">You pay for what ran</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Per request plus GB-seconds.</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">No traffic means almost no bill.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>What "serverless" means</h2>
+      <p>There are still servers; you just never see, patch or size them. Serverless services share four traits:</p>
+      <ul>
+        <li><strong>No servers to manage</strong>: AWS patches the OS and runtime.</li>
+        <li><strong>Event-driven</strong>: code runs in response to something happening.</li>
+        <li><strong>Scales automatically</strong>, including down to zero when idle.</li>
+        <li><strong>Pay for use</strong>: no traffic, (almost) no bill.</li>
+      </ul>
+      <p>It suits APIs with uneven traffic, file processing, scheduled jobs and glue between services. It suits less well very long jobs, steady heavy load (a container can be cheaper), and code that needs consistently low latency when cold starts would hurt.</p>
+      <p class="small">Naming note: AWS documentation now calls classic functions <strong>Lambda Event Functions</strong>, and has added <strong>Web Functions</strong>, which run a whole HTTP server. This lesson is about event functions, the kind most jobs and interviews mean by "Lambda".</p>
+    </section>
+
+    <section class="card">
+      <h2>The handler</h2>
+      <p>In Python, Lambda calls a function you name in the configuration, such as <code>app.lambda_handler</code> (file <code>app.py</code>, function <code>lambda_handler</code>). It receives the <strong>event</strong> (a dict of what happened) and a <strong>context</strong> object (request ID, function name, <code>get_remaining_time_in_millis()</code>).</p>
+<pre><code>import json
+
+
+def lambda_handler(event, context):
+    name = (event.get("queryStringParameters") or {}).get("name", "world")
+    return {
+        "statusCode": 200,
+        "headers": {"Content-Type": "application/json"},
+        "body": json.dumps({"message": f"Hello, {name}!"}),
+    }
+
+
+if __name__ == "__main__":
+    # Quick local test: no AWS needed
+    fake_event = {"queryStringParameters": {"name": "Mahyad"}}
+    print(lambda_handler(fake_event, None))</code></pre>
+      <p>Run <code>python3 app.py</code> and you get the response dict. The handler is just a function, so it is easy to unit test with pytest.</p>
+      <h3>The same idea in C# (.NET)</h3>
+<pre><code>using Amazon.Lambda.Core;
+
+[assembly: LambdaSerializer(typeof(Amazon.Lambda.Serialization.SystemTextJson.DefaultLambdaJsonSerializer))]
+
+namespace HelloLambda;
+
+public class Function
+{
+    public string FunctionHandler(string input, ILambdaContext context)
+    {
+        context.Logger.LogInformation($"Received: {input}");
+        return input.ToUpper();
+    }
+}</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Triggers: what can call a function</h2>
+      <table>
+        <tr><th>Trigger</th><th>How it calls Lambda</th><th>Typical use</th></tr>
+        <tr><td>API Gateway</td><td>Synchronous: waits for your response</td><td>REST/HTTP APIs; return <code>statusCode</code> and <code>body</code></td></tr>
+        <tr><td>S3</td><td>Asynchronous event per object</td><td>Resize images, parse uploaded CSVs</td></tr>
+        <tr><td>SQS</td><td>Lambda polls the queue and sends batches</td><td>Background jobs with retries and a DLQ</td></tr>
+        <tr><td>EventBridge</td><td>Rules on events, or schedules</td><td>Nightly clean-up, reacting to AWS events</td></tr>
+      </table>
+      <p>For asynchronous calls (S3, EventBridge) Lambda retries on failure. For SQS, a failed batch goes back on the queue. Either way, your code may see the same event twice, so make it <strong>idempotent</strong>.</p>
+    </section>
+
+    <section class="card">
+      <h2>An S3-triggered pipeline</h2>
+      <p>A CSV is uploaded to an input bucket. The function counts its rows and writes a JSON summary to a <em>different</em> bucket.</p>
+<pre><code>import json
+import logging
+import os
+import urllib.parse
+
+import boto3
+
+logger = logging.getLogger()
+logger.setLevel(logging.INFO)
+
+# Runs once per execution environment and is reused on warm starts
+s3 = boto3.client("s3")
+OUTPUT_BUCKET = os.environ["OUTPUT_BUCKET"]
+
+
+def lambda_handler(event, context):
+    results = []
+    for record in event["Records"]:
+        bucket = record["s3"]["bucket"]["name"]
+        key = urllib.parse.unquote_plus(record["s3"]["object"]["key"])
+        logger.info("Processing s3://%s/%s", bucket, key)
+
+        body = s3.get_object(Bucket=bucket, Key=key)["Body"].read().decode("utf-8")
+        summary = {"source": key, "rows": len(body.splitlines()) - 1}
+
+        s3.put_object(Bucket=OUTPUT_BUCKET, Key=f"summaries/{key}.json",
+                      Body=json.dumps(summary))
+        results.append(summary)
+    return {"processed": results}</code></pre>
+      <ul>
+        <li>Object keys arrive URL-encoded (a space becomes <code>+</code>), hence <code>unquote_plus</code>.</li>
+        <li>Writing output to the bucket that triggers the function can cause an <strong>endless loop</strong> of invocations. Use a separate bucket, or a prefix filter on the trigger.</li>
+        <li>Configuration comes from <strong>environment variables</strong>, not hard-coded names.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Runtimes, limits and settings</h2>
+      <p>Supported Python runtimes (December 2026):</p>
+      <table>
+        <tr><th>Runtime</th><th>OS</th><th>Deprecation date</th></tr>
+        <tr><td><code>python3.15</code></td><td>Amazon Linux 2023</td><td>30 Jun 2029</td></tr>
+        <tr><td><code>python3.14</code></td><td>Amazon Linux 2023</td><td>30 Jun 2029</td></tr>
+        <tr><td><code>python3.13</code></td><td>Amazon Linux 2023</td><td>30 Jun 2029</td></tr>
+        <tr><td><code>python3.12</code></td><td>Amazon Linux 2023</td><td>31 Oct 2028</td></tr>
+        <tr><td><code>python3.11</code></td><td>Amazon Linux 2</td><td>30 Jun 2027</td></tr>
+      </table>
+      <table>
+        <tr><th>Setting</th><th>Value</th></tr>
+        <tr><td>Memory</td><td>128 MB to 10,240 MB, in 1 MB steps. CPU grows with memory (about 1 vCPU at 1,769 MB)</td></tr>
+        <tr><td>Timeout</td><td>Default 3 seconds; maximum 30 minutes (raised from 15 minutes in November 2026)</td></tr>
+        <tr><td><code>/tmp</code> storage</td><td>512 MB to 10,240 MB</td></tr>
+        <tr><td>Environment variables</td><td>4 KB in total</td></tr>
+        <tr><td>Layers</td><td>Up to 5 per function</td></tr>
+        <tr><td>Package size</td><td>50 MB zipped for direct upload; 250 MB unzipped including layers; 10 GB container image</td></tr>
+        <tr><td>Payload</td><td>6 MB request and response (synchronous); 1 MB (asynchronous)</td></tr>
+        <tr><td>Concurrency</td><td>1,000 per Region by default (can be raised)</td></tr>
+      </table>
+      <p class="small">The caller has its own limits: API Gateway gives up long before 30 minutes, so long work belongs in an asynchronous trigger or Step Functions.</p>
+    </section>
+
+    <section class="card">
+      <h2>Cold starts and concurrency</h2>
+      <p>Each request runs in an <strong>execution environment</strong>. If none is free, Lambda creates one: it downloads your code, starts the runtime and runs your module-level code. That delay is a <strong>cold start</strong>. Later requests reuse the warm environment and skip it.</p>
+      <ul>
+        <li>Keep packages small, import only what you need, and create clients (boto3, database) <strong>outside</strong> the handler so warm calls reuse them.</li>
+        <li><strong>Concurrency</strong> = how many environments run at once. Ten requests in the same second may need ten environments.</li>
+        <li><strong>Reserved concurrency</strong> caps a function (useful to protect a small database). <strong>Provisioned concurrency</strong> keeps environments warm for a fee, removing cold starts.</li>
+        <li>A database with many Lambda connections can run out of connections; RDS Proxy pools them.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Role, logs, environment variables and layers</h2>
+      <ul>
+        <li><strong>Execution role</strong>: the IAM role the function runs as. It needs permission to write logs (the managed policy <code>AWSLambdaBasicExecutionRole</code>) plus only the actions your code uses, such as <code>s3:GetObject</code> on one bucket.</li>
+        <li><strong>CloudWatch Logs</strong>: anything you <code>print</code> or log goes to the log group <code>/aws/lambda/&lt;function-name&gt;</code>, along with a REPORT line showing duration, billed duration and memory used.</li>
+        <li><strong>Environment variables</strong>: settings such as bucket names and stage. Keep secrets in Secrets Manager or Parameter Store and read them at start-up.</li>
+        <li><strong>Layers</strong>: a zip of shared libraries or code attached to several functions, so each function package stays small.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Step Functions: orchestrating several functions</h2>
+      <p>When a job has several steps, don't make one Lambda call the next. A <strong>Step Functions state machine</strong>, written in Amazon States Language (JSON), runs the steps, passes data between them, and handles retries and errors. You see every run as a diagram in the console.</p>
+<pre><code>{
+  "Comment": "Analyse an uploaded project",
+  "StartAt": "Unpack",
+  "States": {
+    "Unpack": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:eu-west-2:123456789012:function:unpack",
+      "Retry": [{ "ErrorEquals": ["States.TaskFailed"], "MaxAttempts": 2 }],
+      "Next": "Analyse"
+    },
+    "Analyse": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:eu-west-2:123456789012:function:analyse",
+      "Catch": [{ "ErrorEquals": ["States.ALL"], "Next": "ReportFailure" }],
+      "Next": "SaveReport"
+    },
+    "SaveReport": {
+      "Type": "Task",
+      "Resource": "arn:aws:lambda:eu-west-2:123456789012:function:save-report",
+      "End": true
+    },
+    "ReportFailure": { "Type": "Fail", "Error": "AnalysisFailed" }
+  }
+}</code></pre>
+      <table>
+        <tr><th></th><th>Standard workflow</th><th>Express workflow</th></tr>
+        <tr><td>Max duration</td><td>One year</td><td>Five minutes</td></tr>
+        <tr><td>Execution</td><td>Exactly-once</td><td>At-least-once (async)</td></tr>
+        <tr><td>Priced by</td><td>State transitions</td><td>Executions, duration and memory</td></tr>
+      </table>
+      <p class="small">Other useful states: <code>Choice</code> (if/else), <code>Parallel</code>, <code>Map</code> (run a step for each item) and <code>Wait</code>.</p>
+    </section>
+
+    <section class="card">
+      <h2>Packaging and deploying with AWS SAM</h2>
+      <p>The <strong>AWS Serverless Application Model</strong> (SAM) describes functions, triggers and permissions in a <code>template.yaml</code>, and the SAM CLI builds, tests and deploys them through CloudFormation.</p>
+<pre><code>AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Resources:
+  HelloFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: hello/
+      Handler: app.lambda_handler
+      Runtime: python3.13
+      MemorySize: 128
+      Timeout: 10
+      Environment:
+        Variables:
+          STAGE: dev
+      Events:
+        HelloApi:
+          Type: HttpApi
+          Properties:
+            Path: /hello
+            Method: get</code></pre>
+<pre><code>sam init                                  # start from a template
+sam build                                 # install requirements.txt, package code
+sam local invoke HelloFunction -e events/event.json   # run locally (needs Docker)
+sam deploy --guided                       # first deploy; saves answers to samconfig.toml
+sam delete                                # remove the whole stack</code></pre>
+      <p class="small">Without SAM you can zip the code and its dependencies yourself and upload with <code>aws lambda update-function-code</code>, but SAM keeps everything repeatable and in Git.</p>
+    </section>
+
+    <section class="card">
+      <h2>The pricing model</h2>
+      <p>You pay for <strong>requests</strong> and for <strong>duration</strong> in GB-seconds (memory in GB × seconds run). The Lambda pricing page's examples use $0.20 per million requests and $0.0000166667 per GB-second; exact rates vary by Region and CPU architecture. The free tier includes <strong>1 million requests and 400,000 GB-seconds per month</strong>.</p>
+<pre><code>3 million requests a month, 512 MB, 200 ms each
+Duration: 3,000,000 × 0.5 GB × 0.2 s = 300,000 GB-s  → inside the free 400,000
+Requests: 3,000,000 − 1,000,000 free = 2,000,000      → 2 × $0.20 = $0.40</code></pre>
+      <p>More memory costs more per second but also gives more CPU, so a function can finish faster and cost the same or less. Measure before you guess.</p>
+    </section>
+
+    <section class="card">
+      <h2>Real tasks in a junior role</h2>
+      <h3>"The function always fails with 'Task timed out after 3.00 seconds'"</h3>
+      <p><strong>Cause:</strong> the default timeout is 3 seconds, and the code calls a slow API or database. <strong>Fix:</strong> set a realistic timeout in the SAM template, add timeouts to outgoing calls, and check whether more memory (more CPU) helps.</p>
+      <h3>"Unable to import module 'app': No module named 'requests'"</h3>
+      <p><strong>Cause:</strong> the dependency was installed on the laptop but not packaged with the function. <strong>Fix:</strong> list it in <code>requirements.txt</code> and run <code>sam build</code>, or put shared libraries in a layer.</p>
+      <h3>"The upload function is running thousands of times and the bill is climbing"</h3>
+      <p><strong>Cause:</strong> it writes its output into the same bucket and prefix that triggers it, so every write starts another run. <strong>Fix:</strong> write to a separate bucket or prefix, add a prefix/suffix filter to the trigger, and set reserved concurrency as a safety cap.</p>
+      <h3>"Nothing appears in CloudWatch and the S3 write fails"</h3>
+      <p><strong>Cause:</strong> the execution role lacks the logging policy and <code>s3:PutObject</code>. <strong>Fix:</strong> attach <code>AWSLambdaBasicExecutionRole</code> and a least-privilege statement for the output bucket, ideally through the SAM template so it can't drift.</p>
+    </section>
+
+    <section class="card mistakes">
+      <h2>Common mistakes</h2>
+      <ul>
+        <li>Creating SDK or database clients inside the handler, so every call pays the set-up cost.</li>
+        <li>Assuming each event arrives exactly once. Retries happen; design for duplicates.</li>
+        <li>Storing state in memory or <code>/tmp</code> and expecting it on the next call. Environments are reused only sometimes.</li>
+        <li>Putting secrets in plain environment variables or in code.</li>
+        <li>Chaining Lambdas by having one call another and wait. Use SQS or Step Functions.</li>
+        <li>Giving the execution role <code>*</code> permissions.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Handler</dt><dd>The function Lambda calls with <code>(event, context)</code>.</dd>
+        <dt>Event source / trigger</dt><dd>The service that invokes the function, such as S3 or API Gateway.</dd>
+        <dt>Execution environment</dt><dd>The isolated micro-VM where your code runs; reused while warm.</dd>
+        <dt>Cold start</dt><dd>Extra delay when Lambda must create a new environment.</dd>
+        <dt>Execution role</dt><dd>The IAM role that sets what the function may access.</dd>
+        <dt>Layer</dt><dd>A shared zip of libraries attached to functions.</dd>
+        <dt>State machine</dt><dd>A Step Functions workflow of steps, retries and branches.</dd>
+        <dt>SAM</dt><dd>A template format and CLI for building and deploying serverless apps.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"In my MSc dissertation I designed a serverless AWS architecture for my anti-pattern detector: projects uploaded to S3 trigger a Step Functions workflow, and each analysis step is a Lambda function with its own least-privilege role. It was a design rather than a production deployment, but working through it taught me about timeouts, retries, idempotency and keeping functions small. I write handlers as plain Python functions so I can test them locally with pytest before deploying."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <dl class="iq">
+        <dt>What is a cold start, and how do you reduce it?</dt>
+        <dd>The delay while Lambda creates a new environment and runs your start-up code. Keep the package and imports small, create clients once outside the handler, and use provisioned concurrency where latency really matters.</dd>
+        <dt>When would you not use Lambda?</dt>
+        <dd>For work longer than the maximum timeout, steady high traffic where containers are cheaper, or apps needing long-lived connections. Then I'd look at ECS/Fargate or EC2.</dd>
+        <dt>How do you handle a job with several steps that can fail?</dt>
+        <dd>Make each step a small function and orchestrate them with Step Functions, using Retry and Catch, or decouple them with SQS and a dead-letter queue. Each step should be idempotent.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. What is the default timeout of a new Lambda function?</p>
+        <button class="opt">15 minutes</button><button class="opt">30 seconds</button><button class="opt" data-right>3 seconds</button>
+        <div class="why">The default is 3 seconds. You can raise it, up to 30 minutes for on-demand event functions.</div>
+      </div>
+      <div class="q">
+        <p>2. Where should you create a boto3 client in a Lambda function?</p>
+        <button class="opt" data-right>At module level, outside the handler</button><button class="opt">Inside the handler on every call</button><button class="opt">In a layer only</button>
+        <div class="why">Module-level code runs once per environment, so warm invocations reuse the client.</div>
+      </div>
+      <div class="q">
+        <p>3. A function writes its output into the bucket that triggers it. What happens?</p>
+        <button class="opt">Nothing: S3 ignores writes from Lambda</button><button class="opt" data-right>It can trigger itself again and again</button><button class="opt">The write is blocked by IAM</button>
+        <div class="why">Each new object fires another event. Use a separate bucket or a prefix filter.</div>
+      </div>
+      <div class="q">
+        <p>4. How is Lambda duration billed?</p>
+        <button class="opt">Per hour the function is deployed</button><button class="opt">Per line of code</button><button class="opt" data-right>In GB-seconds: memory × run time</button>
+        <div class="why">You pay for requests plus memory multiplied by execution time, after the monthly free allowance.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (45 min)</h2>
+      <ol class="steps">
+        <li>Write the "hello" handler above in <code>app.py</code> and run <code>python3 app.py</code>. Add a pytest test that calls <code>lambda_handler</code> with a fake event and checks <code>statusCode</code>.</li>
+        <li>Install the AWS SAM CLI and run <code>sam init</code>, choosing the Python "Hello World" template. Read the generated <code>template.yaml</code>.</li>
+        <li>With Docker Desktop running, use <code>sam build</code> and then <code>sam local invoke</code> with the sample event.</li>
+        <li>Run <code>sam deploy --guided</code> in your AWS account, then call the API URL it prints with <code>curl</code>. Find the log group <code>/aws/lambda/…</code> in CloudWatch.</li>
+        <li>Change the timeout and memory in the template, redeploy, and compare the REPORT lines in the logs.</li>
+        <li><strong>Clean up</strong> with <code>sam delete</code>. A few hundred test calls sit well inside the free monthly allowance, but don't leave stacks you don't need.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html">AWS Lambda – Runtimes</a></li>
+        <li><a href="https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html">AWS Lambda – Quotas</a></li>
+        <li><a href="https://aws.amazon.com/about-aws/whats-new/2026/11/aws-lambda-30-minute-ondemand-event-functions/">AWS What's New – 30-minute timeout for on-demand Event Functions</a></li>
+        <li><a href="https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html">AWS Step Functions – Choosing a workflow type</a></li>
+        <li><a href="https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/serverless-sam-cli-using-invoke.html">AWS SAM – Locally invoke functions</a></li>
+        <li><a href="https://aws.amazon.com/lambda/pricing/">AWS Lambda – Pricing</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-23-aws-core.html">← Day 23: AWS core services for developers</a>
+      <a href="day-25-linux-shell.html">Day 25: Linux and the shell for developers →</a>
+    </nav>
+  </main>
+  <footer>Software Engineering Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>

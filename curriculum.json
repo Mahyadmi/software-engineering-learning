@@ -194,7 +194,7 @@
       "week": 5,
       "slug": "day-24-serverless-lambda",
       "title": "Serverless with AWS Lambda",
-      "published": false
+      "published": true
     },
     {
       "day": 25,
