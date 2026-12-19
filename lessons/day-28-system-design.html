@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 28: System design basics · Software Engineering Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-28-system-design">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Software Engineering <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 6 · Day 28</p>
+      <h1>System design basics</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">Architecture</span><span class="badge">Scaling</span><span class="badge">Interviews</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p><strong>System design</strong> is deciding how the pieces of a system fit together so it works, scales and survives failures: load balancers, stateless app servers, caches, databases, queues. There is no single right answer; interviewers want to see you <strong>ask questions, estimate, choose and explain trade-offs</strong>.</p>
+      <p>Junior interviews keep it small: "design a URL shortener" or "how would you make this API handle ten times the traffic?". Follow a fixed method and talk through it out loud.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: answering a design question</h2>
+      <svg viewBox="0 0 360 692" role="img" aria-label="Seven steps to answer a system design question">
+<defs><marker id="s28" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="43" r="15" fill="#0f7b6c"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Clarify requirements</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">What must it do? Who uses it?</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">Speed, uptime, consistency?</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#s28)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="143" r="15" fill="#0f7b6c"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Estimate the scale</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Requests per second, read/write</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">ratio, storage over 5 years.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#s28)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="243" r="15" fill="#0f7b6c"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Define the API</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">A few endpoints: method, path,</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">input, output, status codes.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#s28)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="343" r="15" fill="#0f7b6c"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Sketch the data model</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Tables or documents, keys,</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">indexes, SQL or NoSQL.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#s28)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="443" r="15" fill="#0f7b6c"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">High-level design</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Client, load balancer, app</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">servers, cache, database, queue.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#s28)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="543" r="15" fill="#0f7b6c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Deep dive</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Pick the hardest part: hot keys,</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">failures, slow queries.</text>
+<path d="M180 582 L180 598" stroke="#8a94a6" stroke-width="2" marker-end="url(#s28)"/>
+<rect x="10" y="606" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="643" r="15" fill="#1f8a4c"/><text x="38" y="648" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">7</text>
+<text x="64" y="632" font-size="16" font-weight="700" fill="#1b2333">Name the trade-offs</text>
+<text x="64" y="653" font-size="14" fill="#3a4357">Cost, complexity, consistency,</text>
+<text x="64" y="671" font-size="14" fill="#3a4357">and what you would do next.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Step 1–2: requirements and estimates</h2>
+      <p>Split requirements into <strong>functional</strong> (what it does: "shorten a URL", "redirect") and <strong>non-functional</strong> (how well: latency, availability, durability, cost). Then do a quick <strong>back-of-envelope estimate</strong>. Round freely; the point is the order of magnitude.</p>
+      <table>
+        <tr><th>Handy number</th><th>Value</th></tr>
+        <tr><td>Seconds in a day</td><td>86,400 (call it 100,000)</td></tr>
+        <tr><td>Seconds in a month</td><td>about 2.6 million</td></tr>
+        <tr><td>1 million requests a day</td><td>about 12 per second on average</td></tr>
+        <tr><td>Peak traffic</td><td>often assumed 2–10 × the average</td></tr>
+        <tr><td>99.9% uptime</td><td>about 8.8 hours of downtime a year</td></tr>
+        <tr><td>99.99% uptime</td><td>about 53 minutes a year</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>The building blocks</h2>
+      <h3>Load balancer</h3>
+      <p>Spreads incoming requests across several servers and stops sending traffic to servers that fail health checks. Examples: AWS Elastic Load Balancing (Application Load Balancer for HTTP), Nginx, Azure Load Balancer.</p>
+      <h3>Vertical vs horizontal scaling</h3>
+      <table>
+        <tr><th></th><th>Vertical (scale up)</th><th>Horizontal (scale out)</th></tr>
+        <tr><td>How</td><td>Bigger machine: more CPU, RAM</td><td>More machines behind a load balancer</td></tr>
+        <tr><td>Good</td><td>Simple, no code changes</td><td>Near-unlimited, survives a server failing</td></tr>
+        <tr><td>Bad</td><td>Hard ceiling, single point of failure</td><td>App must be stateless; more moving parts</td></tr>
+      </table>
+      <h3>Stateless services</h3>
+      <p>To scale out, any server must be able to handle any request. Keep sessions, uploads and caches <strong>out of server memory</strong>: put them in a shared store such as Redis, a database or object storage (S3), and send a token (JWT) with each request.</p>
+      <h3>Caching and CDNs</h3>
+      <p>A cache keeps hot data in memory so you skip slow work. The common pattern is <strong>cache-aside</strong>: check the cache, on a miss read the database and store the result with an expiry (TTL). A <strong>CDN</strong> (Amazon CloudFront, Azure Front Door, Cloudflare) caches static files and pages at edge locations close to users.</p>
+<pre><code>import time
+
+cache = {}   # stands in for Redis: key -&gt; (value, expires_at)
+
+def db_lookup(code):
+    time.sleep(0.05)                       # pretend this is a slow database query
+    return {"abc123": "https://example.com/very/long/page"}.get(code)
+
+def get_long_url(code, ttl=3600):
+    hit = cache.get(code)
+    if hit and hit[1] &gt; time.monotonic():
+        return hit[0]                      # cache hit
+    url = db_lookup(code)                  # cache miss: go to the database
+    if url is not None:
+        cache[code] = (url, time.monotonic() + ttl)
+    return url</code></pre>
+      <p class="small">The hard part of caching is <strong>invalidation</strong>: when data changes, delete or update the cached copy, and always set a TTL so stale data expires.</p>
+      <h3>Database replication and sharding</h3>
+      <ul>
+        <li><strong>Replication:</strong> copies of the database on other servers. A primary takes writes; <strong>read replicas</strong> serve reads and can take over if the primary fails. Asynchronous replicas can lag, so a user may not see their own write straight away.</li>
+        <li><strong>Sharding (partitioning):</strong> split rows across several databases by a <strong>shard key</strong> (for example <code>user_id</code>). Each shard holds less data and takes less load, but cross-shard queries and joins get hard. Leave it until simpler options run out.</li>
+        <li>Before either: add the right <strong>indexes</strong> and fix slow queries. That is usually the biggest win.</li>
+      </ul>
+      <h3>Message queues and async work</h3>
+      <p>Slow or unreliable work (sending emails, resizing images, calling a third party) goes on a <strong>queue</strong> such as Amazon SQS, RabbitMQ or Azure Service Bus. The API replies straight away (often <code>202 Accepted</code>) and <strong>workers</strong> process messages in the background. Queues absorb traffic spikes and let you retry. Messages that keep failing go to a <strong>dead-letter queue</strong>. Most queues deliver <strong>at least once</strong>, so workers must be idempotent.</p>
+    </section>
+
+    <section class="card">
+      <h2>Consistency vs availability</h2>
+      <p>In a distributed system the network between nodes can fail (a <strong>partition</strong>). The <strong>CAP theorem</strong> says that during a partition you must choose: refuse some requests to stay <strong>consistent</strong>, or answer with possibly stale data to stay <strong>available</strong>.</p>
+      <table>
+        <tr><th>Choose</th><th>Behaviour</th><th>Fits</th></tr>
+        <tr><td>Strong consistency</td><td>Every read sees the latest write, or gets an error</td><td>Bank balances, stock levels at checkout</td></tr>
+        <tr><td>Eventual consistency</td><td>Reads may be stale for a moment, then catch up</td><td>Like counts, news feeds, analytics</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Rate limiting</h2>
+      <p>Limit how many requests a client (user, API key or IP) can make in a time window, and return <code>429 Too Many Requests</code>, ideally with a <code>Retry-After</code> header. It protects you from abuse and from one noisy client starving the rest. Common algorithms: <strong>fixed window</strong>, <strong>sliding window</strong> and <strong>token bucket</strong>.</p>
+<pre><code>import time
+
+class TokenBucket:
+    """Allow `rate` requests per second, with bursts up to `capacity`."""
+    def __init__(self, rate: float, capacity: int):
+        self.rate = rate
+        self.capacity = capacity
+        self.tokens = capacity
+        self.last = time.monotonic()
+
+    def allow(self) -&gt; bool:
+        now = time.monotonic()
+        self.tokens = min(self.capacity, self.tokens + (now - self.last) * self.rate)
+        self.last = now
+        if self.tokens &gt;= 1:
+            self.tokens -= 1
+            return True
+        return False          # caller returns 429 Too Many Requests</code></pre>
+      <p>ASP.NET Core has rate limiting built in:</p>
+<pre><code>builder.Services.AddRateLimiter(options =&gt;
+{
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    options.AddFixedWindowLimiter("fixed", o =&gt;
+    {
+        o.PermitLimit = 100;
+        o.Window = TimeSpan.FromMinutes(1);
+    });
+});
+var app = builder.Build();
+app.UseRateLimiter();
+app.MapGet("/api/orders", () =&gt; "ok").RequireRateLimiting("fixed");</code></pre>
+      <p class="small">With several servers, an in-memory counter is per server. Keep shared counters in Redis or enforce limits at the API gateway.</p>
+    </section>
+
+    <section class="card">
+      <h2>Monolith vs microservices</h2>
+      <table>
+        <tr><th></th><th>Modular monolith</th><th>Microservices</th></tr>
+        <tr><td>Deploy</td><td>One unit</td><td>Each service on its own</td></tr>
+        <tr><td>Data</td><td>One database</td><td>Each service owns its data</td></tr>
+        <tr><td>Strengths</td><td>Simple to build, test, debug</td><td>Teams and services scale independently</td></tr>
+        <tr><td>Costs</td><td>Whole app redeploys; can get tangled</td><td>Network calls, distributed failures, monitoring, data consistency</td></tr>
+      </table>
+      <p>Most teams should start with a well-structured monolith and split out services only when there is a clear reason. Badly split systems fall into <strong>anti-patterns</strong>, such as several services sharing one database, long chains of synchronous calls, or cyclic dependencies between services: you pay the cost of microservices without the benefits. Mahyad's MSc dissertation built an open-source tool that <strong>detects microservice anti-patterns</strong> (see his <a href="https://mahyadmi.github.io">portfolio</a>).</p>
+    </section>
+
+    <section class="card">
+      <h2>Worked example: a URL shortener</h2>
+      <p><strong>Requirements:</strong> create a short link for a long URL; redirect short to long; links last years. Non-functional: redirects must be fast and highly available; reads far outnumber writes.</p>
+      <p><strong>Estimate</strong> (assume 100 million new links a month and 100 reads per write):</p>
+<pre><code>new_urls_per_month = 100_000_000
+reads_per_write = 100
+seconds_per_month = 30 * 24 * 3600            # about 2.6 million
+
+writes_per_sec = new_urls_per_month / seconds_per_month
+reads_per_sec = writes_per_sec * reads_per_write
+storage_tb = new_urls_per_month * 12 * 5 * 500 / 1e12   # 5 years, ~500 bytes a row
+
+print(f"writes/s ≈ {writes_per_sec:.0f}")     # ≈ 39
+print(f"reads/s  ≈ {reads_per_sec:.0f}")      # ≈ 3858
+print(f"storage  ≈ {storage_tb:.1f} TB")      # ≈ 3.0 TB
+print(f"7-char codes: {62**7:,}")             # 3,521,614,606,208</code></pre>
+      <p><strong>API:</strong> <code>POST /api/links</code> with <code>{"url": "..."}</code> → <code>201</code> and the short code; <code>GET /{code}</code> → <code>301</code> or <code>302</code> redirect, or <code>404</code>. (A 302 lets you count every click; a 301 can be cached by browsers.)</p>
+      <p><strong>Data model:</strong> <code>links(id BIGINT PRIMARY KEY, code VARCHAR(10) UNIQUE, long_url TEXT, created_at TIMESTAMP)</code>. Generate the code by base62-encoding the numeric ID, so codes never collide:</p>
+<pre><code>import string
+
+ALPHABET = string.digits + string.ascii_letters   # 62 characters
+
+def encode(n: int) -&gt; str:
+    if n == 0:
+        return ALPHABET[0]
+    code = []
+    while n &gt; 0:
+        n, rem = divmod(n, 62)
+        code.append(ALPHABET[rem])
+    return "".join(reversed(code))
+
+print(encode(125))   # 21</code></pre>
+      <p><strong>High-level design:</strong> load balancer → stateless API servers → Redis cache (cache-aside on <code>code</code>) → PostgreSQL primary with read replicas. Click counting goes on a queue so redirects stay fast.</p>
+      <p><strong>Trade-offs:</strong> sequential IDs make codes guessable (add a random offset or use random codes with a uniqueness check); about 4,000 reads a second at peak is easy for a cache, so one database is fine for years; add rate limiting on <code>POST</code> to stop spam.</p>
+    </section>
+
+    <section class="card">
+      <h2>Real tasks in a junior role</h2>
+      <h3>"Users get logged out at random after we added a second server"</h3>
+      <p><strong>Cause:</strong> sessions are stored in each server's memory, and the load balancer sends the next request to the other server. <strong>Fix:</strong> move sessions to a shared store such as Redis (or use tokens), so the service is stateless.</p>
+      <h3>"The product page is slow at lunchtime"</h3>
+      <p><strong>Cause:</strong> every request runs the same expensive database query. <strong>Fix:</strong> check indexes first, then cache the result with a short TTL and clear it when the product changes.</p>
+      <h3>"The sign-up request takes 8 seconds"</h3>
+      <p><strong>Cause:</strong> the API sends the welcome email and calls a CRM synchronously. <strong>Fix:</strong> save the user, put a message on a queue, return straight away, and let a worker send the email with retries.</p>
+      <h3>"One customer's script is slowing the API for everyone"</h3>
+      <p><strong>Cause:</strong> no limits per client. <strong>Fix:</strong> add rate limiting per API key at the gateway or in the app, returning 429 with Retry-After.</p>
+    </section>
+
+    <section class="card mistakes">
+      <h2>Common mistakes</h2>
+      <ul>
+        <li>Drawing boxes before asking any questions about requirements and scale.</li>
+        <li>Jumping to microservices, Kubernetes and sharding for a system with 40 writes a second.</li>
+        <li>Keeping state in server memory and then adding more servers.</li>
+        <li>Caching without a TTL or an invalidation plan.</li>
+        <li>Forgetting failure: what happens when the cache, a replica or a worker goes down?</li>
+        <li>Never stating trade-offs. "It depends, and here's on what" is a strong answer.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Load balancer</dt><dd>Distributes requests across healthy servers.</dd>
+        <dt>Horizontal scaling</dt><dd>Adding more machines rather than a bigger one.</dd>
+        <dt>Stateless service</dt><dd>Keeps no per-user data in its own memory between requests.</dd>
+        <dt>Cache-aside</dt><dd>The app reads the cache first and fills it from the database on a miss.</dd>
+        <dt>CDN</dt><dd>A network of edge servers that caches content near users.</dd>
+        <dt>Read replica</dt><dd>A copy of the database that serves reads.</dd>
+        <dt>Sharding</dt><dd>Splitting data across databases by a key.</dd>
+        <dt>Dead-letter queue</dt><dd>Where messages go after failing too many times.</dd>
+        <dt>Eventual consistency</dt><dd>Copies may differ briefly but converge.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"I start by clarifying requirements and doing a rough estimate, then sketch the API, data model and a simple design, and only add caches, queues or replicas when the numbers call for them. In my MSc dissertation I built a microservice anti-pattern detector with FastAPI, PostgreSQL, Redis, MinIO and Nginx in Docker Compose, and designed an AWS version using Lambda, Step Functions and S3, so I've thought a lot about when splitting into services helps and when it hurts."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <dl class="iq">
+        <dt>How would you make this API handle ten times the traffic?</dt>
+        <dd>Measure first to find the bottleneck. Make the app stateless and run more instances behind a load balancer, add caching for hot reads, add read replicas, and move slow work onto a queue.</dd>
+        <dt>Monolith or microservices for a new product?</dt>
+        <dd>Usually a modular monolith: simpler to build and change. Split out a service when a part has different scaling, release or team needs.</dd>
+        <dt>What is eventual consistency?</dt>
+        <dd>Replicas may return slightly old data for a short time, but they all converge on the latest value once updates have spread.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. You add a second app server and users lose their basket. Most likely cause?</p>
+        <button class="opt">The database needs sharding</button><button class="opt" data-right>Session state is kept in each server's memory</button><button class="opt">The CDN is caching too long</button>
+        <div class="why">Requests now land on different servers. Store sessions in a shared store so the app is stateless.</div>
+      </div>
+      <div class="q">
+        <p>2. Which work belongs on a message queue?</p>
+        <button class="opt" data-right>Sending a confirmation email after an order</button><button class="opt">Checking the user's password at login</button><button class="opt">Reading a product's price for the page</button>
+        <div class="why">The user doesn't need to wait for the email; a worker can send it and retry on failure.</div>
+      </div>
+      <div class="q">
+        <p>3. 1 million requests a day is roughly how many per second on average?</p>
+        <button class="opt">1</button><button class="opt">1,000</button><button class="opt" data-right>12</button>
+        <div class="why">1,000,000 ÷ 86,400 ≈ 11.6. Peaks will be higher.</div>
+      </div>
+      <div class="q">
+        <p>4. A client exceeds its rate limit. What should the API return?</p>
+        <button class="opt">500 Internal Server Error</button><button class="opt" data-right>429 Too Many Requests</button><button class="opt">403 Forbidden</button>
+        <div class="why">429, ideally with a Retry-After header telling the client when to try again.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (40 min)</h2>
+      <ol class="steps">
+        <li>On paper, design a URL shortener using the seven steps. Write your own estimate for 10 million links a month.</li>
+        <li>Build it with FastAPI: <code>POST /api/links</code> and <code>GET /{code}</code>, storing links in SQLite and using the base62 function above.</li>
+        <li>Add Redis with Docker Desktop (<code>docker run -p 6379:6379 redis</code>) and the <code>redis</code> Python package. Cache lookups with a TTL and log hits and misses.</li>
+        <li>Add the token bucket to <code>POST</code> and return 429 when it says no. Try it with a quick loop of <code>curl</code> calls.</li>
+        <li>Write a short README with your diagram and three trade-offs you made. That is your interview talking point.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://docs.aws.amazon.com/elasticloadbalancing/latest/userguide/what-is-load-balancing.html">AWS – What is Elastic Load Balancing?</a></li>
+        <li><a href="https://redis.io/docs/latest/develop/use-cases/cache-aside/">Redis – Cache-aside</a></li>
+        <li><a href="https://www.postgresql.org/docs/current/high-availability.html">PostgreSQL – High availability, load balancing and replication</a></li>
+        <li><a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html">AWS – Amazon SQS dead-letter queues</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/aspnet/core/performance/rate-limit?view=aspnetcore-10.0">Microsoft Learn – Rate limiting middleware in ASP.NET Core</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/azure/architecture/guide/architecture-styles/microservices">Microsoft Learn – Microservices architecture style</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-27-react.html">← Day 27: React fundamentals</a>
+      <a href="day-29-agile-scrum.html">Day 29: Agile and Scrum in practice →</a>
+    </nav>
+  </main>
+  <footer>Software Engineering Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
