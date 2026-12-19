@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 30: Coding interviews and STAR answers · Software Engineering Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-30-coding-interviews">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Software Engineering <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 6 · Day 30</p>
+      <h1>Coding interviews and STAR answers</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">Interviews</span><span class="badge">Python</span><span class="badge">Careers</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>UK junior and graduate hiring usually runs: <strong>application → online coding test → technical interview or take-home → behavioural interview → offer</strong>. Each stage tests something different, so prepare for each one.</p>
+      <p>For live coding, follow a fixed routine out loud: clarify, examples, brute force, optimise, code, test, state the complexity. For behavioural questions, answer with <strong>STAR</strong> (Situation, Task, Action, Result) using real stories from your own experience. Never invent details.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: a typical UK hiring process</h2>
+      <svg viewBox="0 0 360 692" role="img" aria-label="Stages of a UK junior developer hiring process">
+<defs><marker id="s30" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="43" r="15" fill="#0f7b6c"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Application</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">CV, cover letter or form, and</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">links to GitHub projects.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#s30)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="143" r="15" fill="#0f7b6c"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Online assessment</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Timed coding test, for example</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">HackerRank or Codility.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#s30)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="243" r="15" fill="#0f7b6c"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Screening call</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Recruiter or manager: your</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">background, motivation, salary.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#s30)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="343" r="15" fill="#0f7b6c"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Technical interview</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Live coding or pairing, plus</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">questions on your projects.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#s30)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="443" r="15" fill="#0f7b6c"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Take-home task</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Small app or API in a few hours,</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">then discussed in a follow-up.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#s30)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="543" r="15" fill="#0f7b6c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Behavioural interview</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">"Tell me about a time…"</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">Answer with STAR stories.</text>
+<path d="M180 582 L180 598" stroke="#8a94a6" stroke-width="2" marker-end="url(#s30)"/>
+<rect x="10" y="606" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="643" r="15" fill="#1f8a4c"/><text x="38" y="648" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">7</text>
+<text x="64" y="632" font-size="16" font-weight="700" fill="#1b2333">Offer and checks</text>
+<text x="64" y="653" font-size="14" fill="#3a4357">References and right-to-work</text>
+<text x="64" y="671" font-size="14" fill="#3a4357">checks, then a start date.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>The stages and how to prepare</h2>
+      <table>
+        <tr><th>Stage</th><th>What they check</th><th>How to prepare</th></tr>
+        <tr><td>Application</td><td>Relevant skills, evidence, attention to detail</td><td>Tailor the CV to the advert's keywords; link two or three tidy GitHub repos with READMEs</td></tr>
+        <tr><td>Online assessment</td><td>Correct, efficient code under time pressure</td><td>Practise timed problems; read the input format carefully; test edge cases</td></tr>
+        <tr><td>Screening call</td><td>Motivation, communication, basics</td><td>A two-minute "about me"; why this company; your salary range</td></tr>
+        <tr><td>Technical interview</td><td>How you think, not just the answer</td><td>Talk through the routine below; know your own projects inside out</td></tr>
+        <tr><td>Take-home</td><td>Code quality, tests, structure</td><td>Clean code, tests, a README with how to run it and what you would do next</td></tr>
+        <tr><td>Behavioural</td><td>Teamwork, learning, handling problems</td><td>Six to eight STAR stories you can adapt</td></tr>
+      </table>
+      <p class="small">Graduate schemes at larger firms often add aptitude tests and an assessment centre (group exercise, presentation). Smaller companies may combine stages into one or two interviews.</p>
+      <h3>Online tests: practical tips</h3>
+      <ul>
+        <li>On HackerRank, <strong>Run</strong> checks your code against sample test cases; <strong>Submit</strong> also runs <strong>hidden test cases</strong> covering edge cases and performance.</li>
+        <li>Output is usually compared exactly, so watch spaces and new lines. Return values rather than printing when the function signature asks for a return.</li>
+        <li>A correct O(n²) answer that times out on hidden tests scores less than an O(n) one. Think about complexity before coding.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Solving a live coding problem: the routine</h2>
+      <table>
+        <tr><th>Step</th><th>What you say and do</th></tr>
+        <tr><td>1. Clarify</td><td>Repeat the problem. Ask about input size, types, empty input, duplicates, negatives, what to return if there is no answer.</td></tr>
+        <tr><td>2. Examples</td><td>Write one normal example and two edge cases before any code.</td></tr>
+        <tr><td>3. Brute force</td><td>State the simplest correct idea and its complexity, even if slow.</td></tr>
+        <tr><td>4. Optimise</td><td>Ask "what am I repeating?" Usually a hash map, two pointers or sorting removes it.</td></tr>
+        <tr><td>5. Code</td><td>Clear names, small functions, talk while typing.</td></tr>
+        <tr><td>6. Test</td><td>Walk through your examples by hand, then the edge cases. Fix bugs calmly.</td></tr>
+        <tr><td>7. Complexity</td><td>State time and space Big-O, and what you'd change for huge inputs.</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Worked example: two orders that add up to a target</h2>
+      <p><strong>Problem:</strong> given a list of order amounts (whole pounds) and a target, return the indices of two different orders that add up to the target, or <code>None</code> if there are none.</p>
+      <p><strong>Clarify:</strong> "Can amounts be negative? Can the same amount appear twice? If there are several pairs, is any pair fine? Can I use the same order twice?" (Answer: yes, yes, any pair, no.)</p>
+      <p><strong>Examples:</strong> <code>[20, 45, 10, 30]</code>, target 50 → <code>(0, 3)</code>. <code>[5, 5]</code>, 10 → <code>(0, 1)</code>. <code>[]</code>, 5 → <code>None</code>.</p>
+<pre><code>def pair_for_target_brute(amounts: list[int], target: int) -&gt; tuple[int, int] | None:
+    """O(n^2) time, O(1) extra space: try every pair."""
+    for i in range(len(amounts)):
+        for j in range(i + 1, len(amounts)):
+            if amounts[i] + amounts[j] == target:
+                return (i, j)
+    return None
+
+
+def pair_for_target(amounts: list[int], target: int) -&gt; tuple[int, int] | None:
+    """O(n) time, O(n) space: remember what we've seen in a dict."""
+    seen = {}                          # amount -&gt; index
+    for i, amount in enumerate(amounts):
+        need = target - amount
+        if need in seen:
+            return (seen[need], i)
+        seen[amount] = i
+    return None
+
+
+# Tests: normal case, duplicates, no answer, negatives, empty list
+for fn in (pair_for_target_brute, pair_for_target):
+    assert fn([20, 45, 10, 30], 50) == (0, 3)
+    assert fn([5, 5], 10) == (0, 1)
+    assert fn([1, 2, 3], 100) is None
+    assert fn([-4, 9, 7], 3) == (0, 2)
+    assert fn([], 5) is None
+print("all tests pass")</code></pre>
+      <p><strong>Why it's faster:</strong> the brute force checks every pair, about n²/2 checks. The dict lookup <code>need in seen</code> is O(1) on average, so one pass is enough. We trade O(n) memory for O(n) time. Checking <code>seen</code> <em>before</em> adding the current amount stops us pairing an order with itself.</p>
+      <h3>The same idea in C#</h3>
+<pre><code>static int[]? PairForTarget(int[] amounts, int target)
+{
+    var seen = new Dictionary&lt;int, int&gt;();   // amount -&gt; index
+    for (int i = 0; i &lt; amounts.Length; i++)
+    {
+        int need = target - amounts[i];
+        if (seen.TryGetValue(need, out int j))
+            return new[] { j, i };
+        seen[amounts[i]] = i;
+    }
+    return null;
+}</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Patterns to revise</h2>
+      <p>Most junior questions are one of a handful of patterns. Revise them with <a href="day-05-big-o-algorithms.html">Day 5: Big-O and common interview algorithms</a>.</p>
+      <table>
+        <tr><th>Pattern</th><th>Clue in the question</th><th>Typical complexity</th></tr>
+        <tr><td>Hash map / set</td><td>"Find a pair", "duplicates", "count"</td><td>O(n)</td></tr>
+        <tr><td>Two pointers</td><td>Sorted array, palindrome, pairs</td><td>O(n)</td></tr>
+        <tr><td>Sliding window</td><td>"Longest/shortest substring or subarray"</td><td>O(n)</td></tr>
+        <tr><td>Stack</td><td>Matching brackets, "next greater"</td><td>O(n)</td></tr>
+        <tr><td>Binary search</td><td>Sorted data, "find the first/last"</td><td>O(log n)</td></tr>
+        <tr><td>BFS / DFS</td><td>Grids, trees, graphs, "shortest path" (BFS)</td><td>O(V + E)</td></tr>
+        <tr><td>Sorting first</td><td>Intervals, "closest", grouping</td><td>O(n log n)</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>STAR answers</h2>
+      <p>Behavioural questions start with "Tell me about a time…". Answer with <strong>STAR</strong>: <strong>S</strong>ituation (the context), <strong>T</strong>ask (what you had to do), <strong>A</strong>ction (what <em>you</em> did: the longest part), <strong>R</strong>esult (what happened and what you learnt). Keep it short and to the point: about two minutes. Say "I", not "we", for your own actions. Only use true details; if you don't remember a number, don't make one up.</p>
+      <h3>Example 1: "Tell me about a technical project you're proud of"</h3>
+      <ul>
+        <li><strong>Situation:</strong> For my MSc Software Engineering dissertation I looked at microservice systems, which can drift into anti-patterns that are hard to spot by reading the code.</li>
+        <li><strong>Task:</strong> I set out to build an open-source, cloud-native tool that detects microservice anti-patterns.</li>
+        <li><strong>Action:</strong> I wrote it in Python with FastAPI and ran the whole system with Docker Compose alongside PostgreSQL, Redis, MinIO and Nginx, with SonarQube for static analysis. I also designed how it would run on AWS, using Lambda, Step Functions and S3.</li>
+        <li><strong>Result:</strong> I delivered a working tool and completed my MSc with a distinction. It taught me how to structure a multi-service system, and that splitting into services has real costs.</li>
+      </ul>
+      <h3>Example 2: "Tell me about a time you delivered something for non-technical colleagues"</h3>
+      <ul>
+        <li><strong>Situation:</strong> During nearly ten years in IT at a manufacturing company, the business needed websites to present the company.</li>
+        <li><strong>Task:</strong> I was responsible for building the company websites alongside my other IT work.</li>
+        <li><strong>Action:</strong> I worked out with colleagues what the sites needed to show, built them, and kept them up to date as things changed. (Add the real tools and one specific request you remember.)</li>
+        <li><strong>Result:</strong> The company had its websites, and I learnt to turn requests from non-technical colleagues into something concrete and to explain technical choices in plain language.</li>
+      </ul>
+      <h3>Map your stories to common questions</h3>
+      <table>
+        <tr><th>Question</th><th>A story you could use</th></tr>
+        <tr><td>A time you learnt something new quickly</td><td>Building a C# / .NET MAUI banking app for an MSc module</td></tr>
+        <tr><td>A difficult technical problem</td><td>The dissertation anti-pattern detector</td></tr>
+        <tr><td>Working with stakeholders</td><td>Building the company websites</td></tr>
+        <tr><td>Supporting users under pressure</td><td>Your years in IT at the manufacturer (pick one real case you remember well)</td></tr>
+        <tr><td>A mistake you made</td><td>A real one, what you changed afterwards</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Questions to ask the interviewer</h2>
+      <ul>
+        <li>What would a successful first three months look like in this role?</li>
+        <li>How does the team review code and support new joiners? Is there mentoring?</li>
+        <li>What does your release process look like, from pull request to production?</li>
+        <li>What's the tech stack, and what are you hoping to change in it?</li>
+        <li>What do you enjoy most about working here?</li>
+        <li>What are the next steps in the process?</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Real tasks in a junior role</h2>
+      <h3>"Your online test passed the sample cases but scored 40%"</h3>
+      <p><strong>Cause:</strong> hidden test cases covered edge cases (empty input, duplicates, large inputs) and a slow O(n²) solution timed out. <strong>Fix:</strong> test edge cases yourself before submitting and aim for the better complexity.</p>
+      <h3>"The interviewer said you went silent for five minutes"</h3>
+      <p><strong>Cause:</strong> thinking without talking, so they can't see your reasoning or help. <strong>Fix:</strong> narrate: "I'm thinking a dict could make this lookup O(1)…". Ask for a hint if stuck; that's normal.</p>
+      <h3>"Your take-home works, but we couldn't run it"</h3>
+      <p><strong>Cause:</strong> no README, missing dependencies, hard-coded paths. <strong>Fix:</strong> include a README with setup steps, a requirements file or project file, and tests; try a fresh clone before sending.</p>
+      <h3>"Your answer about teamwork was vague"</h3>
+      <p><strong>Cause:</strong> a general description ("I always communicate well") instead of a real example. <strong>Fix:</strong> use one specific STAR story, with most of the time on your actions.</p>
+    </section>
+
+    <section class="card mistakes">
+      <h2>Common mistakes</h2>
+      <ul>
+        <li>Coding before clarifying the problem and agreeing examples.</li>
+        <li>Going straight for a clever solution and getting stuck, instead of stating the brute force first.</li>
+        <li>Not testing your own code before saying "done".</li>
+        <li>STAR answers that are all Situation and no Action, or that say "we" throughout.</li>
+        <li>Inventing numbers or experience. Interviewers ask follow-up questions, and honesty about gaps builds trust.</li>
+        <li>Having no questions for the interviewer.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Online assessment</dt><dd>A timed, auto-marked coding test, often on HackerRank or Codility.</dd>
+        <dt>Hidden test cases</dt><dd>Tests you can't see that check edge cases and performance.</dd>
+        <dt>Live coding</dt><dd>Solving a problem while an interviewer watches and asks questions.</dd>
+        <dt>Take-home task</dt><dd>A small project done in your own time and discussed later.</dd>
+        <dt>Brute force</dt><dd>The simplest correct solution, usually checking every possibility.</dd>
+        <dt>STAR</dt><dd>Situation, Task, Action, Result: a structure for behavioural answers.</dd>
+        <dt>Competency question</dt><dd>A "Tell me about a time…" question testing a skill such as teamwork.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"When I get a coding problem, I clarify the inputs and edge cases first, write a couple of examples, state a brute-force solution, then improve it, usually with a hash map or two pointers, and I test it out loud and give the complexity. For my MSc dissertation I built a microservice anti-pattern detector in Python with FastAPI and Docker Compose, and before that I spent nearly ten years in IT at a manufacturer, including building the company's websites, so I'm used to turning real requests into working software."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <dl class="iq">
+        <dt>Tell me about yourself.</dt>
+        <dd>Two minutes: present (MSc Software Engineering with distinction, the dissertation tool), past (nearly ten years in IT, company websites, WordPress), future (why this junior role and what you want to learn).</dd>
+        <dt>What would you do if you got stuck on a task at work?</dt>
+        <dd>Time-box my own investigation, write down what I've tried, then ask a teammate with a specific question, and raise it at the Daily Scrum if it blocks the Sprint Goal.</dd>
+        <dt>What's the time complexity of your solution?</dt>
+        <dd>State time and space: "O(n) time because of one pass with O(1) dict lookups, and O(n) extra space for the dict."</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. What should you do first in a live coding interview?</p>
+        <button class="opt">Start typing the optimal solution</button><button class="opt" data-right>Clarify the problem and agree examples</button><button class="opt">State the time complexity</button>
+        <div class="why">Clarifying avoids solving the wrong problem and shows how you work.</div>
+      </div>
+      <div class="q">
+        <p>2. In a STAR answer, which part should be the longest?</p>
+        <button class="opt">Situation</button><button class="opt">Result</button><button class="opt" data-right>Action</button>
+        <div class="why">The interviewer wants to know what you personally did.</div>
+      </div>
+      <div class="q">
+        <p>3. Your solution checks every pair in a list. How can you usually make "find a pair" O(n)?</p>
+        <button class="opt" data-right>Store seen values in a hash map or set</button><button class="opt">Use recursion</button><button class="opt">Sort the list twice</button>
+        <div class="why">Average O(1) lookups let you do one pass instead of nested loops.</div>
+      </div>
+      <div class="q">
+        <p>4. A HackerRank solution passes the visible samples but fails after Submit. Likely reason?</p>
+        <button class="opt">The website is broken</button><button class="opt" data-right>Hidden test cases cover edge cases or large inputs</button><button class="opt">You pressed Run instead of Submit</button>
+        <div class="why">Hidden tests check edge cases and performance; test those yourself first.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (45 min)</h2>
+      <ol class="steps">
+        <li>Copy the worked example into VS Code and run it with Python. Then solve "first non-repeating character in a string" using the seven-step routine, out loud, with a 20-minute timer.</li>
+        <li>Write your own two STAR stories in a document, using only real details. Read each aloud and time it: aim for about two minutes.</li>
+        <li>Fill in the story table above with one real example for each row.</li>
+        <li>Pick your two best GitHub repos. Make sure each has a README with what it does, how to run it, and tests.</li>
+        <li>Write down five questions you'll ask interviewers, and a two-minute "tell me about yourself".</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Course wrap-up</h2>
+      <p>That's 30 days. You have covered the core of a junior software engineering role: Git, HTTP and REST, clean code, data structures and algorithms, C# and Python, APIs with FastAPI and ASP.NET Core, authentication, SQL and databases, testing, debugging, Docker, CI/CD, AWS, the shell, TypeScript, React, system design, Agile and interviews.</p>
+      <ul>
+        <li><strong>Build:</strong> one small full-stack project that ties it together, such as a FastAPI or ASP.NET Core API with tests, a database, Docker, a GitHub Actions pipeline and a React front end.</li>
+        <li><strong>Revise:</strong> one lesson a day from the list, especially the quizzes and "Say this in an interview" boxes.</li>
+        <li><strong>Apply:</strong> tailor each application, practise timed problems a few times a week, and keep your STAR stories honest and ready.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://nationalcareers.service.gov.uk/careers-advice/interview-advice/the-star-method">National Careers Service – The STAR method</a></li>
+        <li><a href="https://www.prospects.ac.uk/careers-advice/interview-tips/competency-based-interviews/">Prospects – Competency-based interviews</a></li>
+        <li><a href="https://candidatesupport.hackerrank.com/articles/9623161883-answer-coding-questions">HackerRank – Answer coding questions</a></li>
+        <li><a href="https://docs.python.org/3.14/library/time-complexity.html">Python docs – Time complexity of operations on built-in types</a></li>
+        <li><a href="https://www.prospects.ac.uk/careers-advice/interview-tips/interview-questions/">Prospects – Interview question examples</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-29-agile-scrum.html">← Day 29: Agile and Scrum in practice</a>
+      <a href="../">All lessons →</a>
+    </nav>
+  </main>
+  <footer>Software Engineering Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
