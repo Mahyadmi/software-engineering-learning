@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 29: Agile and Scrum in practice · Software Engineering Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-29-agile-scrum">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Software Engineering <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 6 · Day 29</p>
+      <h1>Agile and Scrum in practice</h1>
+      <div class="meta"><span class="badge">20 min read</span><span class="badge">Agile</span><span class="badge">Scrum</span><span class="badge">Teamwork</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p><strong>Agile</strong> is a set of values for building software in small steps, getting feedback early and adapting. <strong>Scrum</strong> is the most common framework for doing it: a small team works in fixed-length <strong>Sprints</strong> of one month or less, with a few set events and a shared backlog.</p>
+      <p>Almost every UK junior advert mentions "Agile environment". You need to know the vocabulary from the 2020 Scrum Guide, how tickets, user stories and boards work, and what you personally do in each meeting.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: one Sprint</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="The flow of one Scrum Sprint">
+<defs><marker id="s29" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="43" r="15" fill="#0f7b6c"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Product Backlog</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">Ordered list of work towards</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">the Product Goal. PO owns it.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#s29)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="143" r="15" fill="#0f7b6c"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Sprint Planning</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">Why, what and how: a Sprint</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">Goal and a Sprint Backlog.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#s29)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="243" r="15" fill="#0f7b6c"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Daily Scrum + the work</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">15 minutes a day to inspect</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">progress towards the Goal.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#s29)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="343" r="15" fill="#0f7b6c"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Increment is Done</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Work meets the Definition of</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">Done: tested, reviewed, usable.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#s29)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="443" r="15" fill="#0f7b6c"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Sprint Review</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Show the result to stakeholders</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">and adapt the Product Backlog.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#s29)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Sprint Retrospective</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Improve how the team works,</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">then the next Sprint starts.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>The Agile Manifesto (2001)</h2>
+      <p>Four values. The authors say the items on the right still have value, but they value the items on the left more.</p>
+      <table>
+        <tr><th>We value…</th><th>…over</th></tr>
+        <tr><td>Individuals and interactions</td><td>Processes and tools</td></tr>
+        <tr><td>Working software</td><td>Comprehensive documentation</td></tr>
+        <tr><td>Customer collaboration</td><td>Contract negotiation</td></tr>
+        <tr><td>Responding to change</td><td>Following a plan</td></tr>
+      </table>
+      <p class="small">Behind them sit twelve principles, such as delivering working software frequently, welcoming changing requirements, and regular reflection on how to become more effective. Agile is a mindset; Scrum and Kanban are ways of putting it into practice.</p>
+    </section>
+
+    <section class="card">
+      <h2>Scrum, per the 2020 Scrum Guide</h2>
+      <p>Scrum rests on three pillars: <strong>transparency, inspection and adaptation</strong>, and five values: <strong>commitment, focus, openness, respect and courage</strong>. A Scrum Team is usually 10 or fewer people, with no sub-teams or hierarchy.</p>
+      <h3>Three accountabilities</h3>
+      <table>
+        <tr><th>Accountability</th><th>What they are accountable for</th></tr>
+        <tr><td>Product Owner</td><td>Maximising the value of the product; the Product Backlog and its order; the Product Goal. Only the PO can cancel a Sprint.</td></tr>
+        <tr><td>Scrum Master</td><td>The team's effectiveness: coaching Scrum, removing impediments, making sure events happen and are useful.</td></tr>
+        <tr><td>Developers</td><td>Creating a usable Increment each Sprint; the Sprint Backlog; quality through the Definition of Done. "Developers" means everyone doing the work, including testers and designers.</td></tr>
+      </table>
+      <p class="small">The 2020 Guide calls these <strong>accountabilities</strong>, not roles or job titles.</p>
+      <h3>Five events and their timeboxes</h3>
+      <table>
+        <tr><th>Event</th><th>Purpose</th><th>Max for a one-month Sprint</th></tr>
+        <tr><td>Sprint</td><td>Container for all the other events</td><td>One month or less</td></tr>
+        <tr><td>Sprint Planning</td><td>Why is this Sprint valuable? What can be Done? How?</td><td>8 hours</td></tr>
+        <tr><td>Daily Scrum</td><td>Developers inspect progress towards the Sprint Goal and adapt the plan</td><td>15 minutes, every day</td></tr>
+        <tr><td>Sprint Review</td><td>Show the outcome to stakeholders and decide what to do next</td><td>4 hours</td></tr>
+        <tr><td>Sprint Retrospective</td><td>Plan ways to improve quality and effectiveness</td><td>3 hours</td></tr>
+      </table>
+      <p class="small">Shorter Sprints usually mean shorter events. Many UK teams run two-week Sprints.</p>
+      <h3>Three artifacts, each with a commitment</h3>
+      <table>
+        <tr><th>Artifact</th><th>Commitment</th><th>In plain words</th></tr>
+        <tr><td>Product Backlog</td><td>Product Goal</td><td>Everything the product might need, ordered, aimed at one long-term goal</td></tr>
+        <tr><td>Sprint Backlog</td><td>Sprint Goal</td><td>This Sprint's goal, the items chosen and the plan to deliver them</td></tr>
+        <tr><td>Increment</td><td>Definition of Done</td><td>Usable, finished work; anything not meeting the DoD is not part of it</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>User stories and acceptance criteria</h2>
+      <p>The Scrum Guide doesn't require user stories, but most teams write backlog items this way:</p>
+<pre><code>SHOP-142  Password reset
+As a registered customer,
+I want to reset my password by email,
+so that I can get back into my account if I forget it.
+
+Acceptance criteria
+- Given a registered email, when I request a reset,
+  then I receive a link that expires after 30 minutes.
+- Given an unknown email, when I request a reset,
+  then I see the same message (no hint that the email isn't registered).
+- Given an expired link, when I open it, then I'm asked to request a new one.</code></pre>
+      <p>Good stories follow <strong>INVEST</strong>: Independent, Negotiable, Valuable, Estimable, Small, Testable. Acceptance criteria turn straight into tests:</p>
+<pre><code>def request_password_reset(email: str, users: set[str]) -&gt; str:
+    # Same message either way, so attackers can't find out which emails exist.
+    return "If that email is registered, we've sent a reset link."
+
+def test_registered_email_gets_generic_message():
+    msg = request_password_reset("sam@example.com", {"sam@example.com"})
+    assert msg == "If that email is registered, we've sent a reset link."
+
+def test_unknown_email_gets_same_message():
+    msg = request_password_reset("nobody@example.com", {"sam@example.com"})
+    assert msg == "If that email is registered, we've sent a reset link."</code></pre>
+      <p class="small">In C# the same criteria become xUnit <code>[Fact]</code> tests. Either way, the ticket isn't done until the criteria are tested.</p>
+    </section>
+
+    <section class="card">
+      <h2>Estimation and story points</h2>
+      <p>Many teams estimate with <strong>story points</strong>: a relative size covering effort, complexity and uncertainty, often on a Fibonacci-like scale (1, 2, 3, 5, 8, 13). In <strong>planning poker</strong> everyone reveals an estimate at once; big differences start a useful conversation. Points are not hours, and they aren't part of the Scrum Guide; some teams use T-shirt sizes or just count items.</p>
+<pre><code>completed_points = [21, 18, 24, 19]          # last four Sprints
+velocity = sum(completed_points) / len(completed_points)
+backlog_points = 130
+print(f"Average velocity: {velocity:.1f} points per Sprint")              # 20.5
+print(f"Rough forecast: {backlog_points / velocity:.1f} Sprints left")    # 6.3</code></pre>
+      <p class="small"><strong>Velocity</strong> is for the team's own forecasting. Comparing velocity between teams is meaningless because each team's points are different.</p>
+    </section>
+
+    <section class="card">
+      <h2>Kanban and boards</h2>
+      <p><strong>Kanban</strong> focuses on flow rather than Sprints: visualise the work on a board, <strong>limit work in progress (WIP)</strong> per column, and keep improving. A WIP limit of 3 on "In review" means nobody starts new work while three pull requests wait; you help review instead.</p>
+      <table>
+        <tr><th></th><th>Scrum</th><th>Kanban</th></tr>
+        <tr><td>Cadence</td><td>Fixed Sprints</td><td>Continuous flow</td></tr>
+        <tr><td>Commitment</td><td>Sprint Goal</td><td>WIP limits</td></tr>
+        <tr><td>Key measure</td><td>Done Increment each Sprint</td><td>Cycle time and throughput</td></tr>
+        <tr><td>Good for</td><td>Product feature work</td><td>Support, ops, unpredictable work</td></tr>
+      </table>
+      <h3>Jira and GitHub Projects</h3>
+      <p>A typical board has columns <em>To do → In progress → In review → Done</em>. In <strong>Jira</strong> each ticket has a key such as <code>SHOP-142</code>; put it in your branch name and commit messages so the work links back to the ticket. In <strong>GitHub Projects</strong> issues and pull requests are cards on a board, table or roadmap, with custom fields such as iteration and size, and optional column limits. Writing <code>Closes #42</code> in a pull request description closes issue 42 when the PR is merged.</p>
+<pre><code>git switch -c feature/SHOP-142-password-reset
+git commit -m "SHOP-142: send password reset email"</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>What a junior actually does in each event</h2>
+      <table>
+        <tr><th>Event</th><th>Your part</th></tr>
+        <tr><td>Sprint Planning</td><td>Ask questions until you understand each story; say honestly if something is new to you; help split big items.</td></tr>
+        <tr><td>Daily Scrum</td><td>Short update linked to the Sprint Goal: what moved, what's next, what's blocking you. Raise blockers here, not after three days.</td></tr>
+        <tr><td>Refinement (ongoing)</td><td>Read upcoming tickets beforehand; point out missing acceptance criteria or edge cases.</td></tr>
+        <tr><td>Sprint Review</td><td>Demo what you built if asked; listen to stakeholder feedback.</td></tr>
+        <tr><td>Retrospective</td><td>Give one concrete suggestion, such as "smaller PRs", "clearer acceptance criteria".</td></tr>
+      </table>
+    </section>
+
+    <section class="card">
+      <h2>Real tasks in a junior role</h2>
+      <h3>"Can you pick up SHOP-142 this Sprint?"</h3>
+      <p><strong>Cause:</strong> the ticket has a title but no acceptance criteria, so "done" is unclear. <strong>Fix:</strong> ask the Product Owner (or in refinement) for the criteria and edge cases before writing code, and add them to the ticket.</p>
+      <h3>"Your ticket has been In progress for four days"</h3>
+      <p><strong>Cause:</strong> the story was too big, or you were blocked and didn't say. <strong>Fix:</strong> raise it at the Daily Scrum, split the work into smaller pieces, and ask for help early.</p>
+      <h3>"QA moved my story back to In progress"</h3>
+      <p><strong>Cause:</strong> it didn't meet the acceptance criteria or the Definition of Done (for example, no tests or an edge case missed). <strong>Fix:</strong> check every criterion and the DoD before moving a card to review; write a test per criterion.</p>
+      <h3>"The In review column is over its WIP limit"</h3>
+      <p><strong>Cause:</strong> people keep starting new work instead of finishing. <strong>Fix:</strong> stop starting, start finishing: review a teammate's pull request before you pick up a new ticket.</p>
+    </section>
+
+    <section class="card mistakes">
+      <h2>Common mistakes</h2>
+      <ul>
+        <li>Turning the Daily Scrum into a long status report or a problem-solving session. Take details offline afterwards.</li>
+        <li>Calling the Scrum Master a project manager, or the Product Owner "the boss of the Developers".</li>
+        <li>Treating story points as hours or as a target to hit.</li>
+        <li>Moving a card to Done when it is merged but untested, or not meeting the Definition of Done.</li>
+        <li>Saying "Agile means no documentation or no planning". It means just enough, and plan often.</li>
+        <li>Quoting old Scrum terms: the 2020 Guide has no "Development Team" inside the Scrum Team, just Developers.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Sprint</dt><dd>A fixed period of one month or less in which a usable Increment is created.</dd>
+        <dt>Product Goal</dt><dd>The long-term objective the Product Backlog works towards.</dd>
+        <dt>Sprint Goal</dt><dd>The single objective for the Sprint, set in Sprint Planning.</dd>
+        <dt>Definition of Done</dt><dd>The shared quality bar an Increment must meet.</dd>
+        <dt>User story</dt><dd>A short description of a need from the user's point of view.</dd>
+        <dt>Acceptance criteria</dt><dd>Testable conditions a story must meet to be accepted.</dd>
+        <dt>Story points</dt><dd>A relative size estimate; not hours.</dd>
+        <dt>WIP limit</dt><dd>The maximum number of items allowed in a board column at once.</dd>
+        <dt>Refinement</dt><dd>Ongoing work to break down and clarify Product Backlog items.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"I haven't worked in a Scrum team yet, so I won't pretend otherwise, but I've studied the 2020 Scrum Guide: the Product Owner, Scrum Master and Developers, the five events, and the three artifacts with their commitments. As a junior I'd keep my Daily Scrum update short and tied to the Sprint Goal, raise blockers early, ask for acceptance criteria when a ticket is unclear, and treat the Definition of Done, including tests, as the bar for my own work."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <dl class="iq">
+        <dt>What happens in a Daily Scrum?</dt>
+        <dd>A 15-minute event for the Developers to inspect progress towards the Sprint Goal and adapt the plan for the next day. Blockers are raised; detailed discussion happens afterwards.</dd>
+        <dt>What is the difference between the Product Owner and the Scrum Master?</dt>
+        <dd>The Product Owner is accountable for the product's value and the Product Backlog. The Scrum Master is accountable for the team's effectiveness and for Scrum being understood and used.</dd>
+        <dt>What's a Definition of Done?</dt>
+        <dd>A shared checklist of quality, for example code reviewed, tests passing, deployed to staging, docs updated. Work that doesn't meet it isn't part of the Increment.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. Who is accountable for ordering the Product Backlog?</p>
+        <button class="opt">The Scrum Master</button><button class="opt">The Developers</button><button class="opt" data-right>The Product Owner</button>
+        <div class="why">The PO is accountable for the Product Backlog, even if they delegate some of the work on it.</div>
+      </div>
+      <div class="q">
+        <p>2. What is the timebox for the Daily Scrum?</p>
+        <button class="opt" data-right>15 minutes</button><button class="opt">30 minutes</button><button class="opt">1 hour</button>
+        <div class="why">15 minutes, held at the same time and place every working day of the Sprint.</div>
+      </div>
+      <div class="q">
+        <p>3. Which commitment belongs to the Increment?</p>
+        <button class="opt">Sprint Goal</button><button class="opt" data-right>Definition of Done</button><button class="opt">Product Goal</button>
+        <div class="why">Product Backlog → Product Goal; Sprint Backlog → Sprint Goal; Increment → Definition of Done.</div>
+      </div>
+      <div class="q">
+        <p>4. Your board's "In review" column has hit its WIP limit. What should you do?</p>
+        <button class="opt">Start a new ticket so you stay busy</button><button class="opt" data-right>Help review the waiting pull requests first</button><button class="opt">Raise the WIP limit</button>
+        <div class="why">WIP limits exist to finish work before starting more. Reviewing unblocks the flow.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (30 min)</h2>
+      <ol class="steps">
+        <li>Read the 2020 Scrum Guide on scrumguides.org. It is short. Note the three accountabilities, five events and three artifacts from memory afterwards.</li>
+        <li>On your free GitHub account, create a Project for one of your repos with the Board layout and columns To do, In progress, In review, Done.</li>
+        <li>Write three issues as user stories with acceptance criteria for a small feature (for example, the todo app from Day 27).</li>
+        <li>Add an iteration field for a two-week "Sprint 1" and a number field for size. Set a column limit of 2 on In progress as your WIP limit.</li>
+        <li>Work one issue through the board: branch, commit with the issue number, open a PR with <code>Closes #N</code>, merge, and watch the card move.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://www.scrumguides.org/scrum-guide.html">The 2020 Scrum Guide – scrumguides.org</a></li>
+        <li><a href="https://agilemanifesto.org/">Manifesto for Agile Software Development</a></li>
+        <li><a href="https://agilemanifesto.org/principles">Principles behind the Agile Manifesto</a></li>
+        <li><a href="https://docs.github.com/en/issues/planning-and-tracking-with-projects/learning-about-projects/about-projects">GitHub Docs – About Projects</a></li>
+        <li><a href="https://docs.github.com/en/issues/planning-and-tracking-with-projects/understanding-fields/about-iteration-fields">GitHub Docs – About iteration fields</a></li>
+        <li><a href="https://www.atlassian.com/agile/kanban/boards">Atlassian – What is a kanban board?</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-28-system-design.html">← Day 28: System design basics</a>
+      <a href="day-30-coding-interviews.html">Day 30: Coding interviews and STAR answers →</a>
+    </nav>
+  </main>
+  <footer>Software Engineering Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
