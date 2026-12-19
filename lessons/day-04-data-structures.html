@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 4: Data structures you actually use · Software Engineering Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-04-data-structures">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Software Engineering <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 1 · Day 4</p>
+      <h1>Data structures you actually use</h1>
+      <div class="meta"><span class="badge">20 min read</span><span class="badge">Fundamentals</span><span class="badge">Python</span><span class="badge">C#</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>A <strong>data structure</strong> is a way of organising data so certain operations are fast. Day to day you mostly use four: <strong>lists</strong> (ordered items), <strong>dictionaries</strong> (look up by key), <strong>sets</strong> (unique items) and <strong>queues</strong> (process in order).</p>
+      <p>Picking the right one is often the difference between a script that takes seconds and one that takes an hour. Interviewers want you to know each structure's cost for add, find and remove, in both Python and C#.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: which structure do I need?</h2>
+      <svg viewBox="0 0 360 692" role="img" aria-label="Questions that lead to the right data structure">
+<defs><marker id="s4" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="43" r="15" fill="#0f7b6c"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Items in order, by position?</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">Python list · C# List&lt;T&gt;</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">Index O(1), search O(n).</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#s4)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="143" r="15" fill="#0f7b6c"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Look things up by a key?</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">dict · Dictionary&lt;TKey,TValue&gt;</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">Get and set O(1) on average.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#s4)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="243" r="15" fill="#0f7b6c"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Only "have I seen it?"</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">set · HashSet&lt;T&gt;</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">Membership O(1) on average.</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#s4)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="343" r="15" fill="#0f7b6c"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Last in, first out (undo)?</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Stack: list or Stack&lt;T&gt;</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">Push and pop O(1).</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#s4)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="443" r="15" fill="#0f7b6c"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">In arrival order (jobs)?</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Queue: deque or Queue&lt;T&gt;</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">Add and take O(1).</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#s4)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="543" r="15" fill="#0f7b6c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">Most urgent first?</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Heap: heapq · PriorityQueue</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">Push and pop O(log n).</text>
+<path d="M180 582 L180 598" stroke="#8a94a6" stroke-width="2" marker-end="url(#s4)"/>
+<rect x="10" y="606" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="643" r="15" fill="#1f8a4c"/><text x="38" y="648" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">7</text>
+<text x="64" y="632" font-size="16" font-weight="700" fill="#1b2333">Things linked to things?</text>
+<text x="64" y="653" font-size="14" fill="#3a4357">Tree or graph: nodes + links,</text>
+<text x="64" y="671" font-size="14" fill="#3a4357">often a dict of neighbour lists.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>The cheat sheet</h2>
+      <table>
+        <tr><th>Structure</th><th>Python</th><th>C#</th><th>Fast at</th><th>Slow at</th></tr>
+        <tr><td>Dynamic array</td><td><code>list</code></td><td><code>List&lt;T&gt;</code></td><td>Index, append: O(1)</td><td>Search, insert at front: O(n)</td></tr>
+        <tr><td>Hash map</td><td><code>dict</code></td><td><code>Dictionary&lt;TKey,TValue&gt;</code></td><td>Get/set/remove by key: O(1) avg</td><td>Anything by position</td></tr>
+        <tr><td>Hash set</td><td><code>set</code></td><td><code>HashSet&lt;T&gt;</code></td><td>Add, contains: O(1) avg</td><td>Keeping order</td></tr>
+        <tr><td>Stack (LIFO)</td><td><code>list</code></td><td><code>Stack&lt;T&gt;</code></td><td>Push, pop: O(1)</td><td>Reaching the bottom</td></tr>
+        <tr><td>Queue (FIFO)</td><td><code>collections.deque</code></td><td><code>Queue&lt;T&gt;</code></td><td>Add at back, take at front: O(1)</td><td>Middle access</td></tr>
+        <tr><td>Priority queue (heap)</td><td><code>heapq</code></td><td><code>PriorityQueue&lt;TElement,TPriority&gt;</code></td><td>Push, pop smallest: O(log n)</td><td>Search: O(n)</td></tr>
+        <tr><td>Sorted map (tree)</td><td>(sort a list, or <code>bisect</code>)</td><td><code>SortedDictionary&lt;TKey,TValue&gt;</code></td><td>Ordered keys, O(log n)</td><td>Slower than a hash map</td></tr>
+      </table>
+      <p class="small">"O(1) avg" for hash maps and sets is the average case. In the worst case (many keys with the same hash) it can degrade to O(n). Appending to a dynamic array is O(1) <em>amortised</em>: usually instant, occasionally a resize copies everything.</p>
+    </section>
+
+    <section class="card">
+      <h2>Arrays and lists</h2>
+      <p>A list stores items next to each other in memory, so jumping to position <code>i</code> is instant. Inserting at the front means shifting everything along.</p>
+<pre><code>tickets = ["T-1", "T-2"]
+tickets.append("T-3")        # O(1) amortised
+print(tickets[0])            # O(1)  -> T-1
+print("T-2" in tickets)      # O(n)  scans every item
+tickets.insert(0, "T-0")     # O(n)  shifts the rest</code></pre>
+      <p>In C#, an <strong>array</strong> (<code>string[]</code>) has a fixed length. <code>List&lt;T&gt;</code> grows for you and is what you use most of the time.</p>
+<pre><code>string[] days = { "Mon", "Tue", "Wed" };     // fixed size
+var tickets = new List&lt;string&gt; { "T-1", "T-2" };
+tickets.Add("T-3");
+Console.WriteLine(tickets[0]);              // T-1
+Console.WriteLine(tickets.Contains("T-2")); // True, but O(n)</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Dictionaries (hash maps)</h2>
+      <p>A dictionary runs the key through a <strong>hash function</strong> to find its slot directly, so lookups don't scan. Keys must be hashable: in Python, immutable types like <code>str</code>, <code>int</code> and <code>tuple</code>. Python dicts keep insertion order.</p>
+<pre><code>stock = {"SKU-1": 4, "SKU-2": 0}
+stock["SKU-3"] = 12              # O(1) average
+print(stock.get("SKU-9", 0))     # 0, no KeyError
+
+from collections import Counter, defaultdict
+words = "the cat and the hat".split()
+print(Counter(words)["the"])     # 2
+
+by_letter = defaultdict(list)
+for w in words:
+    by_letter[w[0]].append(w)    # no "if key not in" needed</code></pre>
+<pre><code>var stock = new Dictionary&lt;string, int&gt; { ["SKU-1"] = 4 };
+stock["SKU-3"] = 12;
+if (stock.TryGetValue("SKU-9", out int qty))
+    Console.WriteLine(qty);
+else
+    Console.WriteLine("No entry");   // stock["SKU-9"] would throw KeyNotFoundException</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Sets</h2>
+      <p>A set is a dictionary with keys only. Use it to remove duplicates and for fast "have I seen this?" checks. Sets also do maths-style operations.</p>
+<pre><code>seen = set()
+for email in ["a@x.com", "b@x.com", "a@x.com"]:
+    if email in seen:            # O(1) average
+        print("duplicate:", email)
+    seen.add(email)
+
+mine = {"python", "sql", "docker"}
+job  = {"python", "c#", "sql"}
+print(mine &amp; job)    # both: {'python', 'sql'}
+print(job - mine)    # skills to learn: {'c#'}</code></pre>
+<pre><code>var seen = new HashSet&lt;string&gt;();
+bool added = seen.Add("a@x.com");   // true
+added = seen.Add("a@x.com");        // false: already there</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Stacks and queues</h2>
+      <p>A <strong>stack</strong> is last in, first out: undo history, the call stack, matching brackets. A <strong>queue</strong> is first in, first out: print jobs, background tasks, breadth-first search.</p>
+<pre><code>stack = []
+stack.append("typed A")
+stack.append("typed B")
+print(stack.pop())           # typed B
+
+from collections import deque
+jobs = deque()
+jobs.append("job-1")
+jobs.append("job-2")
+print(jobs.popleft())        # job-1, O(1)
+# Don't use list.pop(0) as a queue: it is O(n)</code></pre>
+<pre><code>var undo = new Stack&lt;string&gt;();
+undo.Push("typed A");
+string last = undo.Pop();
+
+var jobs = new Queue&lt;string&gt;();
+jobs.Enqueue("job-1");
+string next = jobs.Dequeue();</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Heaps and priority queues</h2>
+      <p>A <strong>heap</strong> always gives you the smallest item next, without sorting everything. Both Python's <code>heapq</code> and .NET's <code>PriorityQueue</code> are <strong>min-heaps</strong>: lowest priority number comes out first.</p>
+<pre><code>import heapq
+tasks = []
+heapq.heappush(tasks, (2, "reply to email"))
+heapq.heappush(tasks, (1, "server down"))
+heapq.heappush(tasks, (3, "update docs"))
+print(heapq.heappop(tasks))      # (1, 'server down')</code></pre>
+<pre><code>var tasks = new PriorityQueue&lt;string, int&gt;();   // .NET 6 and later
+tasks.Enqueue("update docs", 3);
+tasks.Enqueue("server down", 1);
+Console.WriteLine(tasks.Dequeue());              // server down</code></pre>
+      <p class="small">.NET's <code>PriorityQueue</code> does not guarantee first-in-first-out order for items with the same priority.</p>
+    </section>
+
+    <section class="card">
+      <h2>Linked lists</h2>
+      <p>Each node holds a value and a pointer to the next node. Adding or removing next to a node you already have is O(1), but reaching item <code>i</code> means walking from the start: O(n). You rarely build one at work, but they appear in interviews. C# has <code>LinkedList&lt;T&gt;</code>; in Python, <code>deque</code> covers most uses.</p>
+<pre><code>class Node:
+    def __init__(self, value, next=None):
+        self.value = value
+        self.next = next
+
+head = Node(1, Node(2, Node(3)))
+node = head
+while node:
+    print(node.value, end=" ")   # 1 2 3
+    node = node.next</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Trees</h2>
+      <p>A tree is nodes with children and no loops: folders, the HTML DOM, JSON, a company org chart. In a <strong>binary search tree</strong>, smaller values go left and larger go right, so search is O(log n) if the tree stays balanced (O(n) if it degrades into a line). Database indexes use a related structure, the B-tree.</p>
+<pre><code>class TreeNode:
+    def __init__(self, value):
+        self.value = value
+        self.left = None
+        self.right = None
+
+def insert(root, value):
+    if root is None:
+        return TreeNode(value)
+    if value &lt; root.value:
+        root.left = insert(root.left, value)
+    else:
+        root.right = insert(root.right, value)
+    return root
+
+def in_order(root):              # visits values in sorted order
+    if root:
+        yield from in_order(root.left)
+        yield root.value
+        yield from in_order(root.right)
+
+root = None
+for v in [8, 3, 10, 1, 6]:
+    root = insert(root, v)
+print(list(in_order(root)))      # [1, 3, 6, 8, 10]</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Graphs</h2>
+      <p>A graph is nodes connected by edges, possibly with loops: road maps, social networks, which microservice calls which. The usual way to store one is an <strong>adjacency list</strong>: a dictionary from each node to its neighbours. You will walk graphs with BFS and DFS on Day 5.</p>
+<pre><code>calls = {
+    "web":   ["api"],
+    "api":   ["db", "cache"],
+    "db":    [],
+    "cache": [],
+}
+print(calls["api"])      # ['db', 'cache']</code></pre>
+<pre><code>var calls = new Dictionary&lt;string, List&lt;string&gt;&gt;
+{
+    ["web"] = new() { "api" },
+    ["api"] = new() { "db", "cache" },
+};</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Real tasks in a junior role</h2>
+      <h3>"The customer import takes 40 minutes for 100,000 rows"</h3>
+      <p><strong>Cause:</strong> for each row the script checks <code>if email in existing_emails</code>, where <code>existing_emails</code> is a list, so every check scans the whole list: O(n²) overall. <strong>Fix:</strong> load the existing emails into a <code>set</code> (or <code>HashSet&lt;string&gt;</code>) once; each check becomes O(1) on average.</p>
+      <h3>"The background worker gets slower as the backlog grows"</h3>
+      <p><strong>Cause:</strong> jobs are stored in a Python list and taken with <code>pop(0)</code>, which shifts every remaining item. <strong>Fix:</strong> use <code>collections.deque</code> with <code>popleft()</code>, or <code>Queue&lt;T&gt;</code> in C#.</p>
+      <h3>"The API crashes with KeyNotFoundException for new products"</h3>
+      <p><strong>Cause:</strong> the code reads <code>stock[sku]</code> and new products have no entry yet. <strong>Fix:</strong> use <code>TryGetValue</code> (or <code>GetValueOrDefault</code>) in C#, or <code>.get(sku, 0)</code> in Python, and decide what "missing" should mean.</p>
+      <h3>"Always show the 10 most urgent support tickets"</h3>
+      <p><strong>Cause:</strong> the whole ticket list is re-sorted every time a new ticket arrives. <strong>Fix:</strong> keep tickets in a heap (<code>heapq</code> or <code>PriorityQueue</code>), or use <code>heapq.nsmallest(10, tickets)</code>; better still, let the database do <code>ORDER BY priority LIMIT 10</code> with an index.</p>
+    </section>
+
+    <section class="card mistakes">
+      <h2>Common mistakes</h2>
+      <ul>
+        <li>Using a list for membership checks inside a loop. That is the classic hidden O(n²).</li>
+        <li>Using <code>list.pop(0)</code> as a queue in Python.</li>
+        <li>Using mutable objects (like a list) as dictionary keys. Python raises <code>TypeError: unhashable type</code>.</li>
+        <li>Adding items to a collection while looping over it. C# throws <code>InvalidOperationException</code>; a Python dict that changes size raises <code>RuntimeError</code>.</li>
+        <li>Assuming a hash set keeps the order you added things.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Hash function</dt><dd>Turns a key into a number used to find its slot in a hash map or set.</dd>
+        <dt>Amortised O(1)</dt><dd>Usually constant time, with an occasional expensive step (like a resize) averaged out over many operations.</dd>
+        <dt>LIFO / FIFO</dt><dd>Last in, first out (stack) / first in, first out (queue).</dd>
+        <dt>Heap</dt><dd>A tree kept in an array where the smallest (min-heap) item is always at the top.</dd>
+        <dt>Adjacency list</dt><dd>A graph stored as each node mapped to its list of neighbours.</dd>
+        <dt>Binary search tree</dt><dd>A tree where left children are smaller and right children are larger than the node.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"I pick the data structure from the operation I need most: a dictionary for lookups by key, a set for fast membership checks, a deque or Queue for first-in-first-out work, and a heap when I always need the most urgent item. In Python that's dict, set, deque and heapq, and in C# it's Dictionary, HashSet, Queue and PriorityQueue. I've been practising them side by side in both languages, and timing list against set lookups so I can explain the difference with real numbers."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <dl class="iq">
+        <dt>List or set for checking if an item exists?</dt>
+        <dd>A set: membership is O(1) on average because it uses hashing, while a list has to scan, O(n). Use a list when order or duplicates matter.</dd>
+        <dt>How does a hash map give O(1) lookups?</dt>
+        <dd>It hashes the key to an index in an internal array and goes straight there. Collisions (two keys landing on the same slot) are handled internally; with a good hash function they are rare, so the average is O(1).</dd>
+        <dt>Stack vs queue: give an example of each.</dt>
+        <dd>A stack (LIFO) for undo history or the call stack; a queue (FIFO) for print jobs or background tasks processed in arrival order.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. You need to check 1 million times whether a user ID is banned. Best structure?</p>
+        <button class="opt">A list</button><button class="opt" data-right>A set / HashSet</button><button class="opt">A stack</button>
+        <div class="why">Set membership is O(1) on average; a list is O(n) per check.</div>
+      </div>
+      <div class="q">
+        <p>2. Which Python call takes the next job from the front of a queue in O(1)?</p>
+        <button class="opt" data-right>deque.popleft()</button><button class="opt">list.pop(0)</button><button class="opt">list.pop()</button>
+        <div class="why"><code>list.pop(0)</code> shifts every remaining item; <code>list.pop()</code> takes from the end (that's a stack).</div>
+      </div>
+      <div class="q">
+        <p>3. In C#, what happens with <code>dict["missing"]</code> on a Dictionary?</p>
+        <button class="opt">Returns null</button><button class="opt">Returns 0</button><button class="opt" data-right>Throws KeyNotFoundException</button>
+        <div class="why">Use <code>TryGetValue</code> when the key may be missing.</div>
+      </div>
+      <div class="q">
+        <p>4. <code>PriorityQueue&lt;string, int&gt;</code> holds ("a", 5) and ("b", 1). What does Dequeue() return?</p>
+        <button class="opt">"a"</button><button class="opt" data-right>"b"</button><button class="opt">It depends on insert order</button>
+        <div class="why">It is a min-heap: the lowest priority value comes out first.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (30 min)</h2>
+      <ol class="steps">
+        <li>In VS Code, create <code>speed.py</code> and time list vs set membership:<br><code>import timeit</code><br><code>setup = "items = list(range(100_000)); s = set(items)"</code><br><code>print(timeit.timeit("99_999 in items", setup=setup, number=1000))</code><br><code>print(timeit.timeit("99_999 in s", setup=setup, number=1000))</code></li>
+        <li>Do the same for <code>list.pop(0)</code> versus <code>deque.popleft()</code> on 100,000 items. Note the difference.</li>
+        <li>Build a tiny ticket triage with <code>heapq</code>: push five (priority, title) tuples and pop them in order.</li>
+        <li>With the free .NET SDK, run <code>dotnet new console -n Collections</code> and repeat the triage with <code>PriorityQueue&lt;string, int&gt;</code>, plus a <code>Dictionary</code> lookup using <code>TryGetValue</code>.</li>
+        <li>Write the timings into a README and push both projects to GitHub.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://docs.python.org/3/builtins/time-complexity.html">Python docs – Time complexity of operations on built-in types</a></li>
+        <li><a href="https://docs.python.org/3/library/collections.html">Python docs – collections (deque, Counter, defaultdict)</a></li>
+        <li><a href="https://docs.python.org/3/library/heapq.html">Python docs – heapq</a></li>
+        <li><a href="https://learn.microsoft.com/dotnet/standard/collections">Microsoft Learn – Collections and data structures (includes a complexity table)</a></li>
+        <li><a href="https://learn.microsoft.com/dotnet/api/system.collections.generic.priorityqueue-2">Microsoft Learn – PriorityQueue&lt;TElement,TPriority&gt;</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-03-clean-code-solid.html">← Day 3: Clean code and SOLID</a>
+      <a href="day-05-big-o-algorithms.html">Day 5: Big-O and common interview algorithms →</a>
+    </nav>
+  </main>
+  <footer>Software Engineering Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
