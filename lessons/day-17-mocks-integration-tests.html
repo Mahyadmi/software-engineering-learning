@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 17: Mocks and integration tests · Software Engineering Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-17-mocks-integration-tests">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Software Engineering <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 4 · Day 17</p>
+      <h1>Mocks and integration tests</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">Testing</span><span class="badge">FastAPI</span><span class="badge">ASP.NET Core</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p>Real code talks to databases, APIs, email and the clock. In a <strong>unit test</strong> you replace those with <strong>test doubles</strong> (stubs, fakes, mocks) so the test is fast and predictable. In Python, <code>unittest.mock</code> and pytest's <code>monkeypatch</code> do this; in C#, Moq or NSubstitute.</p>
+      <p>An <strong>integration test</strong> does the opposite: it runs real parts together, such as your API with a real PostgreSQL started by <strong>Testcontainers</strong>. You need both, and you need them to be reliable, not <strong>flaky</strong>.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: from doubles to real parts</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="From test doubles to real dependencies">
+<defs><marker id="s17" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="43" r="15" fill="#0f7b6c"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">Unit test with doubles</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">Swap the repo and email sender</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">for stubs, fakes or mocks.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#s17)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="143" r="15" fill="#0f7b6c"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">Patch where it is used</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">patch("weather.requests.get")</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">not where it is defined.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#s17)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="243" r="15" fill="#0f7b6c"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">API integration test</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">TestClient (FastAPI) or</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">WebApplicationFactory (.NET).</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#s17)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="343" r="15" fill="#0f7b6c"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Real database in Docker</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">Testcontainers starts Postgres</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">for the test run, then removes it.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#s17)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="443" r="15" fill="#0f7b6c"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Contract tests</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Consumer and provider agree</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">on the shape of the API.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#s17)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">A suite you can trust</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">No flaky tests: a red build</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">means a real problem.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>The five test doubles</h2>
+      <p>"Mock" is often used for all of them, but interviewers like the precise words.</p>
+      <table>
+        <tr><th>Double</th><th>What it does</th><th>Example</th></tr>
+        <tr><td>Dummy</td><td>Passed in to fill a parameter, never used</td><td><code>None</code> or an empty object for a logger you don't care about</td></tr>
+        <tr><td>Stub</td><td>Returns canned answers</td><td>A repo whose <code>get(42)</code> always returns the same product</td></tr>
+        <tr><td>Fake</td><td>A real, working but simpler implementation</td><td>An in-memory repository using a dict; SQLite in place of SQL Server</td></tr>
+        <tr><td>Spy</td><td>Records how it was called, for checking later</td><td>An email sender that appends every message to a list</td></tr>
+        <tr><td>Mock</td><td>Pre-programmed with expectations, and verifies the calls</td><td><code>emailer.send.assert_called_once_with(...)</code></td></tr>
+      </table>
+      <p>Rule of thumb: <strong>stub queries</strong> (things that return data) and <strong>verify commands</strong> (things that cause side effects, like sending an email or charging a card). Don't verify every call, or your tests break on every refactor.</p>
+    </section>
+
+    <section class="card">
+      <h2>unittest.mock in pytest</h2>
+      <p>The code under test takes its dependencies in the constructor (dependency injection), which makes it easy to pass in doubles:</p>
+<pre><code># orders.py
+class OrderService:
+    def __init__(self, repo, emailer):
+        self.repo = repo
+        self.emailer = emailer
+
+    def place(self, customer_email: str, total: float) -> int:
+        if total &lt;= 0:
+            raise ValueError("total must be positive")
+        order_id = self.repo.save({"email": customer_email, "total": total})
+        self.emailer.send(customer_email, f"Order {order_id} confirmed")
+        return order_id</code></pre>
+<pre><code># test_orders.py
+from unittest.mock import Mock
+import pytest
+from orders import OrderService
+
+def test_place_saves_and_emails():
+    repo = Mock()
+    repo.save.return_value = 42          # stub: canned answer
+    emailer = Mock()                     # mock: we verify it below
+    service = OrderService(repo, emailer)
+
+    order_id = service.place("sara@example.com", 25.0)
+
+    assert order_id == 42
+    emailer.send.assert_called_once_with("sara@example.com", "Order 42 confirmed")
+
+def test_invalid_total_sends_no_email():
+    emailer = Mock()
+    service = OrderService(Mock(), emailer)
+    with pytest.raises(ValueError):
+        service.place("a@example.com", 0)
+    emailer.send.assert_not_called()</code></pre>
+      <p class="small">A plain <code>Mock</code> accepts any attribute, even typos like <code>emailer.sned</code>. <code>create_autospec(RealClass)</code> or <code>patch(..., autospec=True)</code> makes the mock match the real signatures, so a wrong call fails with <code>TypeError</code>.</p>
+      <h3>patch, and where to patch</h3>
+      <p>When code imports a dependency itself, you replace it with <code>patch</code>. The rule from the Python docs: <strong>patch where the object is looked up, not where it is defined.</strong></p>
+<pre><code># weather.py
+import requests
+
+def get_temperature(city: str) -> float:
+    resp = requests.get("https://api.example.com/weather", params={"city": city}, timeout=5)
+    resp.raise_for_status()
+    return resp.json()["temp_c"]
+
+# test_weather.py
+from unittest.mock import patch
+import weather
+
+@patch("weather.requests.get")           # looked up via weather.requests
+def test_get_temperature_reads_json(mock_get):
+    mock_get.return_value.json.return_value = {"temp_c": 11.5}
+    assert weather.get_temperature("Leeds") == 11.5
+    mock_get.assert_called_once()</code></pre>
+      <p>If <code>notify.py</code> does <code>from datetime import datetime</code>, patch <code>"notify.datetime"</code>. Patching <code>datetime.datetime.now</code> directly fails with <code>TypeError</code>, because built-in types can't be changed.</p>
+      <h3>pytest's monkeypatch</h3>
+      <p><code>monkeypatch</code> is a built-in fixture that sets attributes and environment variables for one test and undoes them afterwards:</p>
+<pre><code>def test_get_temperature_with_monkeypatch(monkeypatch):
+    class FakeResponse:
+        def raise_for_status(self): pass
+        def json(self): return {"temp_c": 7.0}
+
+    monkeypatch.setattr(weather.requests, "get", lambda url, params, timeout: FakeResponse())
+    monkeypatch.setenv("APP_ENV", "test")
+    assert weather.get_temperature("York") == 7.0</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Mocks in C#: Moq and NSubstitute</h2>
+      <p>Both create doubles from an interface. Pick whichever the team already uses.</p>
+<pre><code>// NSubstitute
+var repo = Substitute.For&lt;IOrderRepository>();
+repo.Save(Arg.Any&lt;Order>()).Returns(42);
+var email = Substitute.For&lt;IEmailSender>();
+
+new OrderService(repo, email).Place("sara@example.com", 25m);
+
+email.Received(1).Send("sara@example.com", "Order 42 confirmed");</code></pre>
+<pre><code>// Moq
+var repo = new Mock&lt;IOrderRepository>();
+repo.Setup(r => r.Save(It.IsAny&lt;Order>())).Returns(42);
+var email = new Mock&lt;IEmailSender>();
+
+new OrderService(repo.Object, email.Object).Place("sara@example.com", 25m);
+
+email.Verify(e => e.Send("sara@example.com", "Order 42 confirmed"), Times.Once());</code></pre>
+      <p class="small">This only works because <code>OrderService</code> depends on interfaces, registered through ASP.NET Core's dependency injection. Concrete classes with non-virtual methods can't be mocked this way.</p>
+    </section>
+
+    <section class="card">
+      <h2>Integration tests for APIs</h2>
+      <h3>FastAPI: TestClient and dependency overrides</h3>
+      <p><code>TestClient</code> calls your app in memory, through routing, validation and serialisation, with no server running. It needs <code>httpx</code> installed. <code>app.dependency_overrides</code> swaps a dependency, here the real repository for an in-memory fake.</p>
+<pre><code># test_api.py
+from fastapi.testclient import TestClient
+from app import app, get_repo
+
+class InMemoryRepo:
+    def __init__(self):
+        self.data = {1: {"id": 1, "name": "Blue mug"}}
+    def get(self, product_id):
+        return self.data.get(product_id)
+
+app.dependency_overrides[get_repo] = lambda: InMemoryRepo()
+client = TestClient(app)
+
+def test_read_product_returns_200():
+    response = client.get("/products/1")
+    assert response.status_code == 200
+    assert response.json() == {"id": 1, "name": "Blue mug"}
+
+def test_unknown_product_returns_404():
+    assert client.get("/products/999").status_code == 404
+
+def test_bad_id_returns_422():
+    assert client.get("/products/abc").status_code == 422</code></pre>
+      <h3>ASP.NET Core: WebApplicationFactory</h3>
+      <p>Add the <code>Microsoft.AspNetCore.Mvc.Testing</code> package. <code>WebApplicationFactory&lt;Program></code> boots the whole app in memory and gives you an <code>HttpClient</code>. With top-level statements, make <code>Program</code> visible to the test project, for example by adding <code>public partial class Program { }</code> at the end of <code>Program.cs</code>.</p>
+<pre><code>public class ProductApiTests : IClassFixture&lt;WebApplicationFactory&lt;Program>>
+{
+    private readonly HttpClient _client;
+
+    public ProductApiTests(WebApplicationFactory&lt;Program> factory)
+        => _client = factory.CreateClient();
+
+    [Fact]
+    public async Task GetUnknownProduct_Returns404()
+    {
+        var response = await _client.GetAsync("/products/999");
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+}</code></pre>
+      <p class="small">To replace a service for one test, use <code>factory.WithWebHostBuilder(b => b.ConfigureTestServices(...))</code>.</p>
+    </section>
+
+    <section class="card">
+      <h2>Real databases with Testcontainers</h2>
+      <p>Fakes and in-memory databases behave differently from PostgreSQL (constraints, types, SQL dialect). <strong>Testcontainers</strong> starts a real database in Docker for the test run and removes it afterwards. It needs Docker running.</p>
+<pre><code># pip install "testcontainers[postgres]" "psycopg[binary]" sqlalchemy pytest
+import pytest
+from sqlalchemy import create_engine, text
+from testcontainers.community.postgres import PostgresContainer
+
+@pytest.fixture(scope="module")
+def engine():
+    with PostgresContainer("postgres:16-alpine", driver="psycopg") as pg:
+        engine = create_engine(pg.get_connection_url())
+        with engine.begin() as conn:
+            conn.execute(text(
+                "CREATE TABLE products (id serial PRIMARY KEY, name text NOT NULL)"))
+        yield engine
+        engine.dispose()
+
+def test_insert_and_read_back(engine):
+    with engine.begin() as conn:
+        conn.execute(text("INSERT INTO products (name) VALUES (:n)"), {"n": "Blue mug"})
+        name = conn.execute(text("SELECT name FROM products")).scalar_one()
+    assert name == "Blue mug"</code></pre>
+      <p class="small">Older guides import from <code>testcontainers.postgres</code>; current documentation uses <code>testcontainers.community.postgres</code>. In .NET the package is <code>Testcontainers.PostgreSql</code>: <code>new PostgreSqlBuilder("postgres:15.1").Build()</code>, then <code>await container.StartAsync()</code>.</p>
+      <h3>Test database options</h3>
+      <table>
+        <tr><th>Option</th><th>Pros</th><th>Cons</th></tr>
+        <tr><td>In-memory fake / dict</td><td>Fastest, no setup</td><td>Doesn't test SQL at all</td></tr>
+        <tr><td>SQLite in memory</td><td>Fast, real SQL</td><td>Different dialect from PostgreSQL/SQL Server</td></tr>
+        <tr><td>Testcontainers</td><td>Same engine and version as production</td><td>Needs Docker; slower start</td></tr>
+        <tr><td>Shared test server</td><td>Nothing to start</td><td>Tests interfere with each other; data drifts</td></tr>
+      </table>
+      <p>Keep tests independent: start the container once per module or session, but give each test a clean state (truncate tables, or run each test in a transaction and roll it back).</p>
+      <h3>Contract tests, briefly</h3>
+      <p>When one service calls another, a <strong>contract test</strong> checks they agree on the request and response shape, without running both together. The consumer records what it expects; the provider's build checks it still meets that contract. Pact is a well-known tool for this.</p>
+    </section>
+
+    <section class="card">
+      <h2>Flaky tests</h2>
+      <p>A <strong>flaky</strong> test passes and fails on the same code. It teaches the team to ignore red builds, which is worse than having no test.</p>
+      <table>
+        <tr><th>Cause</th><th>Fix</th></tr>
+        <tr><td><code>time.sleep(2)</code> waiting for something async</td><td>Poll for the condition with a timeout</td></tr>
+        <tr><td>Tests share data or depend on order</td><td>Each test creates and cleans up its own data</td></tr>
+        <tr><td>Real clock, time zone or randomness</td><td>Inject the clock, fix the seed, use UTC</td></tr>
+        <tr><td>Calls to real external APIs</td><td>Stub them in unit tests; use a local container or sandbox in integration tests</td></tr>
+        <tr><td>Port clashes on CI</td><td>Let Testcontainers map a random free port</td></tr>
+      </table>
+      <p>Automatic re-runs hide flakiness; they don't fix it. Quarantine the test, find the cause, and fix it.</p>
+    </section>
+
+    <section class="card">
+      <h2>Real tasks in a junior role</h2>
+      <h3>"My test sends real emails to customers"</h3>
+      <p><strong>Cause:</strong> the patch targets <code>email_client.send</code> where it is defined, but the service did <code>from email_client import send</code>, so it still holds the real function. <strong>Fix:</strong> patch where it is looked up, e.g. <code>patch("orders.send")</code>, or better, inject the sender so tests can pass a mock.</p>
+      <h3>"Tests pass, but the query fails in production"</h3>
+      <p><strong>Cause:</strong> the tests used SQLite or a mocked repository, and the SQL uses a PostgreSQL feature (or a constraint) that the fake doesn't have. <strong>Fix:</strong> add integration tests for the repository layer against real PostgreSQL via Testcontainers.</p>
+      <h3>"The CI pipeline fails about one run in ten"</h3>
+      <p><strong>Cause:</strong> a test waits with a fixed <code>sleep</code> for a background job, or two tests write the same row. <strong>Fix:</strong> poll with a timeout instead of sleeping, give each test its own data, and track the test in a flaky list until it is fixed.</p>
+      <h3>"Every small refactor breaks twenty tests"</h3>
+      <p><strong>Cause:</strong> the tests mock everything and assert on internal calls, so they test how the code works, not what it does. <strong>Fix:</strong> use fakes for data stores, verify only important side effects, and assert on outputs.</p>
+    </section>
+
+    <section class="card mistakes">
+      <h2>Common mistakes</h2>
+      <ul>
+        <li>Patching where an object is defined instead of where it is used.</li>
+        <li>Mocking the code under test itself, so the test checks nothing real.</li>
+        <li>Mocking types you don't own (an ORM session, an HTTP library) deep inside; wrap them in your own small interface instead.</li>
+        <li>Using plain <code>Mock()</code> without a spec, so typos and wrong arguments silently "pass".</li>
+        <li>Only having unit tests with mocks, and no integration test that proves the pieces fit.</li>
+        <li>Leaving <code>app.dependency_overrides</code> set between tests; clear it in a fixture's teardown.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Test double</dt><dd>Any object that stands in for a real dependency in a test.</dd>
+        <dt>Stub</dt><dd>A double that returns canned answers.</dd>
+        <dt>Fake</dt><dd>A simple but working implementation, such as an in-memory repository.</dd>
+        <dt>Mock</dt><dd>A double that records calls so the test can verify them.</dd>
+        <dt>Patching</dt><dd>Temporarily replacing a name in a module during a test.</dd>
+        <dt>Integration test</dt><dd>A test of several real components working together.</dd>
+        <dt>Testcontainers</dt><dd>A library that starts throwaway Docker containers (databases, brokers) for tests.</dd>
+        <dt>Flaky test</dt><dd>A test that sometimes passes and sometimes fails without any code change.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"For unit tests I stub the things my code reads from and mock only the important side effects, like sending an email, and I remember to patch where an object is looked up. My dissertation services were FastAPI apps backed by PostgreSQL and Redis in Docker Compose, so for integration tests I'd use FastAPI's TestClient and a real PostgreSQL started by Testcontainers rather than trusting an in-memory fake. In .NET I'd take the same approach with WebApplicationFactory."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <dl class="iq">
+        <dt>What's the difference between a stub and a mock?</dt>
+        <dd>A stub gives canned answers so the code can run; the test asserts on the result. A mock is checked by the test: it verifies that a call happened with the right arguments.</dd>
+        <dt>Why not mock the database in every test?</dt>
+        <dd>Mocks can't catch wrong SQL, missing indexes, constraints or migration problems. I'd mock it in unit tests for business logic, and also have integration tests against a real database, for example with Testcontainers.</dd>
+        <dt>How do you deal with a flaky test?</dt>
+        <dd>Don't just re-run it. Reproduce it, look for timing, shared state, order or external calls, fix the cause, and quarantine it meanwhile so the build stays trustworthy.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. <code>orders.py</code> does <code>from payments import charge</code>. What should you patch?</p>
+        <button class="opt"><code>"payments.charge"</code></button><button class="opt" data-right><code>"orders.charge"</code></button><button class="opt"><code>"charge"</code></button>
+        <div class="why">Patch where the name is looked up. <code>orders</code> holds its own reference called <code>charge</code>.</div>
+      </div>
+      <div class="q">
+        <p>2. An in-memory repository backed by a dict is which kind of double?</p>
+        <button class="opt" data-right>Fake</button><button class="opt">Dummy</button><button class="opt">Spy</button>
+        <div class="why">A fake is a working but simplified implementation.</div>
+      </div>
+      <div class="q">
+        <p>3. What does FastAPI's <code>app.dependency_overrides</code> let you do?</p>
+        <button class="opt">Skip request validation</button><button class="opt">Run the app on a different port</button><button class="opt" data-right>Swap a dependency, such as the real repository, for a test version</button>
+        <div class="why">The override replaces the function passed to <code>Depends</code> for every request in the test.</div>
+      </div>
+      <div class="q">
+        <p>4. Why use Testcontainers instead of SQLite for repository tests?</p>
+        <button class="opt">It is faster</button><button class="opt" data-right>It runs the same database engine as production</button><button class="opt">It needs no Docker</button>
+        <div class="why">Real PostgreSQL catches dialect, type and constraint problems that SQLite won't. The cost is Docker and a slower start.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (45 min)</h2>
+      <ol class="steps">
+        <li>In a virtual environment run <code>pip install "fastapi[standard]" pytest</code> (this includes httpx for <code>TestClient</code>).</li>
+        <li>Write <code>OrderService</code> from this lesson and two tests with <code>Mock</code>: one checks the email is sent once, one checks no email is sent for a bad total.</li>
+        <li>Write a function that calls <code>requests.get</code> and test it twice: once with <code>@patch</code>, once with <code>monkeypatch</code>. Then patch the wrong place on purpose and see the test try to hit the network.</li>
+        <li>Build a tiny FastAPI app with a <code>get_repo</code> dependency, override it in tests, and check 200, 404 and 422.</li>
+        <li>With Docker Desktop running: <code>pip install "testcontainers[postgres]" "psycopg[binary]" sqlalchemy</code> and run the Testcontainers test. Run <code>docker ps</code> during the run to see the container appear and disappear.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://docs.python.org/3/library/unittest.mock.html">Python docs – unittest.mock</a></li>
+        <li><a href="https://docs.pytest.org/en/stable/how-to/monkeypatch.html">pytest – How to monkeypatch</a></li>
+        <li><a href="https://fastapi.tiangolo.com/tutorial/testing/">FastAPI – Testing</a></li>
+        <li><a href="https://fastapi.tiangolo.com/advanced/testing-dependencies/">FastAPI – Testing dependencies with overrides</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/aspnet/core/test/integration-tests?view=aspnetcore-10.0">Microsoft Learn – Integration tests in ASP.NET Core</a></li>
+        <li><a href="https://docs.docker.com/guides/testcontainers-python-getting-started/">Docker Docs – Testcontainers for Python</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-16-unit-testing.html">← Day 16: Unit testing with pytest and xUnit</a>
+      <a href="day-18-tdd.html">Day 18: Test-driven development →</a>
+    </nav>
+  </main>
+  <footer>Software Engineering Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
