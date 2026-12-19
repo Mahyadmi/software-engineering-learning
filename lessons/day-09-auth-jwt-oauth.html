@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Day 9: Authentication: sessions, JWT and OAuth 2.0 · Software Engineering Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+</head>
+<body data-slug="day-09-auth-jwt-oauth">
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="../">Software Engineering <span>Learning</span></a>
+      <a class="toplink" href="../">All lessons</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="lesson-head">
+      <p class="kicker">Week 2 · Day 9</p>
+      <h1>Authentication: sessions, JWT and OAuth 2.0</h1>
+      <div class="meta"><span class="badge">25 min read</span><span class="badge">Security</span><span class="badge">Python</span><span class="badge">C#</span></div>
+    </section>
+
+    <section class="card tldr">
+      <h2>In one minute</h2>
+      <p><strong>Authentication</strong> proves who you are; <strong>authorisation</strong> decides what you may do. Web apps usually remember a logged-in user with a <strong>session cookie</strong>, while APIs usually take a <strong>token</strong>, often a <strong>JWT</strong>, in the <code>Authorization</code> header.</p>
+      <p>Store passwords only as slow, salted hashes (<strong>Argon2id</strong> or bcrypt). For "Sign in with Microsoft/Google" and for single-page and mobile apps, use <strong>OAuth 2.0</strong> with the <strong>Authorization Code flow and PKCE</strong>, plus <strong>OpenID Connect</strong> for the user's identity.</p>
+    </section>
+
+    <section class="card diagram">
+      <h2>The picture: Authorization Code + PKCE</h2>
+      <svg viewBox="0 0 360 592" role="img" aria-label="OAuth 2.0 Authorization Code flow with PKCE">
+<defs><marker id="s9" markerWidth="8" markerHeight="8" refX="4" refY="6" orient="auto"><path d="M0,0 L8,0 L4,8 z" fill="#8a94a6"/></marker></defs>
+<rect x="10" y="6" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="43" r="15" fill="#0f7b6c"/><text x="38" y="48" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">1</text>
+<text x="64" y="32" font-size="16" font-weight="700" fill="#1b2333">App makes a secret</text>
+<text x="64" y="53" font-size="14" fill="#3a4357">Random code_verifier; keeps it.</text>
+<text x="64" y="71" font-size="14" fill="#3a4357">Sends SHA-256 code_challenge.</text>
+<path d="M180 82 L180 98" stroke="#8a94a6" stroke-width="2" marker-end="url(#s9)"/>
+<rect x="10" y="106" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="143" r="15" fill="#0f7b6c"/><text x="38" y="148" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">2</text>
+<text x="64" y="132" font-size="16" font-weight="700" fill="#1b2333">User signs in there</text>
+<text x="64" y="153" font-size="14" fill="#3a4357">At the authorisation server.</text>
+<text x="64" y="171" font-size="14" fill="#3a4357">The app never sees the password.</text>
+<path d="M180 182 L180 198" stroke="#8a94a6" stroke-width="2" marker-end="url(#s9)"/>
+<rect x="10" y="206" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="243" r="15" fill="#0f7b6c"/><text x="38" y="248" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">3</text>
+<text x="64" y="232" font-size="16" font-weight="700" fill="#1b2333">Code comes back</text>
+<text x="64" y="253" font-size="14" fill="#3a4357">Redirect to the app with</text>
+<text x="64" y="271" font-size="14" fill="#3a4357">?code=...&amp;state=...</text>
+<path d="M180 282 L180 298" stroke="#8a94a6" stroke-width="2" marker-end="url(#s9)"/>
+<rect x="10" y="306" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="343" r="15" fill="#0f7b6c"/><text x="38" y="348" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">4</text>
+<text x="64" y="332" font-size="16" font-weight="700" fill="#1b2333">Swap code for tokens</text>
+<text x="64" y="353" font-size="14" fill="#3a4357">POST /token with the code and</text>
+<text x="64" y="371" font-size="14" fill="#3a4357">the original code_verifier.</text>
+<path d="M180 382 L180 398" stroke="#8a94a6" stroke-width="2" marker-end="url(#s9)"/>
+<rect x="10" y="406" width="340" height="74" rx="12" fill="#e2f4f1" stroke="#0f7b6c"/>
+<circle cx="38" cy="443" r="15" fill="#0f7b6c"/><text x="38" y="448" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">5</text>
+<text x="64" y="432" font-size="16" font-weight="700" fill="#1b2333">Server checks PKCE</text>
+<text x="64" y="453" font-size="14" fill="#3a4357">Hash of verifier = challenge?</text>
+<text x="64" y="471" font-size="14" fill="#3a4357">Then: access + refresh + ID token.</text>
+<path d="M180 482 L180 498" stroke="#8a94a6" stroke-width="2" marker-end="url(#s9)"/>
+<rect x="10" y="506" width="340" height="74" rx="12" fill="#e3f4ea" stroke="#1f8a4c"/>
+<circle cx="38" cy="543" r="15" fill="#1f8a4c"/><text x="38" y="548" text-anchor="middle" fill="#fff" font-size="15" font-weight="700">6</text>
+<text x="64" y="532" font-size="16" font-weight="700" fill="#1b2333">App calls the API</text>
+<text x="64" y="553" font-size="14" fill="#3a4357">Authorization: Bearer &lt;token&gt;</text>
+<text x="64" y="571" font-size="14" fill="#3a4357">API validates it, checks roles.</text>
+</svg>
+    </section>
+
+    <section class="card">
+      <h2>Authentication vs authorisation</h2>
+      <table>
+        <tr><th></th><th>Authentication (AuthN)</th><th>Authorisation (AuthZ)</th></tr>
+        <tr><td>Question</td><td>Who are you?</td><td>What are you allowed to do?</td></tr>
+        <tr><td>Examples</td><td>Password, passkey, token, MFA code</td><td>Roles, claims, policies, ownership checks</td></tr>
+        <tr><td>Failure</td><td>401 Unauthorized</td><td>403 Forbidden</td></tr>
+        <tr><td>Happens</td><td>First</td><td>After authentication</td></tr>
+      </table>
+      <p class="small">Authorisation also means <strong>object-level</strong> checks: a logged-in customer may read orders, but only <em>their own</em>. Forgetting this is one of the most common API security bugs.</p>
+    </section>
+
+    <section class="card">
+      <h2>Storing passwords: hash, never encrypt</h2>
+      <p>Store a <strong>password hash</strong>, made with a deliberately slow algorithm and a unique random <strong>salt</strong> per user. Then a stolen database can't simply be reversed, and identical passwords produce different hashes.</p>
+      <table>
+        <tr><th>Algorithm</th><th>OWASP guidance</th></tr>
+        <tr><td><strong>Argon2id</strong> (first choice)</td><td>At least 19 MiB memory, 2 iterations, parallelism 1</td></tr>
+        <tr><td>scrypt</td><td>If Argon2id isn't available</td></tr>
+        <tr><td>bcrypt</td><td>Legacy systems: work factor 10 or more; input limited to 72 bytes</td></tr>
+        <tr><td>PBKDF2</td><td>When FIPS-140 is required: 600,000 iterations with HMAC-SHA-256</td></tr>
+        <tr><td>MD5, SHA-1, plain SHA-256</td><td>Never for passwords: far too fast to brute-force</td></tr>
+      </table>
+<pre><code># pip install "pwdlib[argon2]"
+from pwdlib import PasswordHash
+
+password_hash = PasswordHash.recommended()       # Argon2id
+
+stored = password_hash.hash("correct-horse-battery-staple")
+# stored looks like "$argon2id$v=19$m=65536,t=3,p=4$..." (salt is inside)
+
+password_hash.verify("correct-horse-battery-staple", stored)   # True
+password_hash.verify("wrong", stored)                          # False</code></pre>
+      <p class="small">In .NET, ASP.NET Core Identity hashes and verifies passwords for you through <code>IPasswordHasher&lt;TUser&gt;</code>. Don't write your own hashing code in either language.</p>
+    </section>
+
+    <section class="card">
+      <h2>Sessions and cookies</h2>
+      <p>With <strong>server-side sessions</strong>, after login the server stores a record (user id, expiry) in Redis or a database and sends the browser a random <strong>session ID</strong> in a cookie. The browser sends the cookie back on every request. Logging out deletes the record, so the session ends at once.</p>
+<pre><code>Set-Cookie: session_id=Kq3...; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=3600</code></pre>
+      <table>
+        <tr><th>Attribute</th><th>What it does</th></tr>
+        <tr><td><code>HttpOnly</code></td><td>JavaScript can't read it (<code>document.cookie</code>), which limits damage from XSS</td></tr>
+        <tr><td><code>Secure</code></td><td>Only sent over HTTPS</td></tr>
+        <tr><td><code>SameSite=Lax</code></td><td>Not sent on cross-site POSTs; helps against CSRF. <code>Strict</code> is tighter; <code>None</code> requires <code>Secure</code></td></tr>
+        <tr><td><code>__Host-</code> prefix</td><td>Name prefix that forces <code>Secure</code>, <code>Path=/</code> and no <code>Domain</code></td></tr>
+      </table>
+<pre><code># FastAPI: set the session cookie after checking the password
+session_id = secrets.token_urlsafe(32)
+sessions[session_id] = user.id                    # Redis or a table in real life
+response.set_cookie("session_id", session_id, httponly=True,
+                    secure=True, samesite="lax", max_age=3600)</code></pre>
+<pre><code>// ASP.NET Core: built-in cookie authentication
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =&gt;
+    {
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+        options.ExpireTimeSpan = TimeSpan.FromHours(1);
+    });</code></pre>
+      <p class="small">Cookies are sent automatically, so cookie-based apps also need <strong>CSRF</strong> protection (SameSite plus anti-forgery tokens for forms).</p>
+    </section>
+
+    <section class="card">
+      <h2>JWT: structure and validation</h2>
+      <p>A <strong>JSON Web Token</strong> (RFC 7519) is three Base64url parts joined by dots: <code>header.payload.signature</code>. It is <strong>signed, not encrypted</strong>: anyone can decode and read the payload, but nobody can change it without breaking the signature.</p>
+      <table>
+        <tr><th>Claim</th><th>Meaning</th></tr>
+        <tr><td><code>iss</code></td><td>Issuer: who created the token</td></tr>
+        <tr><td><code>sub</code></td><td>Subject: the user (or app) it is about</td></tr>
+        <tr><td><code>aud</code></td><td>Audience: which API it is for</td></tr>
+        <tr><td><code>exp</code> / <code>nbf</code> / <code>iat</code></td><td>Expires / not before / issued at (Unix time)</td></tr>
+        <tr><td><code>jti</code></td><td>Unique token id, useful for revocation lists</td></tr>
+      </table>
+<pre><code># pip install pyjwt
+from datetime import datetime, timedelta, timezone
+import jwt
+
+def create_access_token(user_id: str, roles: list[str]) -&gt; str:
+    now = datetime.now(timezone.utc)
+    claims = {"sub": user_id, "roles": roles, "iss": ISSUER, "aud": AUDIENCE,
+              "iat": now, "exp": now + timedelta(minutes=15)}
+    return jwt.encode(claims, SECRET, algorithm="HS256")
+
+def read_token(token: str) -&gt; dict:
+    # Checks signature, exp, aud and iss. Raises jwt.InvalidTokenError if any fail.
+    return jwt.decode(token, SECRET, algorithms=["HS256"],
+                      audience=AUDIENCE, issuer=ISSUER)</code></pre>
+      <p><strong>Validation checklist:</strong> the signature with an <strong>allow-list of algorithms</strong> (never accept <code>none</code>), <code>exp</code> and <code>nbf</code>, <code>iss</code> and <code>aud</code>. Only then trust the claims. HS256 uses one shared secret; RS256 or ES256 let an identity provider sign with a private key while APIs verify with its public key.</p>
+<pre><code>// ASP.NET Core API (package Microsoft.AspNetCore.Authentication.JwtBearer)
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =&gt;
+    {
+        options.Authority = "https://login.example.com/";   // issuer; keys fetched from it
+        options.Audience = "shop-api";
+    });
+builder.Services.AddAuthorization();
+
+app.UseAuthentication();
+app.UseAuthorization();</code></pre>
+    </section>
+
+    <section class="card">
+      <h2>Access tokens vs refresh tokens</h2>
+      <table>
+        <tr><th></th><th>Access token</th><th>Refresh token</th></tr>
+        <tr><td>Sent to</td><td>The API, on every call</td><td>Only the authorisation server's token endpoint</td></tr>
+        <tr><td>Lifetime</td><td>Short (minutes)</td><td>Longer (hours to days)</td></tr>
+        <tr><td>Format</td><td>Often a JWT</td><td>Usually an opaque random string</td></tr>
+        <tr><td>If stolen</td><td>Works until it expires</td><td>Can mint new access tokens, so protect it more</td></tr>
+      </table>
+      <p class="small">A JWT can't easily be "logged out" before <code>exp</code>, which is why access tokens are short-lived. <strong>Refresh token rotation</strong> issues a new refresh token on each use and rejects the old one, so a stolen copy is detected.</p>
+    </section>
+
+    <section class="card">
+      <h2>OAuth 2.0, PKCE and OpenID Connect</h2>
+      <p><strong>OAuth 2.0</strong> (RFC 6749) is about <strong>delegated access</strong>: a user lets an app call an API for them without giving the app their password. The roles are the <strong>resource owner</strong> (user), the <strong>client</strong> (your app), the <strong>authorisation server</strong> (e.g. Microsoft Entra ID, Auth0, Keycloak) and the <strong>resource server</strong> (the API).</p>
+      <table>
+        <tr><th>Grant type</th><th>Use it?</th></tr>
+        <tr><td>Authorization Code + PKCE</td><td>Yes: web, single-page and mobile apps with a user</td></tr>
+        <tr><td>Client Credentials</td><td>Yes: service-to-service, no user involved</td></tr>
+        <tr><td>Refresh Token</td><td>Yes: get a new access token without a new login</td></tr>
+        <tr><td>Implicit</td><td>No. RFC 9700 says clients should not use it</td></tr>
+        <tr><td>Resource Owner Password</td><td>No. RFC 9700 says it must not be used</td></tr>
+      </table>
+      <p><strong>PKCE</strong> (RFC 7636, "pixie") stops a stolen authorisation code being used by someone else. The app keeps a random <code>code_verifier</code> and sends only its hash first:</p>
+<pre><code>import base64, hashlib, secrets
+
+code_verifier = secrets.token_urlsafe(64)            # 43-128 characters allowed
+digest = hashlib.sha256(code_verifier.encode("ascii")).digest()
+code_challenge = base64.urlsafe_b64encode(digest).rstrip(b"=").decode("ascii")
+# Step 1 sends code_challenge + code_challenge_method=S256
+# Step 4 sends code_verifier; the server re-hashes and compares</code></pre>
+      <p><strong>OpenID Connect (OIDC)</strong> adds <strong>login</strong> on top of OAuth 2.0. Ask for the <code>openid</code> scope and you also get an <strong>ID token</strong>: a JWT about the user, meant for your app. The <strong>access token</strong> is meant for the API. Providers publish their settings at <code>/.well-known/openid-configuration</code>.</p>
+      <p class="small">For browser apps, RFC 10017 (2026) strongly recommends a <strong>Backend for Frontend</strong> for sensitive apps: the server keeps the tokens and the browser only gets an HttpOnly session cookie.</p>
+    </section>
+
+    <section class="card">
+      <h2>Roles and claims in code</h2>
+<pre><code>// ASP.NET Core: policies, then protect endpoints
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("AdminOnly", p =&gt; p.RequireRole("admin"))
+    .AddPolicy("CanRefund", p =&gt; p.RequireClaim("permission", "orders:refund"));
+
+app.MapDelete("/api/v1/products/{id:int}", (int id) =&gt; TypedResults.NoContent())
+   .RequireAuthorization("AdminOnly");</code></pre>
+<pre><code># FastAPI: a dependency that checks a role from the validated token
+def require_role(role: str):
+    def checker(user: Annotated[dict, Depends(current_user)]) -&gt; dict:
+        if role not in user.get("roles", []):
+            raise HTTPException(status_code=403, detail="Forbidden")
+        return user
+    return checker
+
+@app.delete("/products/{pid}", status_code=204)
+def delete_product(pid: int, user: Annotated[dict, Depends(require_role("admin"))]):
+    ...</code></pre>
+      <p class="small">A <strong>role</strong> is a group (admin, support). A <strong>claim</strong> is any fact about the user (email, department, permission). Policies built on claims are more flexible than roles alone.</p>
+    </section>
+
+    <section class="card">
+      <h2>Real tasks in a junior role</h2>
+      <h3>"Customers can see other customers' orders by changing the ID in the URL"</h3>
+      <p><strong>Cause:</strong> the endpoint checks the user is logged in but not that the order belongs to them (broken object-level authorisation). <strong>Fix:</strong> filter by owner in the query (<code>WHERE id = ? AND customer_id = ?</code>), return 404 or 403 otherwise, and add a test with two users.</p>
+      <h3>"Users are logged out every 15 minutes"</h3>
+      <p><strong>Cause:</strong> the access token expires and the client has no refresh logic. <strong>Fix:</strong> keep access tokens short, but use the refresh token (with rotation) to get a new one silently before or after a 401, and only send the user to login if refresh fails.</p>
+      <h3>"The API accepts tokens meant for another of our services"</h3>
+      <p><strong>Cause:</strong> token validation checks the signature but not the audience. <strong>Fix:</strong> set the expected <code>aud</code> (<code>Audience</code> in <code>AddJwtBearer</code>, <code>audience=</code> in PyJWT) and add a test with a wrong-audience token that must get 401.</p>
+      <h3>"Security review says passwords are stored with SHA-256"</h3>
+      <p><strong>Cause:</strong> a fast general-purpose hash was used. <strong>Fix:</strong> switch to Argon2id. Because you can't reverse old hashes, verify with the old method at the next login, then re-hash with Argon2id and save; force a reset for accounts that never log in.</p>
+    </section>
+
+    <section class="card mistakes">
+      <h2>Common mistakes</h2>
+      <ul>
+        <li>Putting secrets or personal data in a JWT payload. It is only Base64url, not encrypted.</li>
+        <li>Decoding a JWT without verifying the signature, or accepting any <code>alg</code>.</li>
+        <li>Long-lived access tokens with no way to revoke them.</li>
+        <li>Storing tokens in <code>localStorage</code>, where any XSS can read them.</li>
+        <li>Session cookies without <code>HttpOnly</code>, <code>Secure</code> and <code>SameSite</code>.</li>
+        <li>Hard-coding the JWT signing key in source code or Git.</li>
+        <li>Using the ID token to call APIs, or the access token to learn who the user is.</li>
+        <li>Checking roles but not ownership of the record.</li>
+      </ul>
+    </section>
+
+    <section class="card">
+      <h2>Key terms</h2>
+      <dl class="terms">
+        <dt>Salt</dt><dd>Random data stored with each password hash so identical passwords hash differently.</dd>
+        <dt>Session</dt><dd>Server-side record of a logged-in user, found by an ID in a cookie.</dd>
+        <dt>JWT</dt><dd>A signed token with JSON claims, in three Base64url parts.</dd>
+        <dt>Bearer token</dt><dd>A token that grants access to whoever holds it, sent as <code>Authorization: Bearer ...</code>.</dd>
+        <dt>Refresh token</dt><dd>A longer-lived credential used only to get new access tokens.</dd>
+        <dt>PKCE</dt><dd>Proof Key for Code Exchange: a one-time verifier that binds the authorisation code to the app that asked for it.</dd>
+        <dt>OIDC</dt><dd>OpenID Connect: an identity layer on OAuth 2.0 that adds the ID token.</dd>
+        <dt>Claim</dt><dd>A statement about the user in a token, such as <code>sub</code>, <code>email</code> or <code>roles</code>.</dd>
+      </dl>
+    </section>
+
+    <section class="card say">
+      <h2>Say this in an interview</h2>
+      <blockquote>"I separate authentication, proving who someone is, from authorisation, checking what they can do, including whether they own the record. For an API I'd validate JWTs properly, with signature, expiry, issuer and audience, keep access tokens short-lived with refresh token rotation, and hash passwords with Argon2id. For third-party login I'd use OAuth 2.0 Authorization Code with PKCE and OpenID Connect rather than building it myself."</blockquote>
+    </section>
+
+    <section class="card">
+      <h2>Likely interview questions</h2>
+      <dl class="iq">
+        <dt>Sessions or JWTs?</dt>
+        <dd>Sessions are simple and easy to revoke, and suit a browser app talking to its own server. JWTs suit APIs and many services because each service can verify them without a shared session store, but they are hard to revoke, so keep them short-lived.</dd>
+        <dt>What is PKCE and why is it needed?</dt>
+        <dd>The app sends a hash of a random secret when it starts the login, and the secret itself when it swaps the code for tokens. A stolen code is useless without the secret. Public clients must use it, and it is recommended for all clients.</dd>
+        <dt>What is the difference between OAuth 2.0 and OpenID Connect?</dt>
+        <dd>OAuth 2.0 is for authorisation: getting an access token to call an API. OpenID Connect builds on it for authentication, adding an ID token that tells the app who the user is.</dd>
+      </dl>
+    </section>
+
+    <section class="card">
+      <h2>Quick quiz</h2>
+      <div class="q">
+        <p>1. Which is the best way to store user passwords?</p>
+        <button class="opt">AES encryption with a key in config</button><button class="opt" data-right>Argon2id hash with a per-user salt</button><button class="opt">SHA-256 hash</button>
+        <div class="why">Passwords should be hashed with a slow algorithm. Encryption can be reversed, and SHA-256 is too fast.</div>
+      </div>
+      <div class="q">
+        <p>2. What does the <code>HttpOnly</code> cookie attribute do?</p>
+        <button class="opt">Sends the cookie only over HTTPS</button><button class="opt">Blocks it on cross-site requests</button><button class="opt" data-right>Stops JavaScript reading the cookie</button>
+        <div class="why">That's <code>HttpOnly</code>. HTTPS-only is <code>Secure</code>; cross-site rules are <code>SameSite</code>.</div>
+      </div>
+      <div class="q">
+        <p>3. Someone decodes your JWT and reads the user's email. What does that tell you?</p>
+        <button class="opt" data-right>Nothing is broken: JWTs are signed, not encrypted</button><button class="opt">The signing key has leaked</button><button class="opt">The token has expired</button>
+        <div class="why">Anyone can read the payload. The signature only proves it wasn't changed, so keep secrets out of it.</div>
+      </div>
+      <div class="q">
+        <p>4. A mobile app needs users to sign in with Microsoft. Which flow?</p>
+        <button class="opt">Implicit grant</button><button class="opt">Resource Owner Password grant</button><button class="opt" data-right>Authorization Code with PKCE</button>
+        <div class="why">RFC 9700 says not to use implicit and that password grant must not be used. Public clients must use PKCE.</div>
+      </div>
+    </section>
+
+    <section class="card lab">
+      <h2>Hands-on at home (40 min)</h2>
+      <ol class="steps">
+        <li>In a new virtual environment run <code>pip install "fastapi[standard]" "pwdlib[argon2]" pyjwt</code>.</li>
+        <li>Build <code>POST /register</code> that stores an Argon2id hash in a dict, and <code>POST /login</code> that verifies it and returns a 15-minute JWT with <code>sub</code>, <code>roles</code>, <code>iss</code>, <code>aud</code> and <code>exp</code>.</li>
+        <li>Add a <code>current_user</code> dependency using <code>HTTPBearer</code> and <code>jwt.decode(..., algorithms=["HS256"], audience=..., issuer=...)</code>. Protect <code>GET /me</code>.</li>
+        <li>Add the <code>require_role("admin")</code> dependency to a DELETE endpoint. Test 401 (no token), 403 (customer) and 204 (admin) in <code>/docs</code>.</li>
+        <li>Decode the middle part of a token with Python's <code>base64.urlsafe_b64decode</code> (add <code>"=="</code> padding) to see the payload is readable. Then change one character of the token and confirm your API returns 401.</li>
+        <li>Run the PKCE snippet and check it with the example in RFC 7636 Appendix B: verifier <code>dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk</code> must give challenge <code>E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM</code>.</li>
+      </ol>
+    </section>
+
+    <section class="card">
+      <h2>Sources</h2>
+      <ul>
+        <li><a href="https://www.rfc-editor.org/rfc/rfc7519.html">RFC 7519 – JSON Web Token (JWT)</a></li>
+        <li><a href="https://www.rfc-editor.org/rfc/rfc6749.html">RFC 6749 – The OAuth 2.0 Authorization Framework</a></li>
+        <li><a href="https://datatracker.ietf.org/doc/html/rfc7636">RFC 7636 – Proof Key for Code Exchange (PKCE)</a></li>
+        <li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html">OWASP – Password Storage Cheat Sheet</a></li>
+        <li><a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie">MDN – Set-Cookie header</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/aspnet/core/security/authentication/configure-jwt-bearer-authentication?view=aspnetcore-10.0">Microsoft Learn – Configure JWT bearer authentication in ASP.NET Core</a></li>
+      </ul>
+    </section>
+
+    <div class="donebar"><button class="btn" id="done-btn">Mark this lesson as done</button></div>
+    <nav class="lesson-nav">
+      <a href="day-08-aspnet-core.html">← Day 8: Building an API with ASP.NET Core</a>
+      <a href="day-10-errors-logging.html">Day 10: Error handling, logging and monitoring →</a>
+    </nav>
+  </main>
+  <footer>Software Engineering Learning · Mahyad Mirzabagheri</footer>
+  <script src="../assets/app.js"></script>
+</body>
+</html>
