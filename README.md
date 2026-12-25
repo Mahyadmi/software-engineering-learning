@@ -2,7 +2,7 @@
 
 A six-week, one-lesson-a-day study site for UK junior and graduate software engineer roles, built to read comfortably on a phone.
 
-**Live site:** https://mahyadmi.github.io/software-engineering-learning/
+**Live site:** https://mahyad.uk/software-engineering-learning/
 
 The six weeks, in order of how often UK adverts ask for them:
 
