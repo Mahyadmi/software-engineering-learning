@@ -190,7 +190,7 @@ app.MapGet("/api/orders", () =&gt; "ok").RequireRateLimiting("fixed");</code></p
         <tr><td>Strengths</td><td>Simple to build, test, debug</td><td>Teams and services scale independently</td></tr>
         <tr><td>Costs</td><td>Whole app redeploys; can get tangled</td><td>Network calls, distributed failures, monitoring, data consistency</td></tr>
       </table>
-      <p>Most teams should start with a well-structured monolith and split out services only when there is a clear reason. Badly split systems fall into <strong>anti-patterns</strong>, such as several services sharing one database, long chains of synchronous calls, or cyclic dependencies between services: you pay the cost of microservices without the benefits. Mahyad's MSc dissertation built an open-source tool that <strong>detects microservice anti-patterns</strong> (see his <a href="https://mahyadmi.github.io">portfolio</a>).</p>
+      <p>Most teams should start with a well-structured monolith and split out services only when there is a clear reason. Badly split systems fall into <strong>anti-patterns</strong>, such as several services sharing one database, long chains of synchronous calls, or cyclic dependencies between services: you pay the cost of microservices without the benefits. Mahyad's MSc dissertation built an open-source tool that <strong>detects microservice anti-patterns</strong> (see his <a href="https://mahyad.uk">portfolio</a>).</p>
     </section>
 
     <section class="card">
